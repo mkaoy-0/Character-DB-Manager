@@ -52,6 +52,13 @@ export default function WorksPage() {
         router.push(`/works/create?id=${id}`);
     };
 
+    // ====================
+    // トップへ
+    // ====================
+    const BackToTopPage = () => {
+        router.push(`/`);
+    }
+
     return(
         <main style={{ padding: '20px' }}>
             <h1>作品一覧</h1>
@@ -73,6 +80,10 @@ export default function WorksPage() {
             {/* 追加ボタン */}
             <button type="button" onClick={handleAddWorks}>
                 作品を追加
+            </button>
+
+            <button type="button" onClick={BackToTopPage}>
+                トップへ戻る
             </button>
         </main>
     );

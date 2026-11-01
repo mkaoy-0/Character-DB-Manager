@@ -54,6 +54,13 @@ export default function CharactersPage() {
         router.push(`/characters/create?id=${id}`);
     };
 
+    // ====================
+    // トップへ
+    // ====================
+    const BackToTopPage = () => {
+        router.push(`/`);
+    }
+
     return(
         <main style={{ padding: '20px' }}>
             <h1>キャラ一覧</h1>
@@ -75,6 +82,10 @@ export default function CharactersPage() {
             {/* 追加ボタン */}
             <button type="button" onClick={handleAddCharas}>
                 キャラを追加
+            </button>
+
+            <button type="button" onClick={BackToTopPage}>
+                トップへ戻る
             </button>
         </main>
     );

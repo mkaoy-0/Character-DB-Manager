@@ -5,6 +5,7 @@
 import { useState, useEffect, Suspense } from "react"; // useState:値が変わったときに画面を更新する
 import { supabase } from "@/lib/supabase";
 import { useSearchParams } from "next/navigation"; // URLから作品idを読み取る
+import { useRouter } from "next/navigation";
 
 // 型定義
 type GlossaryItem = {
@@ -14,6 +15,8 @@ type GlossaryItem = {
 
 // 作品追加・編集ページ
 function CreateWorkForm() {
+    const router = useRouter(); // ページ遷移用
+
     // 入力フォームのState
     // 単純なテキスト
     const [formData, setFormData] = useState({
@@ -165,6 +168,13 @@ function CreateWorkForm() {
         {} as Record<string, string> // 初期値は空の辞書型オブジェクト
     );
 
+    // ==============================
+    // キャラ一覧に戻る
+    // ==============================
+    const BackToWorksPage = () => {
+        router.push(`/works`);
+    };
+
     return(
         <main style={{ padding: '20px' }}>
             <h1>作品編集</h1>
@@ -236,6 +246,10 @@ function CreateWorkForm() {
 
                 <input type="submit" value="Submit" />
             </form>
+
+            <button type="button" onClick={BackToWorksPage}>
+                作品一覧へ戻る
+            </button>
         </main>
     );
 };

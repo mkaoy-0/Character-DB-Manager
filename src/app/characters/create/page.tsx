@@ -5,6 +5,7 @@
 import { useState, useEffect, Suspense } from "react"; // useState:値が変わったときに画面を更新する
 import { supabase } from "@/lib/supabase";
 import { useSearchParams } from "next/navigation"; // URLから作品idを読み取る
+import { useRouter } from "next/navigation";
 
 // 型定義
 type CustomItem = {
@@ -19,6 +20,8 @@ type RelationshipSet = {
 
 // キャラ追加・編集ページ
 function CreateCharaForm() {
+    const router = useRouter(); // ページ遷移用
+
     // 入力フォームのState
     // 単純なテキスト
     const [formData, setFormData] = useState({
@@ -359,7 +362,12 @@ function CreateCharaForm() {
         setRelationships(relationships.filter((_, i) => i !== index));
     };
     
-    
+    // ==============================
+    // キャラ一覧に戻る
+    // ==============================
+    const BackToCharasPage = () => {
+        router.push(`/characters`);
+    };
 
     return (
         <main style={{ padding: '20px' }}>
@@ -529,6 +537,10 @@ function CreateCharaForm() {
 
                 <input type="submit" value="Submit" />
             </form>
+
+            <button type="button" onClick={BackToCharasPage}>
+                キャラ一覧へ戻る
+            </button>
         </main>
     );
 };
