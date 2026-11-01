@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from "react"; // useState:値が変わったときに画面を更新する
+import { useState, useEffect, Suspense } from "react"; // useState:値が変わったときに画面を更新する
 import { supabase } from "@/lib/supabase";
 import { useSearchParams } from "next/navigation"; // URLから作品idを読み取る
 
@@ -11,7 +11,7 @@ type GlossaryItem = {
 };
 
 // 作品追加ページ
-export default function CreateWorkPage() {
+function CreateWorkForm() {
     // 入力フォームのState
     // 単純なテキスト
     const [formData, setFormData] = useState({
@@ -228,3 +228,11 @@ export default function CreateWorkPage() {
     );
 };
 
+
+export default function CreageWorkPage() {
+    return (
+        <Suspense fallback={<div>読み込み中...</div>}>
+            <CreateWorkForm />
+        </Suspense>
+    );
+}
