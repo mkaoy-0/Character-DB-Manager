@@ -1,3 +1,5 @@
+// 作品編集ページ
+
 'use client';
 
 import { useState, useEffect, Suspense } from "react"; // useState:値が変わったときに画面を更新する
@@ -10,7 +12,7 @@ type GlossaryItem = {
     description: string; // 説明
 };
 
-// 作品追加ページ
+// 作品追加・編集ページ
 function CreateWorkForm() {
     // 入力フォームのState
     // 単純なテキスト
@@ -20,6 +22,7 @@ function CreateWorkForm() {
         release_date: '',
         synopsis: '',
         details: '',
+        overview: '',
     });
 
     // 配列
@@ -64,6 +67,7 @@ function CreateWorkForm() {
                     release_date: data.release_date || '',
                     synopsis: data.synopsis || '',
                     details: data.details || '',
+                    overview: data.overview || '',
                 });
 
                 if (data.default_custom_keys) {
@@ -94,23 +98,25 @@ function CreateWorkForm() {
 
 
     // =============================
-    // 作品追加ボタンが押されたときの処理
+    // Submitした（編集完了ボタンが押された）ときの処理
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault(); // フォームのデフォルトの送信動作（リロード）をキャンセルする
 
         const { data, error } = await supabase
             .from('works')
-            .insert([
+            .update([
                 { 
                     title: formData.title,
                     kana: formData.kana,
                     release_date: formData.release_date,
                     synopsis: formData.synopsis,
                     details: formData.details,
+                    overview: formData.overview,
                     default_custom_keys: custom_keysArray,
                     glossary: glossaryObj
                 }
-            ]);
+            ])
+            .eq('id', workId);
         
         if (error) {
             console.error('保存エラー:', error.message);
@@ -161,7 +167,7 @@ function CreateWorkForm() {
 
     return(
         <main style={{ padding: '20px' }}>
-            <h1>作品</h1>
+            <h1>作品編集</h1>
             <form onSubmit={handleSubmit}>
                 <label>
                     title:
@@ -186,6 +192,11 @@ function CreateWorkForm() {
                 <label>
                     details:
                     <textarea name="details" value={formData.details} onChange={handleChange} />
+                </label>
+                <br />
+                <label>
+                    overview:
+                    <textarea name="details" value={formData.overview} onChange={handleChange} />
                 </label>
                 <br />
 
@@ -215,13 +226,14 @@ function CreateWorkForm() {
                         + 用語を追加                    
                     </button>
                 </fieldset>
-
+                <br />
                 
                 <label>
                     default_custom_keys:
                     <input type="text" name="default_custom_keys" value={default_custom_keys} onChange={handleChangeCustomKeys} />
                 </label>
                 <br />
+
                 <input type="submit" value="Submit" />
             </form>
         </main>
