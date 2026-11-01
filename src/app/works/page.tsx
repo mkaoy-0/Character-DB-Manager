@@ -44,12 +44,12 @@ export default function WorksPage() {
         const newId = data[0].id;
 
         // IDを持たせた状態で編集画面へジャンプ
-        router.push(`/create?id=${newId}`);
+        router.push(`/works/create?id=${newId}`);
     };
 
     // 既存の作品をクリックしたとき
     const handleEditWork = (id: string) => {
-        router.push(`/create?id=${id}`);
+        router.push(`/works/create?id=${id}`);
     };
 
     return(
