@@ -71,7 +71,7 @@ function CreateWorkForm() {
                 });
 
                 if (data.default_custom_keys) {
-                    setDefault_custom_keys(data.default_custom_keys.join(', '));
+                    setDefault_custom_keys(data.default_custom_keys.join('、'));
                 }
 
                 if (data.glossary) {
