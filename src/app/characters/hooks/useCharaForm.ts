@@ -1,0 +1,195 @@
+'use client';
+
+import { useState } from "react";
+import * as characterService from "@/app/services/characterService";
+
+type CustomItem = {
+    term: string; // 項目
+    description: string; // 中身
+};
+
+type RelationshipSet = {
+    chara: string;
+    description: string;
+};
+
+export function useCharaForm(charaId: string | null) {
+    // 入力フォームのState
+    // 単純なテキスト
+    const [formData, setFormData] = useState({
+        name: '',
+        kana: '',
+        real_name: '',
+        real_name_kana: '',
+        gender: '',
+        age: '',
+        real_age: '',
+        birthday: '',
+        height: '',
+        theme_color: '',
+        first_person: '',
+        second_person: '',
+        introduction: '',
+        details: '',
+    });
+
+    // 数値型の項目が空文字だったら null に変換する処理
+    const sanitizedFormData = {
+        ...formData,
+        height: formData.height === '' ? '' : Number(formData.height),
+    };
+
+    // 配列
+    const [likes, setLikes] = useState<string>('');
+    const _likes = likes.split('、').map(k => k.trim()); // "、"で分けて前後の余計なスペース削除
+    const likesArray = _likes.filter(k => k !== ''); // 空じゃなければ配列に入れる
+
+    const [dislikes, setDislikes] = useState<string>('');
+    const _dislikes = dislikes.split('、').map(k => k.trim()); // "、"で分けて前後の余計なスペース削除
+    const dislikesArray = _dislikes.filter(k => k !== ''); // 空じゃなければ配列に入れる
+
+    const [skills, setSkills] = useState<string>('');
+    const _skills = skills.split('、').map(k => k.trim()); // "、"で分けて前後の余計なスペース削除
+    const skillsArray = _skills.filter(k => k !== ''); // 空じゃなければ配列に入れる
+    
+    const [image_urls, setImage_urls] = useState<string>('');
+    const imagesArray = image_urls.split(',').map(k => k.trim()).filter(k => k !== '');
+
+    /// JSONB (customField) 
+    const [customFields, setCustomFields] = useState<CustomItem[]>([
+        { term: '', description: '' }
+    ]);
+    const [relationships, setRelationships] = useState<RelationshipSet[]>([
+        { chara: '', description: '' }
+    ]);
+
+    // 送信直前に、リストをオブジェクトに変換する処理
+    const customObj = customFields.reduce(
+        (acc, item) => {
+            if (item.term) { // 用語名が空でなければ
+                acc[item.term] = item.description; // 箱に追加する
+            }
+            return acc;
+        }, 
+        {} as Record<string, string> // 初期値は空の辞書型オブジェクト
+    );
+
+    const relationshipsObj = relationships.reduce((acc, item) => {
+        if (item.chara) {
+            acc[item.chara] = item.description;
+        }
+        return acc;
+    }, {} as Record<string, string>);
+
+    // =============================
+    // 入力フォームの値が変更されるたびに呼び出される処理
+    // 通常テキスト
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        setFormData({
+            ...formData, // 既存のフォームデータを保持
+            [name]: value, // 変更されたフォームデータだけを更新
+        });
+    };
+    // 配列
+    const handleArrayChange = (field: 'likes' | 'dislikes' | 'skills', value: string) => {
+        if (field === 'likes') setLikes(value);
+        if (field === 'dislikes') setDislikes(value);
+        if (field === 'skills') setSkills(value);
+    };
+
+    // JSONB
+    const handleAddCustomField = () => {
+        setCustomFields([
+            ...customFields,
+            { term: '', description: ''} // 新しい空っぽの行を1個追加
+        ]);
+    };
+    const handleCustomFieldChange = (index: number, field: 'term' | 'description', value: string) => {
+        const updated = [...customFields];
+        updated[index][field] = value;
+        setCustomFields(updated);
+    };
+    const handleRemoveCustomField = (index: number) => {
+        setCustomFields(customFields.filter((_, i) => i !== index));
+    };
+
+    const handleAddRelationship = () => {
+        setRelationships([
+            ...relationships,
+            { chara: '', description: ''} // 新しい空っぽの行を1個追加
+        ]);
+    };
+    const handleRelationshipChange = (index: number, field: 'chara' | 'description', value: string) => {
+        const updated = [...relationships];
+        updated[index][field] = value;
+        setRelationships(updated);
+    };
+    const handleRemoveRelationship = (index: number) => {
+        setRelationships(relationships.filter((_, i) => i !== index));
+    };
+
+    // =============================
+    // Submitした（編集完了ボタンが押された）ときの処理
+    const handleSubmit = async (
+        e: React.FormEvent<HTMLFormElement>, 
+        selectedWorkIds: string[], 
+        setIsLoading: Function
+    ) => {
+        e.preventDefault(); // フォームのデフォルトの送信動作（リロード）をキャンセルする
+        if (!charaId) return;
+
+        const updateData = {
+            ...sanitizedFormData,
+            height: sanitizedFormData.height === '' ? null : Number(sanitizedFormData.height),
+            likes: likesArray,
+            dislikes: dislikesArray,
+            skills: skillsArray,
+            image_urls: imagesArray,
+            custom_fields: customObj,
+            relationships: relationshipsObj,  
+        }
+        try {
+            setIsLoading(true);
+            await characterService.updateChara(charaId, updateData);
+        } catch (error) {
+            alert("キャラ更新エラー");
+        } finally {
+            setIsLoading(false);
+        }
+
+        // 中間テーブルのデータ更新
+        try {
+            await characterService.insertChara_WorkByCharaId(charaId, selectedWorkIds);
+        } catch (error) {
+            alert("キャラと作品の紐づけ更新エラー");
+        }
+
+        console.log('保存成功!');
+    };
+
+    return {
+        formData,
+        setFormData,
+        likes,
+        setLikes,
+        dislikes,
+        setDislikes,
+        skills,
+        setSkills,
+        setImage_urls,
+        customFields,
+        setCustomFields,
+        relationships,
+        setRelationships,
+        handleChange,
+        handleArrayChange,
+        handleAddCustomField,
+        handleCustomFieldChange,
+        handleRemoveCustomField,
+        handleAddRelationship,
+        handleRelationshipChange,
+        handleRemoveRelationship,
+        handleSubmit,
+    };
+}

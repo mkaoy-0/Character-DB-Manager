@@ -1,0 +1,58 @@
+'use client';
+
+import { useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import { useFetchChara } from "./useFetchChara";
+import { useCharaForm } from "./useCharaForm";
+import { useCharacterWork } from "./useCharacterWork";
+
+export function useCharaEdit() {
+    const searchParams = useSearchParams(); // URL解析用
+    const charaId = searchParams.get('id'); // URLから?id=xxxの値を取り出す
+
+    const charaForm = useCharaForm(charaId);
+    const fetchChara = useFetchChara(charaId);
+    
+    const charaWork = useCharacterWork({
+        allWorks: fetchChara.allWorks,
+        customFields: charaForm.customFields,
+        setCustomFields: charaForm.setCustomFields,
+    });
+
+    // 編集対象のキャラデータを取得
+    useEffect(() => {
+        fetchChara.fetchCharaData(
+            charaForm.setFormData,
+            charaForm.setLikes,
+            charaForm.setDislikes,
+            charaForm.setSkills,
+            charaForm.setImage_urls,
+            charaForm.setCustomFields,
+            charaForm.setRelationships,
+            charaWork.setSelectedWorkIds
+        );
+    }, [charaId]);
+
+    return {
+        charaId,
+        formData: charaForm.formData,
+        likes: charaForm.likes,
+        dislikes: charaForm.dislikes,
+        skills: charaForm.skills,
+        customFields: charaForm.customFields,
+        relationships: charaForm.relationships,
+        allWorks: fetchChara.allWorks,
+        selectedWorkIds: charaWork.selectedWorkIds,
+        isLoading: fetchChara.isLoading,
+        handleChange: charaForm.handleChange,
+        handleArrayChange: charaForm.handleArrayChange,
+        handleAddCustomField: charaForm.handleAddCustomField,
+        handleCustomFieldChange: charaForm.handleCustomFieldChange,
+        handleRemoveCustomField: charaForm.handleRemoveCustomField,
+        handleAddRelationship: charaForm.handleAddRelationship,
+        handleRelationshipChange: charaForm.handleRelationshipChange,
+        handleRemoveRelationship: charaForm.handleRemoveRelationship,
+        handleWorkChange: charaWork.handleWorkChange,
+        handleSubmit: (e: React.FormEvent<HTMLFormElement>) => charaForm.handleSubmit(e, charaWork.selectedWorkIds, fetchChara.setIsLoading),
+    };
+}

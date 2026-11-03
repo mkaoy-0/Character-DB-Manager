@@ -2,351 +2,48 @@
 
 'use client';
 
-import { useState, useEffect, Suspense } from "react"; // useState:値が変わったときに画面を更新する
-import { useSearchParams } from "next/navigation"; // URLから作品idを読み取る
+import { Suspense } from "react";
 import { useRouter } from "next/navigation";
-
-import * as characterService from "@/app/services/characterService";
-
-
-// 型定義
-type CustomItem = {
-    term: string; // 項目
-    description: string; // 中身
-};
-
-type RelationshipSet = {
-    chara: string;
-    description: string;
-};
+import { useCharaEdit } from "../hooks/useCharaEdit";
 
 // キャラ追加・編集ページ
 function CreateCharaForm() {
     const router = useRouter(); // ページ遷移用
 
-    // 入力フォームのState
-    // 単純なテキスト
-    const [formData, setFormData] = useState({
-        name: '',
-        kana: '',
-        real_name: '',
-        real_name_kana: '',
-        gender: '',
-        age: '',
-        real_age: '',
-        birthday: '',
-        height: '',
-        theme_color: '',
+    // 司令塔フックから必要なデータと関数をスッキリ受け取る
+    const {
+        charaId,
+        formData,
+        likes,
+        dislikes,
+        skills,
+        customFields,
+        relationships,
+        allWorks,
+        selectedWorkIds,
+        isLoading,
+        handleChange,
+        handleArrayChange,
+        handleAddCustomField,
+        handleCustomFieldChange,
+        handleRemoveCustomField,
+        handleAddRelationship,
+        handleRelationshipChange,
+        handleRemoveRelationship,
+        handleWorkChange,
+        handleSubmit,
+    } = useCharaEdit();
 
-        first_person: '',
-        second_person: '',
-
-        introduction: '',
-        details: '',
-    });
-    // 数値型の項目が空文字だったら null に変換する処理
-    const sanitizedFormData = {
-        ...formData,
-        height: formData.height === '' ? '' : Number(formData.height),
-    };
-
-    // 配列
-    const [likes, setLikes] = useState<string>('');
-    const _likes = likes.split('、').map(k => k.trim()); // "、"で分けて前後の余計なスペース削除
-    const likesArray = _likes.filter(k => k !== ''); // 空じゃなければ配列に入れる
-
-    const [dislikes, setDislikes] = useState<string>('');
-    const _dislikes = dislikes.split('、').map(k => k.trim()); // "、"で分けて前後の余計なスペース削除
-    const dislikesArray = _dislikes.filter(k => k !== ''); // 空じゃなければ配列に入れる
-
-    const [skills, setSkills] = useState<string>('');
-    const _skills = skills.split('、').map(k => k.trim()); // "、"で分けて前後の余計なスペース削除
-    const skillsArray = _skills.filter(k => k !== ''); // 空じゃなければ配列に入れる
-    
-    const [image_urls, setImage_urls] = useState<string>('');
-    const imagesArray = image_urls.split(',').map(k => k.trim()).filter(k => k !== '');
-
-    /// JSONB (customField) 
-    const [customFields, setCustomFields] = useState<CustomItem[]>([
-        { term: '', description: '' }
-    ]);
-    const [relationships, setRelationships] = useState<RelationshipSet[]>([
-        { chara: '', description: '' }
-    ]);
-    // 送信直前に、リストをオブジェクトに変換する処理
-    // custom_fields
-    const customObj = customFields.reduce(
-        (acc, item) => {
-            if (item.term) { // 用語名が空でなければ
-                acc[item.term] = item.description; // 箱に追加する
-            }
-            return acc;
-        }, 
-        {} as Record<string, string> // 初期値は空の辞書型オブジェクト
-    );
-    // relationships
-    const relationshipsObj = relationships.reduce((acc, item) => {
-        if (item.chara) {
-            acc[item.chara] = item.description;
-        }
-        return acc;
-    }, {} as Record<string, string>);
-
-    // 作品との紐づけ用
-    const [selectedWorkIds, setSelectedWorkIds] = useState<string[]>([]);
-    const [allWorks, setAllWorks] = useState<any[]>([]);
-
-    // =========================
-    const searchParams = useSearchParams(); // URL解析用
-    const charaId = searchParams.get('id'); // URLから?id=xxxの値を取り出す
-
-    const [isLoading, setIsLoading] = useState(false); // データ取得中のローディング状態
-
-    // 編集対象の作品を表示
-    useEffect(() => {
-        if (!charaId) return;
-
-        const fetchCharaData = async() => {
-            setIsLoading(true);
-            try {
-                const [workData, data, relationData] = await Promise.all([
-                    characterService.fetchAllWorksOfDefaultCustomFields(),
-                    characterService.fetchCharacterById(charaId),
-                    characterService.fetchWorkIdByCharaId(charaId)
-                ]);
-
-                // 全作品取得
-                if (workData) {
-                    setAllWorks(workData);
-                }
-
-                // キャラデータを取得
-                if (data) {
-                    // 取得したデータをそれぞれのStateにセットして表示
-                    setFormData(prev => ({
-                        ...prev,
-                        ...data, // dataの中身を一気に上書き展開
-                    }));
-
-                    if (data.likes) {
-                        setLikes(data.likes.join('、'));
-                    }
-                    if (data.dislikes) {
-                        setDislikes(data.dislikes.join('、'));
-                    }
-                    if (data.skills) {
-                    setSkills(data.skills.join('、'));
-                    }
-
-                    if (data.image_urls) {
-                        setImage_urls(data.image_urls.join(','));
-                    }
-
-                    // JSONB（custom_fields）の復元
-                    if (data.custom_fields) {
-                        const customArray = Object.entries(data.custom_fields).map(([term, description]) => ({
-                            term,
-                            description: description as string,
-                        }));
-
-                        if (customArray.length > 0) {
-                            setCustomFields(customArray);
-                        }
-                    }
-
-                    // JSONB（relationships）の復元
-                    if (data.relationships) {
-                        const relationshipArray = Object.entries(data.relationships).map(([chara, description]) => ({
-                            chara,
-                            description: description as string,
-                        }));
-                        if (relationshipArray.length > 0) {
-                            setRelationships(relationshipArray);
-                        }
-                    }
-                }
-
-                // 中間テーブルから「このキャラが所属している作品ID」を取得
-                if (relationData) {
-                    setSelectedWorkIds(relationData.map(r => r.work_id));
-                }
-                
-            } catch (error) {
-                console.error("作品リスト取得エラー:", error);
-            } finally {
-                setIsLoading(false);
-            }     
-            
-        };
-        fetchCharaData();
-    }, [charaId]); // charaIdが変わったときに実行
-
-
-    // =============================
-    // 選んだ作品のカスタム項目を自動連動
-    const handleWorkChange = (workId: string) => {
-        let nextSelectedWorkIds = [...selectedWorkIds];
-
-        if (nextSelectedWorkIds.includes(workId)) {
-            nextSelectedWorkIds = nextSelectedWorkIds.filter(id => id !== workId);
-        } else {
-            nextSelectedWorkIds.push(workId);
-        }
-
-        // 今チェックが外された作品のカスタム項目を重複なしで全て集める
-        const removedWorkIds = selectedWorkIds.filter(id => !nextSelectedWorkIds.includes(id));
-        const removedKeysSet = new Set<string>();
-        removedWorkIds.forEach(id => {
-            const targetWork = allWorks.find(w => w.id === id);
-            if (targetWork && targetWork.default_custom_keys) {
-                targetWork.default_custom_keys.forEach((key: string) => {
-                    removedKeysSet.add(key);
-                });
-            }
-        })
-        
-        setSelectedWorkIds(nextSelectedWorkIds);
-
-        // 現在選択中の全作品のカスタム項目を重複なしで全て集める
-        const activeDefaultKeysSet = new Set<string>();
-        nextSelectedWorkIds.forEach(id => {
-            const targetWork = allWorks.find(w => w.id === id);
-            if (targetWork && targetWork.default_custom_keys) {
-                targetWork.default_custom_keys.forEach((key: string) => {
-                    activeDefaultKeysSet.add(key);
-                });
-            }
-        });
-
-        // 現在入力されているカスタム項目の値（description）を一時的に保存しておく
-        const currentValuesMap = new Map<string, string>();
-        customFields.forEach(field => {
-            if (field.term) {
-                currentValuesMap.set(field.term, field.description);
-            }
-        });
-
-        // 新しいカスタム項目のリストを組み立てる
-        const newFields: CustomItem[] = [];
-
-        // アクティブなデフォルト追加項目（と説明文）を順に追加
-        activeDefaultKeysSet.forEach(key => {
-            newFields.push({
-                term: key,
-                description: currentValuesMap.get(key) || '',
-            });
-        });
-
-        // デフォルト項目の他に手動で追加されたもの、削除した項目のうち他のアクティブな作品も持っている項目があれば残す
-        currentValuesMap.forEach((desc, term) => {
-            // すでにアクティブセットに入っているものはすでに追加済みのためスキップ
-            if (activeDefaultKeysSet.has(term)) return;
-
-            // 削除された作品のデフォルト項目で他のアクティブ作品も持っていない項目は除外
-            const isRemovedExclusiveKey = removedKeysSet.has(term) && !activeDefaultKeysSet.has(term);
-            if (!isRemovedExclusiveKey) {
-                newFields.push({
-                    term,
-                    description: desc
-                });
-            }
-        });
-        setCustomFields(newFields);
-    };
-
-    // =============================
-    // Submitした（編集完了ボタンが押された）ときの処理
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault(); // フォームのデフォルトの送信動作（リロード）をキャンセルする
-        if (!charaId) return;
-
-        const updateData = {
-            ...sanitizedFormData,
-            height: sanitizedFormData.height === '' ? null : Number(sanitizedFormData.height),
-            likes: likesArray,
-            dislikes: dislikesArray,
-            skills: skillsArray,
-            image_urls: imagesArray,
-            custom_fields: customObj,
-            relationships: relationshipsObj,  
-        }
-        try {
-            setIsLoading(true);
-            await characterService.updateChara(charaId, updateData);
-        } catch (error) {
-            alert("キャラ更新エラー");
-        } finally {
-            setIsLoading(false);
-        }
-
-        // 中間テーブルのデータ更新
-        try {
-            await characterService.insertChara_WorkByCharaId(charaId, selectedWorkIds);
-        } catch (error) {
-            alert("キャラと作品の紐づけ更新エラー");
-        }
-
-        console.log('保存成功!');
-    };
-
-    // =============================
-    // 入力フォームの値が変更されるたびに呼び出される処理
-    // 通常テキスト
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
-        setFormData({
-            ...formData, // 既存のフォームデータを保持
-            [name]: value, // 変更されたフォームデータだけを更新
-        });
-    };
-    // 配列
-    const handleChangeLikes = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        setLikes(e.target.value);
-    };
-    const handleChangeDislikes = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        setDislikes(e.target.value);
-    };
-    const handleChangeSkills = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        setSkills(e.target.value);
-    };
-    // JSONB
-    // custom_fieldsの追加・変更・削除
-    const handleAddCustomField = () => {
-        setCustomFields([
-            ...customFields,
-            { term: '', description: ''} // 新しい空っぽの行を1個追加
-        ]);
-    };
-    const handleCustomFieldChange = (index: number, field: 'term' | 'description', value: string) => {
-        const updated = [...customFields];
-        updated[index][field] = value;
-        setCustomFields(updated);
-    };
-    const handleRemoveCustomField = (index: number) => {
-        setCustomFields(customFields.filter((_, i) => i !== index));
-    };
-    // relationships
-    const handleAddRelationship = () => {
-        setRelationships([
-            ...relationships,
-            { chara: '', description: ''} // 新しい空っぽの行を1個追加
-        ]);
-    };
-    const handleRelationshipChange = (index: number, field: 'chara' | 'description', value: string) => {
-        const updated = [...relationships];
-        updated[index][field] = value;
-        setRelationships(updated);
-    };
-    const handleRemoveRelationship = (index: number) => {
-        setRelationships(relationships.filter((_, i) => i !== index));
-    };
-    
     // ==============================
     // キャラ一覧に戻る
     // ==============================
     const BackToCharasPage = () => {
         router.push(`/characters`);
     };
+
+    if (isLoading) {
+        return <div style={{ padding: '20px' }}>読み込み中...</div>;
+    }
 
     return (
         <main style={{ padding: '20px' }}>
@@ -426,17 +123,17 @@ function CreateCharaForm() {
                 {/* 配列系テキスト (「、」区切り) */}
                 <label>
                     好きなもの (likes - 「、」区切り):
-                    <input type="text" value={likes} onChange={handleChangeLikes} />
+                    <input type="text" value={likes} onChange={(e) => handleArrayChange('likes', e.target.value)} />
                 </label>
                 <br />
                 <label>
                     嫌いなもの (dislikes - 「、」区切り):
-                    <input type="text" value={dislikes} onChange={handleChangeDislikes} />
+                    <input type="text" value={dislikes} onChange={(e) => handleArrayChange('dislikes', e.target.value)} />
                 </label>
                 <br />
                 <label>
                     スキル (skills - 「、」区切り):
-                    <input type="text" value={skills} onChange={handleChangeSkills} />
+                    <input type="text" value={skills} onChange={(e) => handleArrayChange('skills', e.target.value)} />
                 </label>
                 <br />
 
