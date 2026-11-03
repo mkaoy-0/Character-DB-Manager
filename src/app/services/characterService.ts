@@ -1,0 +1,119 @@
+// supabaseとの通信
+// キャラ関連で呼び出す処理
+
+import { supabase } from "@/lib/supabase";
+
+// ========================
+// 取得処理
+// ========================
+// 指定したIDのキャラデータを取得
+export async function fetchCharacterById(charaId: string) {
+    const { data, error } = await supabase
+        .from('characters')
+        .select('*')
+        .eq('id', charaId)
+        .single(); // 1件だけ取得
+
+    if (error) {
+        console.error("キャラ取得エラー:", error.message);
+        return null;
+    } 
+    return data;
+}
+
+// 全作品のIDとカスタム項目を取得
+export async function fetchAllWorksOfDefaultCustomFields() {
+    const { data, error } = await supabase
+        .from('works')
+        .select('id, title, default_custom_keys');
+            
+    if (error) {
+        console.error("作品取得エラー:", error.message);
+        return null;
+    }
+    return data;
+}
+
+// 中間テーブル
+export async function fetchWorkIdByCharaId(charaId: string) {
+    const { data, error } = await supabase
+        .from('character_works')
+        .select('work_id')
+        .eq('character_id', charaId);
+    if (error) {
+        console.error("紐づいている作品取得エラー:", error.message);
+        return null;
+    }
+    return data;
+}
+
+
+// ========================
+// 更新処理
+// ========================
+// 指定IDのキャラデータを更新
+export async function updateChara(charaId: string, updateData: {
+    name: string;
+    kana: string;
+    real_name: string;
+    real_name_kana: string;
+    gender: string | null;
+    age: string;
+    real_age: string;
+    birthday: string;
+    height: number | null;
+    theme_color: string;
+    first_person: string;
+    second_person: string;
+    introduction: string;
+    details: string;
+    likes: string[];
+    dislikes: string[];
+    skills: string[];
+    image_urls: string[];
+    custom_fields: Record<string, string>;
+    relationships: Record<string, string>;   
+}) {
+    const { data, error } = await supabase
+        .from('characters')
+        .update(updateData)
+        .eq('id', charaId);
+
+    if (error) {
+        console.error("保存エラー:", error.message);
+        throw error;
+    }
+
+    return data;
+}
+
+
+// =======================
+// 指定IDのキャラとそれに紐づく作品全てのIDを中間テーブルに登録
+// =======================
+export async function insertChara_WorkByCharaId(charaId: string, workIds: string[]) {
+    // まず全削除してから再登録
+    const { error: deleteError } = await supabase
+        .from('character_works')
+        .delete()
+        .eq('character_id', charaId);
+    if (deleteError) {
+        console.error("中間テーブル削除エラー:", deleteError.message);
+        throw deleteError;
+    }
+    // 紐づいている作品が一つ以上あったら登録
+    if (workIds.length > 0) {
+        const relations = workIds.map(w => ({
+            character_id: charaId,
+            work_id: w
+        }));
+        const { error: insertError } = await supabase
+            .from('character_works')
+            .insert(relations);
+        if (insertError) {
+            console.error("中間テーブル一括登録エラー:", insertError.message);
+            throw insertError;
+        }
+    }
+}
+

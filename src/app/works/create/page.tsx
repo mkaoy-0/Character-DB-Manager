@@ -3,9 +3,10 @@
 'use client';
 
 import { useState, useEffect, Suspense } from "react"; // useState:値が変わったときに画面を更新する
-import { supabase } from "@/lib/supabase";
 import { useSearchParams } from "next/navigation"; // URLから作品idを読み取る
 import { useRouter } from "next/navigation";
+
+import * as workService from "@/app/services/workService";
 
 // 型定義
 type GlossaryItem = {
@@ -34,6 +35,9 @@ function CreateWorkForm() {
     const trimArray = splitArray.map(k => k.trim()); // 前後の余計なスペース削除
     const custom_keysArray = trimArray.filter(k => k !== ''); // 空じゃなければ配列に入れる
     
+    const [image_urls, setImage_urls] = useState<string>('');
+    const imageArray = image_urls.split(',').map(k => k.trim()).filter(k => k !== '');
+
     /// JSONB (glossary) 
     // 送信直前にオブジェクト形式に組み立てる
     //const glossaryObj = glossaryTerm ? { [glossaryTerm]: glossaryDesc } : {};
@@ -43,7 +47,7 @@ function CreateWorkForm() {
     ]);
 
     // 作品に登場するキャラ一覧
-    const [charasInWork, setCharasInWork] = useState<{ id: string; name: string }[]>([]);
+    const [charasInWork, setCharasInWork] = useState<{ id: string; name: string; custom_fields: Record<string, string> }[]>([]);
     // 新規キャラ追加用の入力State
     const [newCharaName, setNewCharaName] = useState<string>('');
 
@@ -51,77 +55,66 @@ function CreateWorkForm() {
     const searchParams = useSearchParams(); // URL解析用
     const workId = searchParams.get('id'); // URLから?id=xxxの値を取り出す
 
+    // =========================
+    // LoadingUI設定用
+    const [isLoading, setIsLoading] = useState(false);
+
     const fetchWorkData = async() => {
         if (!workId) return;
-
-        const { data, error } = await supabase
-            .from('works')
-            .select('*')
-            .eq('id', workId)
-            .single(); // 1件だけ取得
-            
-        if (error) {
-            console.error("取得エラー:", error);
-            return;
-        } 
-        if (data) {
-            // 取得したデータをそれぞれのStateにセットして表示
-            setFormData({
-                title: data.title || '',
-                kana: data.kana || '',
-                release_date: data.release_date || '',
-                synopsis: data.synopsis || '',
-                details: data.details || '',
-                overview: data.overview || '',
-            });
-
-            if (data.default_custom_keys) {
-                setDefault_custom_keys(data.default_custom_keys.join('、'));
-            }
-
-            if (data.glossary) {
-                // data.glossary は {"魔法": "説明"} のようなオブジェクト
-                // Object.entries() で [ ["魔法", "説明"], ["HP", "体力"] ] のような配列に変換
-                const glossaryArray = Object.entries(data.glossary).map(([term, description]) => ({
-                    term: term,
-                    description: description as string,
+        setIsLoading(true);
+        try {
+            const [data, workData] = await Promise.all([
+                workService.fetchWorkDataById(workId),
+                workService.fetchCharasByWork(workId)
+            ]);
+            // 作品データが取得できた場合、フォームにセット
+            if (data) {
+                // 取得したデータをそれぞれのStateにセットして表示
+                setFormData(prev => ({
+                    ...prev,
+                    ...data, // dataの中身を一気に上書き展開
                 }));
 
-                // 用語が1つも登録されていなければ、最低1行分の空行を用意する
-                if (glossaryArray.length > 0) {
-                    setGlossaryList(glossaryArray);
-                } else {
-                    setGlossaryList([
-                        { term: '', description: ''}
-                    ]);
+                if (data.default_custom_keys) {
+                    setDefault_custom_keys(data.default_custom_keys.join('、'));
+                }
+
+                if (data.image_urls) {
+                    setImage_urls(data.image_urls.join(','));
+                }
+
+                if (data.glossary) {
+                    // data.glossary は {"魔法": "説明"} のようなオブジェクト
+                    // Object.entries() で [ ["魔法", "説明"], ["HP", "体力"] ] のような配列に変換
+                    const glossaryArray = Object.entries(data.glossary).map(([term, description]) => ({
+                        term: term,
+                        description: description as string,
+                    }));
+
+                    // 用語が1つも登録されていなければ、最低1行分の空行を用意する
+                    if (glossaryArray.length > 0) {
+                        setGlossaryList(glossaryArray);
+                    } else {
+                        setGlossaryList([
+                            { term: '', description: ''}
+                        ]);
+                    }
                 }
             }
-        }
 
-        // キャラ
-        const{ data: workData, error: workError } = await supabase
-            .from('works')
-            .select(`
-                *,
-                character_works ( 
-                    characters(
-                        id,
-                        name
-                    )
-                )
-            `)
-            .eq('id', workId)
-            .single();
-
-        if (workError) {
-            console.error("作品に紐づくキャラ取得エラー:", workError);
-        } else if (workData){
-            // workData.character_worksからキャラの情報を抽出
-            const extractedCharacters = workData.character_works
-                ?.map((cw: any) => cw.characters) // 中間テーブルからcharactersを取り出す
-                .filter(Boolean) || []; // 空データを除外
+            // 作品に紐づくキャラ一覧を取得
+            if (workData){
+                // workData.character_worksからキャラの情報を抽出
+                const extractedCharacters = workData.character_works
+                    ?.map((cw: any) => cw.characters) // 中間テーブルからcharactersを取り出す
+                    .filter(Boolean) || []; // 空データを除外
                
-            setCharasInWork(extractedCharacters);
+                setCharasInWork(extractedCharacters);
+            }
+        } catch (error) {
+            alert("作品情報取得エラー");
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -136,68 +129,37 @@ function CreateWorkForm() {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault(); // フォームのデフォルトの送信動作（リロード）をキャンセルする
 
-        const { data, error } = await supabase
-            .from('works')
-            .update([
-                { 
-                    title: formData.title,
-                    kana: formData.kana,
-                    release_date: formData.release_date,
-                    synopsis: formData.synopsis,
-                    details: formData.details,
-                    overview: formData.overview,
-                    default_custom_keys: custom_keysArray,
-                    glossary: glossaryObj
-                }
-            ])
-            .eq('id', workId);
-        
-        if (error) {
-            console.error('保存エラー:', error.message);
-            return;
+        if (!workId) return;
+        const updateData = {
+            ...formData,
+            default_custom_keys: custom_keysArray,
+            image_urls: imageArray,
+            glossary: glossaryObj,
+        };
+        try {
+            setIsLoading(true);
+            await workService.updateWork(workId, updateData);
+        } catch (error) {
+            alert("作品情報の保存エラー");
+        } finally {
+            setIsLoading(false);
         }
-        console.log('保存成功!:', data);
 
         // ------------
         // 紐づいているキャラのカスタム項目も更新（追加のみ）
-        const { data: relationData, error: relationError } = await supabase
-            .from('character_works')
-            .select('character_id')
-            .eq('work_id', workId);
-
-        if (relationError) {
-            console.error("紐づいているキャラ取得エラー:", relationError.message);
-        } else if (relationData && relationData.length > 0) {
-            const characterIds = relationData.map(r => r.character_id);
-            // キャラのIDと現在のカスタム項目を取得
-            const { data: charactersData, error: charasFetchError } = await supabase
-                .from('characters')
-                .select('id, custom_fields')
-                .in('id', characterIds);
-            
-            if (!charasFetchError && charactersData) {
-                // 新しいデフォルト項目が足りてなければ追加
-                for (const chara of charactersData) {
-                    const currentFields: Record<string, string> = chara.custom_fields || {};
-                    let hasChanges = false;
-                    const updatedFields = { ...currentFields };
-
-                    // 新しいデフォルト項目をチェックしキャラが持っていなかったら追加
-                    custom_keysArray.forEach((key: string) => {
-                        if (!(key in updatedFields)) {
-                            updatedFields[key] = '';
-                            hasChanges = true;
-                        }
-                    });
-                    if (hasChanges) {
-                        await supabase
-                            .from('characters')
-                            .update({ custom_fields: updatedFields })
-                            .eq('id', chara.id);
-                    }
+        if (charasInWork && charasInWork.length > 0) {
+            // 新しいデフォルト項目が足りてなければ追加
+            for (const chara of charasInWork) {
+                const currentFields: Record<string, string> = chara.custom_fields || {};
+                try {
+                    await workService.updateCharaCustomFieldByWorkPage(chara.id, currentFields, custom_keysArray);
+                } catch (error) {
+                    alert("キャラのカスタム項目更新エラー")
                 }
             }
         }
+
+        
         console.log("作品情報の保存と、紐づくキャラのカスタム項目更新（追加のみ）完了！");
     };
 
@@ -245,75 +207,38 @@ function CreateWorkForm() {
     // キャラ追加
     // ==============================
     const handleCharacterSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!newCharaName.trim() || !workId) return;
+    e.preventDefault();
+    if (!newCharaName.trim() || !workId) return;
 
-        // すでに同じ名前のキャラがDBに存在するか
-        const { data: existingChara } = await supabase
-            .from('characters')
-            .select('id, custom_fields')
-            .eq('name', newCharaName.trim())
-            .single();
+    try {
+        // すでに同じ名前のキャラがDBに存在するかチェック
+        const result = await workService.checkExistingCharaByName(newCharaName);
+        if (!result.success) return;
 
-        let targetCharaId = existingChara?.id;
-        // カスタム項目
-        let existingCustomFields: Record<string, string> = existingChara?.custom_fields || {};
+        let targetCharaId = result.existingChara?.id;
+        let existingCustomFields: Record<string, string> = result.existingChara?.custom_fields || {};
 
         // 存在しない場合は新規作成
         if (!targetCharaId) {
-            // 作品のデフォルトカスタム項目をキャラに設定
-            const initialCustomFields: Record<string, string> = {};
-            custom_keysArray.forEach(key => {
-                initialCustomFields[key] = '';
-            });
-
-            const { data: newChara, error: insertError } = await supabase
-                .from('characters')
-                .insert({ 
-                    name: newCharaName.trim(),
-                    custom_fields: initialCustomFields
-                })
-                .select('id')
-                .single();
-            if (insertError) {
-                console.error("キャラ新規作成エラー:", insertError.message);
-                return;
-            }
+            const newChara = await workService.createNewCharaFromWorkPage(newCharaName, custom_keysArray);
             targetCharaId = newChara.id;
         } else {
-            // すでに存在すキャラの場合、カスタム項目を更新
-            let hasChanges = false;
-            const updateCustomFields = { ...existingCustomFields };
-
-            custom_keysArray.forEach(key => {
-                if (!(key in updateCustomFields)) {
-                    updateCustomFields[key] = ''; // カスタム項目がなければ更新
-                    hasChanges = true;
-                }
-            });
-            // キャラのデータも更新
-            if (hasChanges) {
-                await supabase
-                    .from('characters')
-                    .update({ custom_fields: updateCustomFields })
-                    .eq('id', targetCharaId);
-            }
+            // 存在する場合はそのキャラのカスタム項目を更新
+            await workService.updateCharaCustomFieldByWorkPage(targetCharaId, existingCustomFields, custom_keysArray);
         }
 
         // 中間テーブルに紐づけ登録
-        const { error: relationError } = await supabase
-            .from('character_works')
-            .upsert({
-                work_id: workId,
-                character_id: targetCharaId,
-            }, { onConflict: 'character_id, work_id'});
-        if (relationError) {
-            console.log("紐づけエラー:", relationError.message);
-        } else {
-            setNewCharaName(''); // 入力欄をクリア
-            fetchWorkData(); // キャラ一覧を再取得して画面更新
-        }
-    };
+        await workService.insertChara_WorkByworkId(workId, targetCharaId);
+
+        // 入力欄クリア、画面のキャラ一覧を再取得して反映
+        setNewCharaName('');
+        await fetchWorkData();
+
+    } catch (error: any) {
+        console.error("キャラ追加エラー:", error.message);
+        alert("キャラの追加に失敗");
+    }
+};
 
     // ==============================
     // キャラ一覧に戻る
@@ -358,7 +283,7 @@ function CreateWorkForm() {
                 <br />
                 <label>
                     overview:
-                    <textarea name="details" value={formData.overview} onChange={handleChange} />
+                    <textarea name="overview" value={formData.overview} onChange={handleChange} />
                 </label>
                 <br />
 

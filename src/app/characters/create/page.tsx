@@ -3,9 +3,11 @@
 'use client';
 
 import { useState, useEffect, Suspense } from "react"; // useState:値が変わったときに画面を更新する
-import { supabase } from "@/lib/supabase";
 import { useSearchParams } from "next/navigation"; // URLから作品idを読み取る
 import { useRouter } from "next/navigation";
+
+import * as characterService from "@/app/services/characterService";
+
 
 // 型定義
 type CustomItem = {
@@ -45,8 +47,7 @@ function CreateCharaForm() {
     // 数値型の項目が空文字だったら null に変換する処理
     const sanitizedFormData = {
         ...formData,
-        height: formData.height === '' ? null : Number(formData.height),
-        gender: formData.gender === '' ? "不明" : formData.gender,
+        height: formData.height === '' ? '' : Number(formData.height),
     };
 
     // 配列
@@ -62,6 +63,9 @@ function CreateCharaForm() {
     const _skills = skills.split('、').map(k => k.trim()); // "、"で分けて前後の余計なスペース削除
     const skillsArray = _skills.filter(k => k !== ''); // 空じゃなければ配列に入れる
     
+    const [image_urls, setImage_urls] = useState<string>('');
+    const imagesArray = image_urls.split(',').map(k => k.trim()).filter(k => k !== '');
+
     /// JSONB (customField) 
     const [customFields, setCustomFields] = useState<CustomItem[]>([
         { term: '', description: '' }
@@ -96,98 +100,83 @@ function CreateCharaForm() {
     const searchParams = useSearchParams(); // URL解析用
     const charaId = searchParams.get('id'); // URLから?id=xxxの値を取り出す
 
+    const [isLoading, setIsLoading] = useState(false); // データ取得中のローディング状態
+
     // 編集対象の作品を表示
     useEffect(() => {
         if (!charaId) return;
 
         const fetchCharaData = async() => {
-            // 全作品リストを取得
-            const { data: workData, error: workError } = await supabase
-                .from('works')
-                .select('id, title, default_custom_keys');
-            
-            if (workError) {
-                console.error("作品取得エラー:", workError);
-            } else {
-                setAllWorks(workData);
-            }
-                
-            // キャラデータを取得
-            const { data, error } = await supabase
-                .from('characters')
-                .select('*')
-                .eq('id', charaId)
-                .single(); // 1件だけ取得
+            setIsLoading(true);
+            try {
+                const [workData, data, relationData] = await Promise.all([
+                    characterService.fetchAllWorksOfDefaultCustomFields(),
+                    characterService.fetchCharacterById(charaId),
+                    characterService.fetchWorkIdByCharaId(charaId)
+                ]);
 
-            if (error) {
-                console.error("取得エラー:", error);
-                return;
-            } 
-
-            if (data) {
-                // 取得したデータをそれぞれのStateにセットして表示
-                setFormData({
-                    name: data.name || '',
-                    kana: data.kana || '',
-                    real_name: data.real_name || '',
-                    real_name_kana: data.real_name_kana || '',
-                    gender: data.gender || '',
-                    age: data.age || '',
-                    real_age: data.real_age || '',
-                    birthday: data.birthday || '',
-                    height: data.height || '',
-                    theme_color: data.theme_color || '',
-
-                    first_person: data.first_person || '',
-                    second_person: data.second_person || '',
-
-                    introduction: data.introduction || '',
-                    details: data.details || '',
-                });
-
-                if (data.likes) {
-                    setLikes(data.likes.join('、'));
-                }
-                if (data.ldisikes) {
-                    setDislikes(data.dislikes.join('、'));
-                }
-                if (data.skills) {
-                    setSkills(data.skills.join('、'));
+                // 全作品取得
+                if (workData) {
+                    setAllWorks(workData);
                 }
 
-                // JSONB（custom_fields）の復元
-                if (data.custom_fields) {
-                    const customArray = Object.entries(data.custom_fields).map(([term, description]) => ({
-                        term,
-                        description: description as string,
+                // キャラデータを取得
+                if (data) {
+                    // 取得したデータをそれぞれのStateにセットして表示
+                    setFormData(prev => ({
+                        ...prev,
+                        ...data, // dataの中身を一気に上書き展開
                     }));
 
-                    if (customArray.length > 0) {
-                        setCustomFields(customArray);
+                    if (data.likes) {
+                        setLikes(data.likes.join('、'));
                     }
-                }
+                    if (data.dislikes) {
+                        setDislikes(data.dislikes.join('、'));
+                    }
+                    if (data.skills) {
+                    setSkills(data.skills.join('、'));
+                    }
 
-                // JSONB（relationships）の復元
-                if (data.relationships) {
-                    const relationshipArray = Object.entries(data.relationships).map(([chara, description]) => ({
-                        chara,
-                        description: description as string,
-                    }));
-                    if (relationshipArray.length > 0) {
-                        setRelationships(relationshipArray);
+                    if (data.image_urls) {
+                        setImage_urls(data.image_urls.join(','));
+                    }
+
+                    // JSONB（custom_fields）の復元
+                    if (data.custom_fields) {
+                        const customArray = Object.entries(data.custom_fields).map(([term, description]) => ({
+                            term,
+                            description: description as string,
+                        }));
+
+                        if (customArray.length > 0) {
+                            setCustomFields(customArray);
+                        }
+                    }
+
+                    // JSONB（relationships）の復元
+                    if (data.relationships) {
+                        const relationshipArray = Object.entries(data.relationships).map(([chara, description]) => ({
+                            chara,
+                            description: description as string,
+                        }));
+                        if (relationshipArray.length > 0) {
+                            setRelationships(relationshipArray);
+                        }
                     }
                 }
 
                 // 中間テーブルから「このキャラが所属している作品ID」を取得
-                const { data: relationData } = await supabase
-                    .from('character_works')
-                    .select('work_id')
-                    .eq('character_id', charaId);
-                
                 if (relationData) {
                     setSelectedWorkIds(relationData.map(r => r.work_id));
                 }
-            }
+                
+            } catch (error) {
+                console.error("作品リスト取得エラー:", error);
+            } finally {
+                setIsLoading(false);
+            }     
+            
         };
         fetchCharaData();
     }, [charaId]); // charaIdが変わったときに実行
@@ -269,45 +258,35 @@ function CreateCharaForm() {
     // Submitした（編集完了ボタンが押された）ときの処理
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault(); // フォームのデフォルトの送信動作（リロード）をキャンセルする
+        if (!charaId) return;
 
-        const { error } = await supabase
-            .from('characters')
-            .update(
-                { 
-                    ...sanitizedFormData, // 変換済みのデータを使う,
-
-                    likes: likesArray,
-                    dislikes: dislikesArray,
-                    skills: skillsArray,
-
-                    custom_fields: customObj,
-                    relationships: relationshipsObj,                    
-                }
-            )
-            .eq('id', charaId);
+        const updateData = {
+            ...sanitizedFormData,
+            height: sanitizedFormData.height === '' ? null : Number(sanitizedFormData.height),
+            likes: likesArray,
+            dislikes: dislikesArray,
+            skills: skillsArray,
+            image_urls: imagesArray,
+            custom_fields: customObj,
+            relationships: relationshipsObj,  
+        }
+        try {
+            setIsLoading(true);
+            await characterService.updateChara(charaId, updateData);
+        } catch (error) {
+            alert("キャラ更新エラー");
+        } finally {
+            setIsLoading(false);
+        }
 
         // 中間テーブルのデータ更新
-        // 一旦全削除して再登録
-        await supabase
-            .from('character_works')
-            .delete()
-            .eq('character_id', charaId);
-        if (selectedWorkIds.length > 0) {
-            const inserRelations = selectedWorkIds.map(workId => ({
-                character_id: charaId,
-                work_id: workId,
-            }));
-            await supabase
-                .from('character_works')
-                .insert(inserRelations);
-        }
-        
-        if (error) {
-            console.error('保存エラー:', error.message);
-        } else {
-            console.log('保存成功!');
+        try {
+            await characterService.insertChara_WorkByCharaId(charaId, selectedWorkIds);
+        } catch (error) {
+            alert("キャラと作品の紐づけ更新エラー");
         }
 
+        console.log('保存成功!');
     };
 
     // =============================

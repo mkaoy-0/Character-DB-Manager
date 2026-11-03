@@ -1,0 +1,154 @@
+// supabaseとの通信
+// 作品関連で呼び出す処理
+
+import { supabase } from "@/lib/supabase";
+
+// ========================
+// 取得処理
+// ========================
+// 指定IDの作品情報を取得
+export async function fetchWorkDataById(workId: string) {
+    const { data, error } = await supabase
+        .from('works')
+        .select('*')
+        .eq('id', workId)
+        .single();
+    if (error) {
+        console.error("作品取得エラー:", error.message);
+        throw error;
+    }
+    return data;
+}
+
+// 指定IDの作品に紐づいているキャラを全取得
+export async function fetchCharasByWork(workId: string) {
+    const { data, error } = await supabase
+        .from('works')
+        .select(`
+            *,
+            character_works (
+                characters(id, name, custom_fields)
+            )
+        `)
+        .eq('id', workId)
+        .single();
+    if (error) {
+        console.error("作品に紐づいているキャラ取得エラー:", error.message);
+        throw error;
+    }
+    return data;
+}
+
+// ========================
+// 更新処理
+// ========================
+// 指定IDの作品データを更新
+export async function updateWork(workId: string, updateData: {
+    title: string;
+    kana: string;
+    release_date: string;
+    synopsis: string;
+    details: string;
+    overview: string;
+    default_custom_keys: string[];
+    glossary: Record<string, string>;
+}) {
+    const { data, error } = await supabase
+        .from('works')
+        .update(updateData)
+        .eq('id', workId);
+
+    if (error) {
+        console.error("保存エラー:", error.message);
+        throw error;
+    }
+
+    return data;
+}
+
+// ==============================
+// キャラ追加の際、同じ名前のキャラが存在するか確認
+export async function checkExistingCharaByName(newCharaName: string) {
+    const { data: existingChara, error } = await supabase
+        .from('characters')
+        .select('id, custom_fields')
+        .eq('name', newCharaName.trim())
+        .maybeSingle();    
+    if (error) {
+        console.error("同じキャラがDBに存在するかチェックエラー:", error.message);
+        return { success: false, error: error.message };
+    }
+    return { success: true, existingChara };
+}
+// 作品側の操作によるキャラ追加
+export async function createNewCharaFromWorkPage(
+    newCharaName: string, 
+    custom_keysArray: string[],
+) {
+    // 作品のデフォルトカスタム項目をキャラに設定
+    const initialCustomFields: Record<string, string> = {};
+    custom_keysArray.forEach(key => {
+        initialCustomFields[key] = '';
+    });
+    
+    // DBに送るオブジェクト
+    const rawData = {
+        name: newCharaName.trim(),
+        custom_fields: initialCustomFields,
+    }
+    const { data, error } = await supabase
+        .from('characters')
+        .insert(rawData)
+        .select('id')
+        .single();
+    if (error) {
+        console.error("キャラ新規作成エラー:", error.message);
+        throw error;                
+    }
+    return data;    
+}
+
+// 作品側の操作の際、キャラのカスタム項目を更新
+//// 作品ページでデフォルト項目変更
+//// 作品ページからキャラ追加
+export async function updateCharaCustomFieldByWorkPage(
+    charaId: string, 
+    customFields: Record<string, string>,
+    custom_keysArray: string[] 
+) {
+    let hasChanges = false;
+    const updatedFields = { ...customFields };
+    custom_keysArray.forEach((key: string) => {
+        if (!(key in updatedFields)) {
+            updatedFields[key] = '';
+            hasChanges = true;
+        }
+    });
+    if (hasChanges) {
+        const { error } = await supabase
+            .from('characters')
+            .update({ custom_fields: updatedFields })
+            .eq('id', charaId);
+        if (error) {
+            console.error("キャラカスタム項目更新エラー:", error.message);
+            throw error;
+        }
+    } 
+}
+
+
+// ==========================
+// 中間テーブルに紐づけ
+export async function insertChara_WorkByworkId(workId: string, charaId: string) {
+    const { data, error } = await supabase
+        .from('character_works')
+        .upsert({
+            work_id: workId,
+            character_id: charaId,
+        }, { onConflict: 'character_id, work_id'});
+    if (error) {
+        console.log("紐づけエラー:", error.message);
+        throw error;
+    }
+    return data;
+}
