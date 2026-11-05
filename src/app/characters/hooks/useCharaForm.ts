@@ -1,17 +1,8 @@
 'use client';
 
 import { useState } from "react";
+import { CustomItem, RelationshipSet } from "@/app/types/characters";
 import * as characterService from "@/app/services/characterService";
-
-type CustomItem = {
-    term: string; // 項目
-    description: string; // 中身
-};
-
-type RelationshipSet = {
-    chara: string;
-    description: string;
-};
 
 export function useCharaForm(charaId: string | null) {
     // 入力フォームのState
@@ -60,7 +51,7 @@ export function useCharaForm(charaId: string | null) {
         { term: '', description: '' }
     ]);
     const [relationships, setRelationships] = useState<RelationshipSet[]>([
-        { chara: '', description: '' }
+        { targetCharaId: '', charaName: '', imageUrl: '', relationType: [], description: '', thoughts: '' }
     ]);
 
     // 送信直前に、リストをオブジェクトに変換する処理
@@ -73,13 +64,6 @@ export function useCharaForm(charaId: string | null) {
         }, 
         {} as Record<string, string> // 初期値は空の辞書型オブジェクト
     );
-
-    const relationshipsObj = relationships.reduce((acc, item) => {
-        if (item.chara) {
-            acc[item.chara] = item.description;
-        }
-        return acc;
-    }, {} as Record<string, string>);
 
     // =============================
     // 入力フォームの値が変更されるたびに呼び出される処理
@@ -118,14 +102,19 @@ export function useCharaForm(charaId: string | null) {
     const handleAddRelationship = () => {
         setRelationships([
             ...relationships,
-            { chara: '', description: ''} // 新しい空っぽの行を1個追加
+            { targetCharaId: '', charaName: '', imageUrl: '', relationType: [], description: '', thoughts: '' } // 新しい空っぽの行を1個追加
         ]);
     };
-    const handleRelationshipChange = (index: number, field: 'chara' | 'description', value: string) => {
+
+    const handleRelationshipChange = (index: number, field: keyof RelationshipSet, value: any) => {
         const updated = [...relationships];
-        updated[index][field] = value;
+        updated[index] = { 
+            ...updated[index],
+            [field]: value
+        };
         setRelationships(updated);
     };
+
     const handleRemoveRelationship = (index: number) => {
         setRelationships(relationships.filter((_, i) => i !== index));
     };
@@ -149,7 +138,7 @@ export function useCharaForm(charaId: string | null) {
             skills: skillsArray,
             image_urls: image_urls,
             custom_fields: customObj,
-            relationships: relationshipsObj,  
+            relationships: relationships,  
         }
         try {
             setIsLoading(true);

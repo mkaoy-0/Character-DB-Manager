@@ -10,6 +10,7 @@ import * as birthdayStyle from "../components/birthdayStyle";
 import WorkTagPicker from "../components/workTagPicker";
 import ImageUploader from "../components/imageUploader";
 import ColorPicker from "../components/colorPicker";
+import RelationshipAddModal from "../components/relationshipAddModal";
 
 // キャラ追加・編集ページ
 function CreateCharaForm() {
@@ -27,6 +28,7 @@ function CreateCharaForm() {
         customFields,
         relationships,
         allWorks,
+        allCharasIdNameImg,
         selectedWorkIds,
         isLoading,
         handleChange,
@@ -36,6 +38,7 @@ function CreateCharaForm() {
         handleAddCustomField,
         handleCustomFieldChange,
         handleRemoveCustomField,
+        setRelationships,
         handleAddRelationship,
         handleRelationshipChange,
         handleRemoveRelationship,
@@ -479,33 +482,17 @@ function CreateCharaForm() {
                 <br />
 
                 {/* 人間関係 (Relationships) */}
-                <fieldset>
-                    <legend>人間関係・関係性 (Relationships)</legend>
-                    {relationships.map((item, index) => (
-                        <div key={index} style={{ marginBottom: '10px' }}>
-                            <input
-                                type="text"
-                                placeholder="相手のキャラクター名"
-                                value={item.chara}
-                                onChange={(e) => handleRelationshipChange(index, 'chara', e.target.value)}
-                            />
-                            {' : '}
-                            <input
-                                type="text"
-                                placeholder="関係性の説明"
-                                value={item.description}
-                                onChange={(e) => handleRelationshipChange(index, 'description', e.target.value)}
-                            />
-                            <button type="button" onClick={() => handleRemoveRelationship(index)} style={{ marginLeft: '8px' }}>
-                                削除
-                            </button>
-                        </div>
-                    ))}
-                    <button type="button" onClick={handleAddRelationship}>
-                        + 関係性を追加
-                    </button>
-                </fieldset>
-                <br />
+                <div className="m-4 mt-6">
+                    {headingStyle('関係性', 'bg-slate-800')}
+                    <div className="mt-4 ml-6">
+                        <RelationshipAddModal
+                            charactersList={allCharasIdNameImg}
+                            onAdd={(newRelation) => {
+                                setRelationships(prev => [...prev, newRelation]);
+                            }}
+                        />
+                    </div>
+                </div>
 
                 {/* --- サブ画像 --- */}
                 <div className="m-4 mt-6">

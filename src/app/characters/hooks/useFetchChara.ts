@@ -5,6 +5,9 @@ import * as characterService from "@/app/services/characterService";
 
 export function useFetchChara(charaId: string | null) {
     const [allWorks, setAllWorks] = useState<any[]>([]);
+    // 軽量全キャラリスト（ID、名前、画像URLのみ）
+    const [allCharasIdNameImg, setAllCharasIdNameImg] = useState<any[]>([]);
+
     const [isLoading, setIsLoading] = useState(false); // データ取得中のローディング状態
 
     const fetchCharaData = async (
@@ -22,15 +25,21 @@ export function useFetchChara(charaId: string | null) {
 
         setIsLoading(true);
         try {
-            const [workData, data, relationData] = await Promise.all([
+            const [workData, data, relationData, summaryData] = await Promise.all([
                 characterService.fetchAllWorksOfDefaultCustomFields(),
                 characterService.fetchCharacterById(charaId),
-                characterService.fetchWorkIdByCharaId(charaId)
+                characterService.fetchWorkIdByCharaId(charaId),
+                characterService.fetchAllCharaOfIdNameImage()
             ]);
 
             // 全作品取得
             if (workData) {
                 setAllWorks(workData);
+            }
+
+            // 全キャラ取得
+            if (summaryData) {
+                setAllCharasIdNameImg(summaryData);
             }
 
             // キャラデータを取得
@@ -44,7 +53,7 @@ export function useFetchChara(charaId: string | null) {
                 if (data.theme_color) {
                     setTheme_color(data.theme_color);
                 }
-                
+
                 if (data.likes) {
                     setLikes(data.likes.join('、'));
                 }
@@ -73,12 +82,9 @@ export function useFetchChara(charaId: string | null) {
 
                 // JSONB（relationships）の復元
                 if (data.relationships) {
-                    const relationshipArray = Object.entries(data.relationships).map(([chara, description]) => ({
-                        chara,
-                        description: description as string,
-                    }));
-                    if (relationshipArray.length > 0) {
-                        setRelationships(relationshipArray);
+                    // DBに配列として保存されている前提の処理
+                    if (Array.isArray(data.relationships) && data.relationships.length > 0) {
+                        setRelationships(data.relationships);
                     }
                 }
             }
@@ -87,16 +93,17 @@ export function useFetchChara(charaId: string | null) {
             if (relationData) {
                 setSelectedWorkIds(relationData.map((r: any) => r.work_id));
             }
-            
+
         } catch (error) {
             console.error("作品リスト取得エラー:", error);
         } finally {
             setIsLoading(false);
-        } 
+        }
     };
 
     return {
         allWorks,
+        allCharasIdNameImg,
         isLoading,
         setIsLoading,
         fetchCharaData,

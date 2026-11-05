@@ -2,6 +2,7 @@
 // キャラ関連で呼び出す処理
 
 import { supabase } from "@/lib/supabase";
+import { CharacterUpdateData } from "@/app/types/characters";
 
 // ========================
 // 取得処理
@@ -47,33 +48,27 @@ export async function fetchWorkIdByCharaId(charaId: string) {
     return data;
 }
 
+// ----------------------
+// 全キャラ取得
+
+// ID、名前、画像URLのみ取得
+export async function fetchAllCharaOfIdNameImage() {
+    const { data, error } = await supabase
+        .from('characters')
+        .select('id, name, image_urls');
+    if (error) {
+        console.error("全キャラ取得エラー:", error.message);
+        throw error;
+    }
+    return data;
+}
+
 
 // ========================
 // 更新処理
 // ========================
 // 指定IDのキャラデータを更新
-export async function updateChara(charaId: string, updateData: {
-    name: string;
-    kana: string;
-    real_name: string;
-    real_name_kana: string;
-    gender: string | null;
-    age: string;
-    real_age: string;
-    birthday: string;
-    height: number | null;
-    theme_color: string;
-    first_person: string;
-    second_person: string;
-    introduction: string;
-    details: string;
-    likes: string[];
-    dislikes: string[];
-    skills: string[];
-    image_urls: string[];
-    custom_fields: Record<string, string>;
-    relationships: Record<string, string>;   
-}) {
+export async function updateChara(charaId: string, updateData: CharacterUpdateData) {
     // real_age が空文字なら age の値を使う
     const realAge = updateData.real_age === "" ? updateData.age : updateData.real_age;
 
@@ -122,4 +117,3 @@ export async function insertChara_WorkByCharaId(charaId: string, workIds: string
         }
     }
 }
-
