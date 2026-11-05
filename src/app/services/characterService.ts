@@ -74,9 +74,15 @@ export async function updateChara(charaId: string, updateData: {
     custom_fields: Record<string, string>;
     relationships: Record<string, string>;   
 }) {
+    // real_age が空文字なら age の値を使う
+    const realAge = updateData.real_age === "" ? updateData.age : updateData.real_age;
+
     const { data, error } = await supabase
         .from('characters')
-        .update(updateData)
+        .update({
+            ...updateData,
+            real_age: realAge,
+        })
         .eq('id', charaId);
 
     if (error) {

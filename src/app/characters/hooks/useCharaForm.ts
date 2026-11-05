@@ -52,8 +52,8 @@ export function useCharaForm(charaId: string | null) {
     const _skills = skills.split('、').map(k => k.trim()); // "、"で分けて前後の余計なスペース削除
     const skillsArray = _skills.filter(k => k !== ''); // 空じゃなければ配列に入れる
     
-    const [image_urls, setImage_urls] = useState<string>('');
-    const imagesArray = image_urls.split(',').map(k => k.trim()).filter(k => k !== '');
+    const [image_urls, setImage_urls] = useState<string[]>([]);
+    // const imagesArray = image_urls.split(',').map(k => k.trim()).filter(k => k !== '');
 
     /// JSONB (customField) 
     const [customFields, setCustomFields] = useState<CustomItem[]>([
@@ -145,7 +145,7 @@ export function useCharaForm(charaId: string | null) {
             likes: likesArray,
             dislikes: dislikesArray,
             skills: skillsArray,
-            image_urls: imagesArray,
+            image_urls: image_urls,
             custom_fields: customObj,
             relationships: relationshipsObj,  
         }
@@ -177,6 +177,7 @@ export function useCharaForm(charaId: string | null) {
         setDislikes,
         skills,
         setSkills,
+        image_urls,
         setImage_urls,
         customFields,
         setCustomFields,

@@ -51,7 +51,7 @@ export function useFetchChara(charaId: string | null) {
                 }
 
                 if (data.image_urls) {
-                    setImage_urls(data.image_urls.join(','));
+                    setImage_urls(data.image_urls);
                 }
 
                 // JSONB（custom_fields）の復元
