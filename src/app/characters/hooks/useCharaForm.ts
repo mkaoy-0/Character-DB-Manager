@@ -26,7 +26,6 @@ export function useCharaForm(charaId: string | null) {
         real_age: '',
         birthday: '',
         height: '',
-        theme_color: '',
         first_person: '',
         second_person: '',
         introduction: '',
@@ -38,6 +37,8 @@ export function useCharaForm(charaId: string | null) {
         ...formData,
         height: formData.height === '' ? '' : Number(formData.height),
     };
+
+    const [theme_color, setTheme_color] = useState<string>('#61677a'); // 初期値
 
     // 配列
     const [likes, setLikes] = useState<string>('');
@@ -53,7 +54,6 @@ export function useCharaForm(charaId: string | null) {
     const skillsArray = _skills.filter(k => k !== ''); // 空じゃなければ配列に入れる
     
     const [image_urls, setImage_urls] = useState<string[]>([]);
-    // const imagesArray = image_urls.split(',').map(k => k.trim()).filter(k => k !== '');
 
     /// JSONB (customField) 
     const [customFields, setCustomFields] = useState<CustomItem[]>([
@@ -91,6 +91,7 @@ export function useCharaForm(charaId: string | null) {
             [name]: value, // 変更されたフォームデータだけを更新
         });
     };
+
     // 配列
     const handleArrayChange = (field: 'likes' | 'dislikes' | 'skills', value: string) => {
         if (field === 'likes') setLikes(value);
@@ -142,6 +143,7 @@ export function useCharaForm(charaId: string | null) {
         const updateData = {
             ...sanitizedFormData,
             height: sanitizedFormData.height === '' ? null : Number(sanitizedFormData.height),
+            theme_color: theme_color,
             likes: likesArray,
             dislikes: dislikesArray,
             skills: skillsArray,
@@ -171,6 +173,8 @@ export function useCharaForm(charaId: string | null) {
     return {
         formData,
         setFormData,
+        theme_color,
+        setTheme_color,
         likes,
         setLikes,
         dislikes,

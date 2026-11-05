@@ -23,6 +23,7 @@ export function useCharaEdit() {
     useEffect(() => {
         fetchChara.fetchCharaData(
             charaForm.setFormData,
+            charaForm.setTheme_color,
             charaForm.setLikes,
             charaForm.setDislikes,
             charaForm.setSkills,
@@ -36,6 +37,7 @@ export function useCharaEdit() {
     return {
         charaId,
         formData: charaForm.formData,
+        theme_color: charaForm.theme_color,
         likes: charaForm.likes,
         dislikes: charaForm.dislikes,
         skills: charaForm.skills,
@@ -46,6 +48,7 @@ export function useCharaEdit() {
         selectedWorkIds: charaWork.selectedWorkIds,
         isLoading: fetchChara.isLoading,
         handleChange: charaForm.handleChange,
+        setTheme_color: charaForm.setTheme_color,
         handleArrayChange: charaForm.handleArrayChange,
         setImage_urls: charaForm.setImage_urls,
         handleAddCustomField: charaForm.handleAddCustomField,

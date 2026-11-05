@@ -9,6 +9,7 @@ import { useCharaEdit } from "../hooks/useCharaEdit";
 import * as birthdayStyle from "../components/birthdayStyle";
 import WorkTagPicker from "../components/workTagPicker";
 import ImageUploader from "../components/imageUploader";
+import ColorPicker from "../components/colorPicker";
 
 // キャラ追加・編集ページ
 function CreateCharaForm() {
@@ -18,6 +19,7 @@ function CreateCharaForm() {
     const {
         charaId,
         formData,
+        theme_color,
         likes,
         dislikes,
         skills,
@@ -28,6 +30,7 @@ function CreateCharaForm() {
         selectedWorkIds,
         isLoading,
         handleChange,
+        setTheme_color,
         handleArrayChange,
         setImage_urls,
         handleAddCustomField,
@@ -432,15 +435,9 @@ function CreateCharaForm() {
                         {/* --- イメージカラー --- */}
                         <div className={profileRowStyle}>
                             <span className={profileLabelStyle}>色</span>
-                            <textarea
-                                name="theme_color"
-                                value={formData.theme_color}
-                                onChange={handleInputResize}
-                                // onKeyDown={handleKeyDown}
-                                rows={1}
-                                className={profileInputStyle}
-                                placeholder="色を入力"
-                                ref={autoResizeRef}
+                            <ColorPicker
+                                initialColor={theme_color}
+                                onColorChange={(newColor) => setTheme_color(newColor)} // ★ 色が変わったらステートを更新
                             />
                         </div>
                     </div>

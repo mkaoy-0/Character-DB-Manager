@@ -9,6 +9,7 @@ export function useFetchChara(charaId: string | null) {
 
     const fetchCharaData = async (
         setFormData: Function,
+        setTheme_color: Function,
         setLikes: Function,
         setDislikes: Function,
         setSkills: Function,
@@ -40,6 +41,10 @@ export function useFetchChara(charaId: string | null) {
                     ...data, // dataの中身を一気に上書き展開
                 }));
 
+                if (data.theme_color) {
+                    setTheme_color(data.theme_color);
+                }
+                
                 if (data.likes) {
                     setLikes(data.likes.join('、'));
                 }
