@@ -11,6 +11,8 @@ import WorkTagPicker from "../components/workTagPicker";
 import ImageUploader from "../components/imageUploader";
 import ColorPicker from "../components/colorPicker";
 import RelationshipAddModal from "../components/relationshipAddModal";
+import ShowRelationshipList from "../components/showRelationshipList";
+
 
 // キャラ追加・編集ページ
 function CreateCharaForm() {
@@ -485,6 +487,14 @@ function CreateCharaForm() {
                 <div className="m-4 mt-6">
                     {headingStyle('関係性', 'bg-slate-800')}
                     <div className="mt-4 ml-6">
+                        {/* 登録されたカード一覧を表示 */}
+                        <ShowRelationshipList
+                            relationships={relationships}
+                            onDelete={(index) => {
+                                // 削除ボタンを押したときの処理
+                                setRelationships(prev => prev.filter((_, i) => i !== index));
+                            }}
+                        />
                         <RelationshipAddModal
                             charactersList={allCharasIdNameImg}
                             onAdd={(newRelation) => {
