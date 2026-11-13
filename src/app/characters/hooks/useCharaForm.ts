@@ -21,6 +21,8 @@ export function useCharaForm(charaId: string | null) {
         second_person: '',
         introduction: '',
         details: '',
+        theme_category: '',
+        image_url_fullbody: '',
     });
 
     // 数値型の項目が空文字だったら null に変換する処理
@@ -43,7 +45,7 @@ export function useCharaForm(charaId: string | null) {
     const [skills, setSkills] = useState<string>('');
     const _skills = skills.split('、').map(k => k.trim()); // "、"で分けて前後の余計なスペース削除
     const skillsArray = _skills.filter(k => k !== ''); // 空じゃなければ配列に入れる
-    
+
     const [image_urls, setImage_urls] = useState<string[]>([]);
 
     /// JSONB (customField) 
@@ -61,7 +63,7 @@ export function useCharaForm(charaId: string | null) {
                 acc[item.term] = item.description; // 箱に追加する
             }
             return acc;
-        }, 
+        },
         {} as Record<string, string> // 初期値は空の辞書型オブジェクト
     );
 
@@ -87,7 +89,7 @@ export function useCharaForm(charaId: string | null) {
     const handleAddCustomField = () => {
         setCustomFields([
             ...customFields,
-            { term: '', description: ''} // 新しい空っぽの行を1個追加
+            { term: '', description: '' } // 新しい空っぽの行を1個追加
         ]);
     };
     const handleCustomFieldChange = (index: number, field: 'term' | 'description', value: string) => {
@@ -108,7 +110,7 @@ export function useCharaForm(charaId: string | null) {
 
     const handleRelationshipChange = (index: number, field: keyof RelationshipSet, value: any) => {
         const updated = [...relationships];
-        updated[index] = { 
+        updated[index] = {
             ...updated[index],
             [field]: value
         };
@@ -122,8 +124,8 @@ export function useCharaForm(charaId: string | null) {
     // =============================
     // Submitした（編集完了ボタンが押された）ときの処理
     const handleSubmit = async (
-        e: React.FormEvent<HTMLFormElement>, 
-        selectedWorkIds: string[], 
+        e: React.FormEvent<HTMLFormElement>,
+        selectedWorkIds: string[],
         setIsLoading: Function
     ) => {
         e.preventDefault(); // フォームのデフォルトの送信動作（リロード）をキャンセルする
@@ -138,8 +140,12 @@ export function useCharaForm(charaId: string | null) {
             skills: skillsArray,
             image_urls: image_urls,
             custom_fields: customObj,
-            relationships: relationships,  
+            relationships: relationships,
         }
+
+        // ─── ▼ ここでコンソールに出力して中身を確認 ───
+        console.log("【送信データ確認】", updateData);
+
         try {
             setIsLoading(true);
             await characterService.updateChara(charaId, updateData);

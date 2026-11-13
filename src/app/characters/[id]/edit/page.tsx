@@ -450,7 +450,13 @@ function CreateCharaForm() {
                             <span className={profileLabelStyle}>色</span>
                             <ColorPicker
                                 initialColor={theme_color}
-                                onColorChange={(newColor) => setTheme_color(newColor)} // ★ 色が変わったらステートを更新
+                                initialCategory={formData.theme_category}
+                                onColorChange={(newColor) => setTheme_color(newColor)}
+                                onCategoryChange={(newCategory) => {
+                                    handleChange({
+                                        target: { name: 'theme_category', value: newCategory }
+                                    } as React.ChangeEvent<HTMLInputElement>);
+                                }}
                             />
                         </div>
                     </div>

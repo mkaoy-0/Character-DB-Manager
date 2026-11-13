@@ -10,6 +10,7 @@ import * as styleDesign from "@/app/characters/components/styleDesign"
 import WorkTagPicker from "@/app/characters/components/workTagPicker";
 import ImageUploader from "@/app/characters/components/imageUploader";
 import ShowRelationshipList from "@/app/characters/components/showRelationshipList";
+import ColorPicker from "@/app/characters/components/colorPicker";
 
 
 // キャラ編集ページ
@@ -221,6 +222,7 @@ function _ShowCharaForm() {
                     </div>
                 </div>
             </div>
+
             <div className="m-4 mt-6">
                 {/* --- 見出し --- */}
                 {styleDesign.headingStyle('イメージカラー', 'bg-slate-800')}
@@ -228,9 +230,12 @@ function _ShowCharaForm() {
                     {/* --- イメージカラー --- */}
                     <div className={styleDesign.profileRowStyle}>
                         <span className={styleDesign.profileLabelStyle}>色</span>
-                        <p className={styleDesign.profilePStyle}>
-                            {styleDesign.textStyle(theme_color)}
-                        </p>
+                        <ColorPicker
+                            initialColor={theme_color}
+                            initialCategory={formData.theme_category}
+                            onColorChange={() => {}}
+                            readonly={true}
+                        />
                     </div>
                 </div>
             </div>

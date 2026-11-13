@@ -1,34 +1,68 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 
 const COLOR_MAP: Record<string, string> = {
-  '赤': '#ff4d4d',
-  'オレンジ': '#ff8c00',
-  '黄': '#ffd700',
-  '黄緑': '#a5ce52',
-  '緑': '#2e8b57',
-  '水色': '#62c1e0',
-  '青': '#3e5fc4',
-  '紫': '#8b47cb',
-  'ピンク': '#f07ab7', // お好みのピンク
-  '茶色': '#8b4513',
-  '白': '#a1b2c8',     // 白は背景だと見えにくいので少しグレー味にしてもOK
-  '黒': '#333333',
-  '灰色': '#686868',
-  'その他': '#a0aec0',
+    '赤': '#ff4d4d',
+    'オレンジ': '#ff8c00',
+    '黄・金': '#ffd700',
+    '黄緑': '#a5ce52',
+    '緑': '#2e8b57',
+    '水色': '#62c1e0',
+    '青': '#3e5fc4',
+    '紫': '#8b47cb',
+    'ピンク': '#f07ab7', 
+    '茶色': '#8b4513',
+    '白': '#f0f3f7', 
+    '黒': '#333333',
+    '灰・銀': '#686868',
+    'その他': '#a0aec0',
 };
 
 interface ColorPickerProps {
     initialColor: string;
+    initialCategory?: string;
     onColorChange: (color: string) => void;
+    onCategoryChange?: (category: string) => void;
+    readonly?: boolean;
 }
 
-export default function ColorPicker({ initialColor, onColorChange }: ColorPickerProps) {
+export default function ColorPicker({ 
+    initialColor, 
+    initialCategory, 
+    onColorChange, 
+    onCategoryChange,
+    readonly = false
+}: ColorPickerProps) {
     const [theme_color, setTheme_color] = useState<string>(initialColor); // 初期値
     const inputRef = useRef<HTMLInputElement>(null);
 
+    // 手動で上書きされた分類を保持するステート（nullなら自動判定に従う）
+    const [manualCategory, setManualCategory] = useState<string | null>(initialCategory || null);
+
+    useEffect(() => {
+        if (initialCategory) {
+            setManualCategory(initialCategory);
+        }
+    }, [initialCategory]);
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setTheme_color(e.target.value); // e.target.value に #ffffff 形式の16進数が取得される
-        onColorChange(e.target.value);
+        if (readonly) return;
+        const newColor = e.target.value;
+        setTheme_color(newColor);
+        
+        // 色を変えたときは、自動判定された分類を親に伝える
+        const autoCat = classifyColor(newColor);
+        setManualCategory(null);
+        onColorChange(newColor);
+        if (onCategoryChange) onCategoryChange(autoCat);
+    };
+
+    // ドロップダウンで手動変更されたとき
+    const handleCategorySelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const newCat = e.target.value;
+        setManualCategory(newCat);
+        if (onCategoryChange) {
+            onCategoryChange(newCat); // 親の保存用ステートを更新
+        }
     };
 
     // 背景色（#ffffffなど）の明るさを判定して、最適な文字色（#000000 または #ffffff）を返す関数
@@ -50,26 +84,32 @@ export default function ColorPicker({ initialColor, onColorChange }: ColorPicker
     // 判定された文字色を取得
     const textColor = getContrastTextColor(initialColor);
 
-    // 分類色
-    const colorName = classifyColor(initialColor);
+    // 自動判定の分類と、手動上書きを切り替えるロジック
+    const autoCategory = classifyColor(initialColor);
+    const colorName = manualCategory !== null ? manualCategory : autoCategory;
+
     // その分類に対応する代表カラーコードを取得（無ければデフォルト）
     const representativeColor = COLOR_MAP[colorName] || '#5d636b';
 
     return (
         <div className="flex items-center gap-4">
             {/* 隠しカラーピッカー */}
-            <input
-                ref={inputRef}
-                type="color"
-                value={initialColor}
-                onChange={handleChange}
-                className="hidden"
-            />
+            {!readonly && (
+                <input
+                    ref={inputRef}
+                    type="color"
+                    value={initialColor}
+                    onChange={handleChange}
+                    className="hidden"
+                />
+            )}
 
             {/* 背景色を選択色にし、文字色を自動切り替えする横長ボタン */}
             <div
-                onClick={() => inputRef.current?.click()}
-                className="flex items-center justify-between px-4 py-2.5 w-48 rounded-xl shadow-sm cursor-pointer transition-all border border-gray-300/40 hover:opacity-90"
+                onClick={() => !readonly && inputRef.current?.click()}
+                className={`flex items-center justify-between px-4 py-2.5 w-48 rounded-xl shadow-sm border border-gray-300/40 transition-all ${
+                    readonly ? 'cursor-default' : 'cursor-pointer hover:opacity-90'
+                }`}
                 style={{
                     backgroundColor: initialColor, // 背景を選択色に
                     color: textColor,              // 文字色を自動調整
@@ -79,14 +119,37 @@ export default function ColorPicker({ initialColor, onColorChange }: ColorPicker
                     {initialColor}
                 </span>
 
-                
+
             </div>
             {/* 色分類 */}
-                <div   
-                    style={{color: representativeColor}}
+            {readonly ? (
+                <div 
+                    className="px-3.5 py-2.5 rounded-lg text-xs font-medium shadow-sm border border-gray-300/40"
+                    style={{
+                        backgroundColor: representativeColor,
+                        color: getContrastTextColor(representativeColor),
+                    }}
                 >
                     {colorName}
                 </div>
+            ) : (
+                <select
+                    value={colorName}
+                    onChange={handleCategorySelect}
+                    className="px-3.5 py-2.5 rounded-lg text-xs font-medium shadow-sm border border-gray-300/40 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                    style={{
+                        backgroundColor: representativeColor,
+                        color: getContrastTextColor(representativeColor),
+                    }}
+                >
+                    {/* COLOR_MAP のキーをすべて選択肢として展開 */}
+                    {Object.keys(COLOR_MAP).map((cat) => (
+                        <option key={cat} value={cat} style={{ backgroundColor: '#ffffff', color: '#000000' }}>
+                            {cat}
+                        </option>
+                    ))}
+                </select>
+            )}
         </div>
     );
 };

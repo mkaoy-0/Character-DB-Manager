@@ -25,9 +25,11 @@ export type CharacterUpdateData = {
     birthday: string;
     height: number | null;
     theme_color: string;
+    theme_category: string;
     first_person: string;
     second_person: string;
     introduction: string;
+    image_url_fullbody: string;
     details: string;
     likes: string[];
     dislikes: string[];
