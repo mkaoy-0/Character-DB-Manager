@@ -6,14 +6,16 @@ import { useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useCharaEdit } from "@/app/characters/hooks/useCharaEdit";
 
+import * as styleDesign from "@/app/characters/components/styleDesign"
 import * as birthdayStyle from "@/app/characters/components/birthdayStyle";
 import WorkTagPicker from "@/app/characters/components/workTagPicker";
-import ImageUploader from "@/app/characters/components/imageUploader";
+import ImageUploader from "@/app/characters/components/imageGallery";
+import FullbodyUploader from "@/app/characters/components/fullbodyUploader";
 import ColorPicker from "@/app/characters/components/colorPicker";
 import RelationshipAddModal from "@/app/characters/components/relationshipAddModal";
 import ShowRelationshipList from "@/app/characters/components/showRelationshipList";
 import { RelationshipSet } from "@/app/types/characters";
-
+import RealNameEditor from '@/app/characters/components/realNameEditor';
 
 // キャラ編集ページ
 function CreateCharaForm() {
@@ -84,14 +86,7 @@ function CreateCharaForm() {
         )
     };
     // ==============================
-    // 基本情報表ブロック
-    const profileBlockStyle = "max-w-md p-4 bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col gap-5 m-4";
-    // 各行のdiv
-    const profileRowStyle = "flex items-center gap-4"; // 左側の項目名と右側のテキストエリア群を横並びにする
-    // カラム
-    const profileLabelStyle = "w-24 font-semibold text-gray-500 text-sm shrink-0"; // 左側の項目名のCSS
-    // 右側のテキストエリア群のCSS
-    const profileInputStyle = "w-full bg-transparent resize-none overflow-hidden focus:outline-none px-1 leading-tight text-gray-600 [word-break:break-word]";
+
     // テキストエリア自動リサイズ処理
     const handleInputResize = (e: React.ChangeEvent<HTMLTextAreaElement>, type?: 'likes' | 'dislikes' | 'skills') => {
         if (!type) {
@@ -154,7 +149,7 @@ function CreateCharaForm() {
                             value={formData.name}
                             onChange={handleInputResize}
                             rows={1}
-                            className={`${profileInputStyle} font-medium text-2xl`}
+                            className={`${styleDesign.profileInputStyle} font-medium text-2xl`}
                             placeholder="名前"
                             // 初回描画時にも高さを調整させるための処理
                             ref={autoResizeRef}
@@ -166,7 +161,7 @@ function CreateCharaForm() {
                             value={formData.kana}
                             onChange={handleInputResize}
                             rows={1}
-                            className={`${profileInputStyle} text-xs text-gray-500 ml-1`}
+                            className={`${styleDesign.profileInputStyle} text-xs text-gray-500 ml-1`}
                             ref={autoResizeRef}
                         />
                     </div>
@@ -186,10 +181,13 @@ function CreateCharaForm() {
                 <div className="m-4 mt-6">
                     {headingStyle('メイン画像', 'bg-slate-800')}
                     <div className="mt-4 ml-6">
-                        <ImageUploader
-                            mode="main" // メイン用モード
-                            initialUrls={image_urls}
-                            onImagesChange={(newUrls) => setImage_urls(newUrls)}
+                        <FullbodyUploader
+                            imageUrl={formData.image_url_fullbody}
+                            onImageChange={(url) => {
+                                handleChange({
+                                    target: { name: 'image_url_fullbody', value: url }
+                                } as unknown as React.ChangeEvent<HTMLInputElement>);
+                            }}
                         />
                     </div>
                 </div>
@@ -198,45 +196,32 @@ function CreateCharaForm() {
                 <div className="m-4 mt-6">
                     {/* --- 見出し --- */}
                     {headingStyle('基本情報', 'bg-slate-800')}
-                    <div className={profileBlockStyle}>
+                    <div className={styleDesign.profileBlockStyle}>
                         {/* --- 本名 --- */}
-                        <div className={profileRowStyle}>
-                            {/* 項目名（幅を fixed にして揃える） */}
-                            <span className={profileLabelStyle}>本名</span>
-                            {/* 値（横いっぱいに広げ、折り返し＆自動リサイズ） */}
-                            {/* 右側：縦に2段並べるエリア */}
-                            <div className="flex-1 flex flex-col gap-2 min-w-0">
-                                {/* 上段：名前 */}
-                                <textarea
-                                    name="real_name"
-                                    value={formData.real_name}
-                                    onChange={handleInputResize}
-                                    rows={1}
-                                    className={profileInputStyle}
-                                    placeholder="姓と名の間に全角スペース"
-                                    ref={autoResizeRef}
-                                />
-                                {/* 下段：よみ */}
-                                <textarea
-                                    name="real_name_kana"
-                                    value={formData.real_name_kana}
-                                    onChange={handleInputResize}
-                                    rows={1}
-                                    className={`${profileInputStyle} text-xs text-gray-500`}
-                                    placeholder="姓と名の間に全角スペース"
-                                    ref={autoResizeRef}
-                                />
-                            </div>
-                        </div>
+                        <RealNameEditor
+                            initialRealName={formData.real_name}
+                            initialRealNameKana={formData.real_name_kana}
+                            onRealNameChange={(realName) => {
+                                handleChange({
+                                    target: { name: 'real_name', value: realName }
+                                } as unknown as React.ChangeEvent<HTMLInputElement>);
+                            }}
+                            onRealNameKanaChange={(realNameKana) => {
+                                handleChange({
+                                    target: { name: 'real_name_kana', value: realNameKana }
+                                } as unknown as React.ChangeEvent<HTMLInputElement>);
+                            }}
+                            autoResizeRef={autoResizeRef}
+                        />
 
                         {/* --- 性別 --- */}
-                        <div className={profileRowStyle}>
-                            <span className={profileLabelStyle}>性別</span>
+                        <div className={styleDesign.profileRowStyle}>
+                            <span className={styleDesign.profileLabelStyle}>性別</span>
                             <select
                                 name="gender"
                                 value={formData.gender}
                                 onChange={(e) => handleChange(e as unknown as React.ChangeEvent<HTMLInputElement>)}
-                                className={profileInputStyle}
+                                className={styleDesign.profileInputStyle}
                             >
                                 <option value="" className="text-gray-400 text-sm">
                                     性別を選択
@@ -249,43 +234,37 @@ function CreateCharaForm() {
                         </div>
 
                         {/* --- 年齢 --- */}
-                        <div className={profileRowStyle}>
-                            {/* 左側の項目名（pt-1 をつけて1段目の文字の高さと揃える） */}
-                            <span className={profileLabelStyle}>年齢</span>
+                        <div className={styleDesign.profileRowStyle}>
+                            <span className={styleDesign.profileLabelStyle}>年齢</span>
+                            <textarea
+                                name="age"
+                                value={formData.age}
+                                onChange={handleInputResize}
+                                rows={1}
+                                className={styleDesign.profileInputStyle}
+                                placeholder="年齢を入力"
+                                ref={autoResizeRef}
+                            />
+                        </div>
 
-                            {/* 右側：縦に2段並べるエリア */}
-                            <div className="flex-1 flex flex-col gap-2">
-                                {/* 上段：年齢 */}
-                                <textarea
-                                    name="age"
-                                    value={formData.age}
-                                    onChange={handleInputResize}
-                                    // onKeyDown={handleKeyDown}
-                                    rows={1}
-                                    className={profileInputStyle}
-                                    placeholder="年齢を入力"
-                                    ref={autoResizeRef}
-                                />
-                                {/* 下段：実年齢 */}
-                                <div className="flex items-center gap-1 text-xs text-gray-500">
-                                    <span className="shrink-0 px-1">実年齢：</span>
-                                    <textarea
-                                        name="real_age"
-                                        value={formData.real_age}
-                                        onChange={handleInputResize}
-                                        rows={1}
-                                        className={`${profileInputStyle} text-xs text-gray-500`}
-                                        placeholder={formData.age}
-                                        ref={autoResizeRef}
-                                    />
-                                </div>
-                            </div>
+                        {/* --- 実年齢 --- */}
+                        <div className={styleDesign.profileRowStyle}>
+                            <span className={styleDesign.profileLabelStyle}>実年齢</span>
+                            <textarea
+                                name="real_age"
+                                value={formData.real_age}
+                                onChange={handleInputResize}
+                                rows={1}
+                                className={styleDesign.profileInputStyle}
+                                placeholder={formData.age}
+                                ref={autoResizeRef}
+                            />
                         </div>
 
 
                         {/* --- 誕生日 --- */}
-                        <div className={profileRowStyle}>
-                            <span className={profileLabelStyle}>誕生日</span>
+                        <div className={styleDesign.profileRowStyle}>
+                            <span className={styleDesign.profileLabelStyle}>誕生日</span>
                             <textarea
                                 name="birthday"
                                 value={formData.birthday}
@@ -293,15 +272,15 @@ function CreateCharaForm() {
                                 onFocus={(e) => birthdayStyle.formatBirthdayInput(e, handleChange)}
                                 onBlur={(e) => birthdayStyle.formatBirthdayBlur(e, handleChange)}
                                 rows={1}
-                                className={profileInputStyle}
+                                className={styleDesign.profileInputStyle}
                                 placeholder="mmdd"
                                 ref={autoResizeRef}
                             />
                         </div>
 
                         {/* --- 身長--- */}
-                        <div className={profileRowStyle}>
-                            <span className={profileLabelStyle}>身長</span>
+                        <div className={styleDesign.profileRowStyle}>
+                            <span className={styleDesign.profileLabelStyle}>身長</span>
                             <textarea
                                 name="height"
                                 value={formData.height}
@@ -309,7 +288,7 @@ function CreateCharaForm() {
                                 onFocus={handleHeightFocus}
                                 onBlur={handleHeightBlur}
                                 rows={1}
-                                className={profileInputStyle}
+                                className={styleDesign.profileInputStyle}
                                 placeholder="身長を入力"
                                 ref={autoResizeRef}
                             />
@@ -317,7 +296,7 @@ function CreateCharaForm() {
 
                         {/* --- カスタム項目 --- */}
                         {customFields.map((item, index) => (
-                            <div key={index} className={profileRowStyle}>
+                            <div key={index} className={styleDesign.profileRowStyle}>
                                 <textarea
                                     value={item.term}
                                     onChange={(e) => {
@@ -327,7 +306,7 @@ function CreateCharaForm() {
                                     }}
                                     // onKeyDown={handleKeyDown}
                                     rows={1}
-                                    className={`${profileLabelStyle} resize-none overflow-hidden focus:outline-none leading-tight`}
+                                    className={`${styleDesign.profileLabelStyle} resize-none overflow-hidden focus:outline-none leading-tight`}
                                     placeholder={`項目名`}
                                     ref={autoResizeRef}
                                 />
@@ -340,7 +319,7 @@ function CreateCharaForm() {
                                     }}
                                     // onKeyDown={handleKeyDown}
                                     rows={1}
-                                    className={profileInputStyle}
+                                    className={styleDesign.profileInputStyle}
                                     placeholder={`${item.term}を入力`}
                                     ref={autoResizeRef}
                                 />
@@ -358,32 +337,32 @@ function CreateCharaForm() {
                     {/* --- 見出し --- */}
                     {headingStyle('口調', 'bg-slate-800')}
                     {/* 口調 表 */}
-                    <div className={profileBlockStyle}>
+                    <div className={styleDesign.profileBlockStyle}>
                         {/* --- 一人称 --- */}
-                        <div className={profileRowStyle}>
-                            <span className={profileLabelStyle}>一人称</span>
+                        <div className={styleDesign.profileRowStyle}>
+                            <span className={styleDesign.profileLabelStyle}>一人称</span>
                             <textarea
                                 name="first_person"
                                 value={formData.first_person}
                                 onChange={handleInputResize}
                                 // onKeyDown={handleKeyDown}
                                 rows={1}
-                                className={profileInputStyle}
+                                className={styleDesign.profileInputStyle}
                                 placeholder="一人称を入力"
                                 ref={autoResizeRef}
                             />
                         </div>
 
                         {/* --- 二人称 --- */}
-                        <div className={profileRowStyle}>
-                            <span className={profileLabelStyle}>二人称</span>
+                        <div className={styleDesign.profileRowStyle}>
+                            <span className={styleDesign.profileLabelStyle}>二人称</span>
                             <textarea
                                 name="second_person"
                                 value={formData.second_person}
                                 onChange={handleInputResize}
                                 // onKeyDown={handleKeyDown}
                                 rows={1}
-                                className={profileInputStyle}
+                                className={styleDesign.profileInputStyle}
                                 placeholder="二人称を入力"
                                 ref={autoResizeRef}
                             />
@@ -394,47 +373,47 @@ function CreateCharaForm() {
                     {/* --- 見出し --- */}
                     {headingStyle('好き/嫌い', 'bg-slate-800')}
                     {/* 好きなもの・嫌いなもの・特技 表 */}
-                    <div className={profileBlockStyle}>
+                    <div className={styleDesign.profileBlockStyle}>
                         {/* --- 好きなもの --- */}
-                        <div className={profileRowStyle}>
-                            <span className={profileLabelStyle}>好きなもの</span>
+                        <div className={styleDesign.profileRowStyle}>
+                            <span className={styleDesign.profileLabelStyle}>好きなもの</span>
                             <textarea
                                 name="likes"
                                 value={likes}
                                 onChange={(e) => handleInputResize(e, 'likes')}
                                 // onKeyDown={handleKeyDown}
                                 rows={1}
-                                className={profileInputStyle}
+                                className={styleDesign.profileInputStyle}
                                 placeholder="好きなものを入力"
                                 ref={autoResizeRef}
                             />
                         </div>
 
                         {/* --- 嫌いなもの --- */}
-                        <div className={profileRowStyle}>
-                            <span className={profileLabelStyle}>嫌いなもの</span>
+                        <div className={styleDesign.profileRowStyle}>
+                            <span className={styleDesign.profileLabelStyle}>嫌いなもの</span>
                             <textarea
                                 name="dislikes"
                                 value={dislikes}
                                 onChange={(e) => handleInputResize(e, 'dislikes')}
                                 // onKeyDown={handleKeyDown}
                                 rows={1}
-                                className={profileInputStyle}
+                                className={styleDesign.profileInputStyle}
                                 placeholder="嫌いなものを入力"
                                 ref={autoResizeRef}
                             />
                         </div>
 
                         {/* --- 特技 --- */}
-                        <div className={profileRowStyle}>
-                            <span className={profileLabelStyle}>特技</span>
+                        <div className={styleDesign.profileRowStyle}>
+                            <span className={styleDesign.profileLabelStyle}>特技</span>
                             <textarea
                                 name="skills"
                                 value={skills}
                                 onChange={(e) => handleInputResize(e, 'skills')}
                                 // onKeyDown={handleKeyDown}
                                 rows={1}
-                                className={profileInputStyle}
+                                className={styleDesign.profileInputStyle}
                                 placeholder="特技を入力"
                                 ref={autoResizeRef}
                             />
@@ -444,10 +423,10 @@ function CreateCharaForm() {
                 <div className="m-4 mt-6">
                     {/* --- 見出し --- */}
                     {headingStyle('イメージカラー', 'bg-slate-800')}
-                    <div className={profileBlockStyle}>
+                    <div className={styleDesign.profileBlockStyle}>
                         {/* --- イメージカラー --- */}
-                        <div className={profileRowStyle}>
-                            <span className={profileLabelStyle}>色</span>
+                        <div className={styleDesign.profileRowStyle}>
+                            <span className={styleDesign.profileLabelStyle}>色</span>
                             <ColorPicker
                                 initialColor={theme_color}
                                 initialCategory={formData.theme_category}
@@ -472,7 +451,7 @@ function CreateCharaForm() {
                             value={formData.introduction}
                             onChange={handleInputResize}
                             rows={1}
-                            className={profileInputStyle}
+                            className={styleDesign.profileInputStyle}
                             placeholder="紹介文を入力"
                             ref={autoResizeRef}
                         />
@@ -489,7 +468,7 @@ function CreateCharaForm() {
                             value={formData.details}
                             onChange={handleInputResize}
                             rows={1}
-                            className={profileInputStyle}
+                            className={styleDesign.profileInputStyle}
                             placeholder="詳細を入力"
                             ref={autoResizeRef}
                         />
@@ -556,9 +535,9 @@ function CreateCharaForm() {
                     {headingStyle('サブ画像', 'bg-slate-800')}
                     <div className="mt-4 ml-6">
                         <ImageUploader
-                            mode="sub" // サブ用モード
                             initialUrls={image_urls}
                             onImagesChange={(newUrls) => setImage_urls(newUrls)}
+                            itemClassName="w-32 h-32"
                         />
                     </div>
                 </div>

@@ -21,6 +21,10 @@ export const headingStyle = (text: string, color?: string) => {
 };
 
 // ==============================
+// 画像
+export const mainImageStyle = "w-full h-full overflow-hidden";
+
+
 // 基本情報表ブロック
 export const profileBlockStyle = "max-w-md p-4 bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col gap-5 m-4";
 // 各行のdiv
@@ -30,8 +34,7 @@ export const profileLabelStyle = "w-24 font-semibold text-gray-500 text-sm shrin
 // 表示ページの右側（p）のcss
 export const profilePStyle = "w-full px-1 text-gray-600";
 // 右側のテキストエリア群のCSS
-export const profileInputStyle = "w-full bg-transparent resize-none overflow-hidden focus:outline-none px-1 leading-tight text-gray-600 [word-break:break-word]";
-
+export const profileInputStyle = "w-full bg-transparent resize-none overflow-hidden focus:outline-none px-2.5 py-1.5 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all leading-tight text-gray-600 [word-break:break-word]";
 
 // 項目空欄の場合は「-」を表示
 export const textStyle = (text: string | undefined, emptyText: string = '-') => {
@@ -59,7 +62,7 @@ export const renderTagList = (text: string | undefined, tagClassName: string, em
     return (
         <div className="flex flex-wrap gap-2 items-center">
             {tags.map((tag, index) => (
-                <span 
+                <span
                     key={index}
                     className={tagClassName}
                 >

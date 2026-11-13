@@ -2,13 +2,14 @@
 
 'use client';
 
-import { Suspense } from "react";
+import { useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useCharaEdit } from "@/app/characters/hooks/useCharaEdit";
 
 import * as styleDesign from "@/app/characters/components/styleDesign"
 import WorkTagPicker from "@/app/characters/components/workTagPicker";
-import ImageUploader from "@/app/characters/components/imageUploader";
+import ImageUploader from "@/app/characters/components/imageGallery";
+import FullbodyUploader from "@/app/characters/components/fullbodyUploader";
 import ShowRelationshipList from "@/app/characters/components/showRelationshipList";
 import ColorPicker from "@/app/characters/components/colorPicker";
 
@@ -46,6 +47,8 @@ function _ShowCharaForm() {
         handleSubmit,
     } = useCharaEdit();
 
+    const [showFullbody, setShowFullbody] = useState(false);
+
     // ==============================
     // キャラ表示画面に戻る
     // ==============================
@@ -61,19 +64,22 @@ function _ShowCharaForm() {
         <main style={{ padding: '20px' }}>
             {/* 名前 */}
             <div className="flex items-stretch gap-3 m-4 ml-2">
-                {/* 左側の長方形の装飾：テキストの高さ（行数）に合わせて自動で伸び縮みします */}
+                {/* 左側の長方形の装飾：高さは親コンテナの min-h に追従します */}
                 {styleDesign.squareDecoration('w-3.5 bg-slate-400')}
+
                 {/* 右側のテキストエリア群 */}
-                <div className="flex flex-col justify-center flex-1 min-w-0 gap-2">
-                    {/* 名前（自動高さ調整付き） */}
-                    <p className={styleDesign.profilePStyle}>
+                <div className="flex flex-col justify-center flex-1 min-w-0 gap-2 min-h-[3.5rem]">
+                    {/* 名前 */}
+                    <p className={`${styleDesign.profilePStyle} font-medium text-2xl`}>
                         {formData.name}
                     </p>
 
-                    {/* 読み（自動高さ調整付き） */}
-                    <p className={styleDesign.profilePStyle}>
-                        {formData.kana}
-                    </p>
+                    {/* 読み（ない場合は要素ごと消す） */}
+                    {formData.kana && formData.kana !== formData.name && (
+                        <p className={`${styleDesign.profilePStyle} text-xs text-gray-500 ml-1`}>
+                            {formData.kana}
+                        </p>
+                    )}
                 </div>
             </div>
 
@@ -89,13 +95,37 @@ function _ShowCharaForm() {
 
             {/* メイン画像 */}
             <div className="m-4 mt-6">
-                {styleDesign.headingStyle('メイン画像', 'bg-slate-800')}
                 <div className="mt-4 ml-6">
-                    <ImageUploader
-                        mode="main" // メイン用モード
-                        initialUrls={image_urls}
-                        readonly={true}
-                    />
+                    <div className="flex flex-col items-start gap-4">
+                        {/* トグルボタン */}
+                        <button
+                            type="button"
+                            onClick={() => setShowFullbody(!showFullbody)}
+                            className="px-4 py-1.5 text-xs font-bold bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 transition-colors"
+                        >
+                            {showFullbody ? '⇄ メイン画像を表示する' : '⇄ 立ち絵を表示する'}
+                        </button>
+
+                        {/* 画像の表示エリア（親で大きさを決めて、中はフルサイズで追従） */}
+                        <div className="w-80 h-80">
+                            {showFullbody ? (
+                                // OFFのときは立ち絵（画像がなければ勝手に no-image.png になる）
+                                <FullbodyUploader
+                                    imageUrl={formData.image_url_fullbody}
+                                    readonly={true}
+                                    className={styleDesign.mainImageStyle}
+                                />
+                            ) : (
+                                // ONのときはメイン画像（画像がなければ勝手に no-image.png になる）
+                                <ImageUploader
+                                    mode="main"
+                                    initialUrls={image_urls}
+                                    readonly={true}
+                                    itemClassName={styleDesign.mainImageStyle}
+                                />
+                            )}
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -115,10 +145,13 @@ function _ShowCharaForm() {
                             <p className={styleDesign.profilePStyle}>
                                 {styleDesign.textStyle(formData.real_name)}
                             </p>
-                            {/* 下段：よみ */}
-                            <p className={styleDesign.profilePStyle}>
-                                {styleDesign.textStyle(formData.real_name_kana)}
-                            </p>
+
+                            {/* 下段：よみ（kanaが存在し、かつ real_name と違うときだけ表示） */}
+                            {formData.real_name_kana && formData.real_name_kana !== formData.real_name && (
+                                <p className={`${styleDesign.profilePStyle} text-xs text-gray-500 ml-1`}>
+                                    {styleDesign.textStyle(formData.real_name_kana)}
+                                </p>
+                            )}
                         </div>
                     </div>
 
@@ -132,23 +165,16 @@ function _ShowCharaForm() {
 
                     {/* --- 年齢 --- */}
                     <div className={styleDesign.profileRowStyle}>
-                        {/* 左側の項目名（pt-1 をつけて1段目の文字の高さと揃える） */}
                         <span className={styleDesign.profileLabelStyle}>年齢</span>
-
-                        {/* 右側：縦に2段並べるエリア */}
-                        <div className="flex-1 flex flex-col gap-2">
-                            {/* 上段：年齢 */}
-                            <p className={styleDesign.profilePStyle}>
-                                {styleDesign.textStyle(formData.age)}
-                            </p>
-                            {/* 下段：実年齢 */}
-                            <div className="flex items-center gap-1 text-xs text-gray-500">
-                                <span className="shrink-0 px-1">実年齢：</span>
-                                <p className={styleDesign.profilePStyle}>
-                                    {styleDesign.textStyle(formData.real_age)}
-                                </p>
-                            </div>
-                        </div>
+                        <p className={styleDesign.profilePStyle}>
+                            {styleDesign.textStyle(formData.age)}
+                            {/* real_age があり、かつ age と違う場合のみ後ろに繋げる */}
+                            {formData.real_age && formData.real_age !== formData.age && (
+                                <span className={`${styleDesign.profilePStyle} text-xs text-gray-500 ml-1`}>
+                                    （実年齢：{styleDesign.textStyle(formData.real_age)}）
+                                </span>
+                            )}
+                        </p>
                     </div>
 
 
@@ -233,7 +259,7 @@ function _ShowCharaForm() {
                         <ColorPicker
                             initialColor={theme_color}
                             initialCategory={formData.theme_category}
-                            onColorChange={() => {}}
+                            onColorChange={() => { }}
                             readonly={true}
                         />
                     </div>
@@ -283,6 +309,7 @@ function _ShowCharaForm() {
                         mode="sub" // メイン用モード
                         initialUrls={image_urls}
                         readonly={true}
+                        itemClassName="w-32 h-32 overflow-hidden"
                     />
                 </div>
             </div>
