@@ -1,17 +1,17 @@
 'use client';
 
 import { useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useFetchChara } from "./useFetchChara";
 import { useCharaForm } from "./useCharaForm";
 import { useCharacterWork } from "./useCharacterWork";
 
 export function useCharaEdit() {
-    const searchParams = useSearchParams(); // URL解析用
-    const charaId = searchParams.get('id'); // URLから?id=xxxの値を取り出す
+    const params = useParams(); // URL解析用
+    const charaId = params?.id as string | undefined; // [id]フォルダの値を取り出す
 
-    const charaForm = useCharaForm(charaId);
-    const fetchChara = useFetchChara(charaId);
+    const charaForm = useCharaForm(charaId || null);
+    const fetchChara = useFetchChara(charaId || null);
     
     const charaWork = useCharacterWork({
         allWorks: fetchChara.allWorks,

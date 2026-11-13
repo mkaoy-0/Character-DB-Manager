@@ -51,7 +51,7 @@ export default function CharactersPage() {
 
     // 既存のキャラをクリックしたとき
     const handleEditChara = (id: string) => {
-        router.push(`/characters/create?id=${id}`);
+        router.push(`/characters/${id}`);
     };
 
     // ====================
