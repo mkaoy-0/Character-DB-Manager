@@ -2,144 +2,128 @@
 'use client';
 
 import React, { useState } from 'react';
+import ConfirmModal from './ConfirmModal';
+import { getContrastTextColor } from './colorPicker';
 
-// 作品データの型定義（idが文字列か数値かに応じて調整してください）
 interface Work {
-  id: string;
-  title: string;
+    id: string;
+    title: string;
 }
 
 interface WorkTagPickerProps {
-  allWorks: Work[];
-  selectedWorkIds: string[];
-  readonly?: boolean;
-  handleWorkChange?: (workId: string) => void;
+    allWorks: Work[];
+    selectedWorkIds: string[];
+    readonly?: boolean;
+    handleWorkChange?: (workId: string) => void;
+    themeColor?: string; // テーマカラー
 }
 
-export default function workTagPicker({ allWorks, selectedWorkIds, readonly = false, handleWorkChange }: WorkTagPickerProps) {
-  const [searchTerm, setSearchTerm] = useState<string>('');
-  const [isFocused, setIsFocused] = useState<boolean>(false);
+export default function WorkTagPicker({ allWorks, selectedWorkIds, readonly = false, handleWorkChange, themeColor = '#cbd5e1' }: WorkTagPickerProps) {
+    const [searchTerm, setSearchTerm] = useState<string>('');
+    const [isFocused, setIsFocused] = useState<boolean>(false);
+    const [deleteWorkId, setDeleteWorkId] = useState<string | null>(null);
 
-  // 検索ワードでフィルタリング（すでに選択済みのものは除外）
-  const filteredWorks = allWorks.filter(
-    (work) =>
-      work.title.toLowerCase().includes(searchTerm.toLowerCase()) &&
-      !selectedWorkIds.includes(work.id)
-  );
+    const filteredWorks = allWorks.filter(
+        (work) =>
+            work.title.toLowerCase().includes(searchTerm.toLowerCase()) &&
+            !selectedWorkIds.includes(work.id)
+    );
 
-  // タグを追加（親の handleWorkChange を利用）
-  const handleSelect = (workId: string) => {
-    if (readonly || !handleWorkChange) return;
+    const handleSelect = (workId: string) => {
+        if (readonly || !handleWorkChange) return;
+        handleWorkChange(workId);
+        setSearchTerm('');
+    };
 
-    handleWorkChange(workId);
-    setSearchTerm(''); // 入力欄をクリア
-  };
+    const tagBgColor = themeColor;
+    const tagTextColor = getContrastTextColor(tagBgColor);
 
-  return (
-    <fieldset>
-      <legend style={{ fontWeight: 'bold', marginBottom: '8px' }}>登場作品</legend>
+    return (
+        <fieldset 
+            className="m-0 p-0 border-none"
+            style={{ '--theme-color': themeColor } as React.CSSProperties}
+        >
+            <legend className="font-bold mb-2 text-slate-800">登場作品</legend>
 
-      {/* 選択済みタグ一覧 */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
-        {selectedWorkIds.map((id) => {
-          const work = allWorks.find((w) => w.id === id);
-          if (!work) return null;
-          return (
-            <span
-              key={work.id}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                backgroundColor: '#e0e0e0',
-                padding: '4px 8px',
-                borderRadius: '16px',
-                fontSize: '14px',
-              }}
-            >
-              {work.title}
+            {/* 選択済みタグ一覧 */}
+            <div className="flex flex-wrap gap-1.5 mb-2">
+                {selectedWorkIds.map((id) => {
+                    const work = allWorks.find((w) => w.id === id);
+                    if (!work) return null;
+                    return (
+                        <span
+                            key={work.id}
+                            className="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium shadow-sm border border-black/10 transition-colors"
+                            style={{
+                                backgroundColor: tagBgColor,
+                                color: tagTextColor,
+                            }}
+                        >
+                            {work.title}
+                            {!readonly && handleWorkChange && (
+                                <button
+                                    type="button"
+                                    onClick={() => setDeleteWorkId(work.id)}
+                                    className="ml-1.5 w-4 h-4 rounded-full hover:bg-red-400 hover:text-white flex items-center justify-center text-xs font-bold transition-colors"
+                                    style={{ color: tagTextColor }}
+                                    title="削除"
+                                >
+                                    ×
+                                </button>
+                            )}
+                        </span>
+                    );
+                })}
+            </div>
 
-              {!readonly && handleWorkChange && (
-                <button
-                  type="button"
-                  onClick={() => handleWorkChange(work.id)} // 既存のトグル関数で外せる
-                  style={{
-                    marginLeft: '6px',
-                    border: 'none',
-                    background: 'none',
-                    cursor: 'pointer',
-                    fontWeight: 'bold',
-                    padding: '0 2px',
-                  }}
-                >
-                  ×
-                </button>
-              )}
-            </span>
-          );
-        })}
-      </div>
+            {/* 検索入力欄 & ドロップダウン */}
+            {!readonly && handleWorkChange && (
+                <div className="relative max-w-[350px]">
+                    <input
+                        type="text"
+                        placeholder="作品名を検索して追加..."
+                        value={searchTerm}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
+                        onFocus={() => setIsFocused(true)}
+                        onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+                        className="w-full p-2 box-border rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] transition-all"
+                    />
 
-      {/* 検索入力欄 & ドロップダウン */}
-      {!readonly && handleWorkChange && (
-        <div style={{ position: 'relative', maxWidth: '350px' }}>
-          <input
-            type="text"
-            placeholder="作品名を検索して追加..."
-            value={searchTerm}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setTimeout(() => setIsFocused(false), 200)}
-            style={{
-              width: '100%',
-              padding: '8px',
-              boxSizing: 'border-box',
-              borderRadius: '4px',
-              border: '1px solid #ccc',
-            }}
-          />
+                    {/* 候補ドロップダウン */}
+                    {isFocused && searchTerm.trim() !== '' && (
+                        <ul className="absolute top-full left-0 right-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg max-h-36 overflow-y-auto mt-1 p-0 list-none z-10 shadow-xl">
+                            {filteredWorks.length > 0 ? (
+                                filteredWorks.map((work) => (
+                                    <li
+                                        key={work.id}
+                                        onClick={() => handleSelect(work.id)}
+                                        className="px-3 py-2 cursor-pointer border-b border-slate-100 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors"
+                                        onMouseDown={(e: React.MouseEvent<HTMLLIElement>) => e.preventDefault()}
+                                    >
+                                        {work.title}
+                                    </li>
+                                ))
+                            ) : (
+                                <li className="px-3 py-2 text-sm text-slate-400">該当する作品がありません</li>
+                            )}
+                        </ul>
+                    )}
+                </div>
+            )}
 
-          {/* 候補ドロップダウン */}
-          {isFocused && searchTerm.trim() !== '' && (
-            <ul
-              style={{
-                position: 'absolute',
-                top: '100%',
-                left: 0,
-                right: 0,
-                backgroundColor: '#fff',
-                border: '1px solid #ccc',
-                borderRadius: '4px',
-                maxHeight: '150px',
-                overflowY: 'auto',
-                margin: '4px 0 0 0',
-                padding: 0,
-                listStyle: 'none',
-                zIndex: 10,
-                boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-              }}
-            >
-              {filteredWorks.length > 0 ? (
-                filteredWorks.map((work) => (
-                  <li
-                    key={work.id}
-                    onClick={() => handleSelect(work.id)}
-                    style={{
-                      padding: '8px 12px',
-                      cursor: 'pointer',
-                      borderBottom: '1px solid #eee',
-                    }}
-                    onMouseDown={(e: React.MouseEvent<HTMLLIElement>) => e.preventDefault()} // onBlur対策
-                  >
-                    {work.title}
-                  </li>
-                ))
-              ) : (
-                <li style={{ padding: '8px 12px', color: '#888' }}>該当する作品がありません</li>
-              )}
-            </ul>
-          )}
-        </div>
-      )}
-    </fieldset>
-  );
+            {/* 削除確認モーダル */}
+            <ConfirmModal
+                isOpen={deleteWorkId !== null}
+                title="作品タグの解除"
+                message="この作品との紐づけを解除しますか？"
+                onConfirm={() => {
+                    if (deleteWorkId !== null && handleWorkChange) {
+                        handleWorkChange(deleteWorkId);
+                    }
+                    setDeleteWorkId(null);
+                }}
+                onCancel={() => setDeleteWorkId(null)}
+            />
+        </fieldset>
+    );
 }

@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useImageUpload } from '@/hooks/useImageUpload';
+import ConfirmModal from '@/app/characters/components/ConfirmModal'; // 共通の確認モーダル
 
 interface ImageGalleryProps {
     mode?: 'main' | 'sub';
     initialUrls?: string[];
     readonly?: boolean;
     onImagesChange?: (urls: string[]) => void;
-    itemClassName?: string; // 親側で各画像の大きさを指定（例: "w-28 h-28" や "w-32 h-32" など）
+    itemClassName?: string;
 }
 
 export default function ImageGallery({
@@ -21,6 +23,30 @@ export default function ImageGallery({
     const safeInitialUrls = Array.isArray(initialUrls) ? initialUrls : [];
     const [image_urls, setImage_urls] = React.useState<string[]>(safeInitialUrls);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // 削除確認モーダル用のステート
+    const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
+
+    // 画像拡大プレビュー用のステート（表示用モードでのみ使用）
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+    // SSR（サーバーサイドレンダリング）対策用のマウント状態
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    // プレビュー表示中の背景スクロール禁止制御
+    useEffect(() => {
+        if (previewUrl) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+        return () => {
+            document.body.style.overflow = '';
+        };
+    }, [previewUrl]);
 
     React.useEffect(() => {
         if (Array.isArray(initialUrls)) {
@@ -53,35 +79,48 @@ export default function ImageGallery({
     };
 
     // ==========================================
-    // 1表示専用モード（readonly === true）
+    // 表示専用モード（readonly === true）
     // ==========================================
     if (readonly) {
+        let content;
         if (mode === 'main') {
             const hasRealMain = image_urls.length > 0;
             const mainImage = hasRealMain ? image_urls[0] : '/no-image.png';
-            return (
-                // 表示モードのメイン画像だけは「見切れないように最大化 (object-contain)」
-                <div className={`relative flex items-center justify-center ${itemClassName}`}>
+            content = (
+                <div 
+                    className={`relative flex items-center justify-center cursor-pointer ${itemClassName}`}
+                    onClick={() => setPreviewUrl(mainImage)}
+                >
                     <img src={mainImage} alt="メイン画像" className="w-full h-full object-contain" />
                 </div>
             );
         } else {
             const subImages = image_urls.slice(1);
-            return (
+            content = (
                 <div className="flex flex-wrap gap-4 items-center">
                     {subImages.map((url, i) => (
-                        <div key={i + 1} className={`relative flex items-center justify-center ${itemClassName}`}>
-                            {/* 表示モードのサブ画像は object-cover */}
+                        <div 
+                            key={i + 1} 
+                            className={`relative flex items-center justify-center cursor-pointer ${itemClassName}`}
+                            onClick={() => setPreviewUrl(url)}
+                        >
                             <img src={url} alt={`サブ画像 ${i + 1}`} className="w-full h-full object-cover" />
                         </div>
                     ))}
                 </div>
             );
         }
+
+        return (
+            <>
+                {content}
+                {renderPreviewModal()}
+            </>
+        );
     }
 
     // ==========================================
-    // 2. 編集モード（readonly === false：メインとサブを統合）
+    // 編集モード（readonly === false） ※プレビューなし
     // ==========================================
     return (
         <div
@@ -111,17 +150,16 @@ export default function ImageGallery({
                     return (
                         <div
                             key={index}
-                            // 親から渡された（またはデフォルトの）サイズをここに適用
-                            className={`relative rounded-xl overflow-hidden border shadow-sm group shrink-0 bg-white flex flex-col ${itemClassName} ${isMain ? 'border-indigo-500 ring-2 ring-indigo-500/20 ring-offset-1' : 'border-gray-200'
-                                }`}
+                            className={`relative rounded-xl overflow-hidden border shadow-sm group shrink-0 bg-white flex flex-col ${itemClassName} ${
+                                isMain ? 'border-indigo-500 ring-2 ring-indigo-500/20 ring-offset-1' : 'border-gray-200'
+                            }`}
                         >
                             <div className="relative flex-1 overflow-hidden">
-                                {/* 編集モード時はメインも含めてすべて object-cover（見切れても最大化） */}
                                 <img src={url} alt={isMain ? 'メイン画像' : `サブ画像 ${index}`} className="w-full h-full object-cover" />
 
                                 {/* メインバッジ */}
                                 {isMain && (
-                                    <span className="absolute top-1 left-1 bg-indigo-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow">
+                                    <span className="absolute top-1 left-1 bg-indigo-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow pointer-events-none">
                                         メイン
                                     </span>
                                 )}
@@ -130,7 +168,7 @@ export default function ImageGallery({
                                 {onImagesChange && (
                                     <button
                                         type="button"
-                                        onClick={() => handleRemoveImage(index)}
+                                        onClick={() => setDeleteIndex(index)}
                                         className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] opacity-80 hover:opacity-100 transition-opacity shadow"
                                         title="削除"
                                     >
@@ -166,6 +204,49 @@ export default function ImageGallery({
             <p className="text-xs text-gray-400 mt-2">
                 エリア内にドラッグ＆ドロップして画像を追加できます。先頭の画像がメインになります。
             </p>
+
+            {/* 削除確認モーダル */}
+            <ConfirmModal
+                isOpen={deleteIndex !== null}
+                title="画像の削除"
+                message="この画像を削除しますか？"
+                onConfirm={() => {
+                    if (deleteIndex !== null) {
+                        handleRemoveImage(deleteIndex);
+                    }
+                    setDeleteIndex(null);
+                }}
+                onCancel={() => setDeleteIndex(null)}
+            />
         </div>
     );
+
+    // プレビューモーダルのレンダリング関数（どこをクリックしても閉じるように変更）
+    function renderPreviewModal() {
+        if (!previewUrl || !mounted) return null;
+
+        return createPortal(
+            <div
+                className="fixed inset-0 z-[99999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
+                onClick={() => setPreviewUrl(null)} // どこをタップしても閉じる
+            >
+                <div className="relative max-w-5xl max-h-[90vh] w-full flex items-center justify-center p-2">
+                    <img
+                        src={previewUrl}
+                        alt="拡大プレビュー"
+                        className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl bg-black/20"
+                    />
+                    <button
+                        type="button"
+                        onClick={() => setPreviewUrl(null)}
+                        className="absolute top-4 right-4 bg-black/70 hover:bg-black text-white rounded-full w-9 h-9 flex items-center justify-center text-sm font-bold shadow-lg transition-colors"
+                        title="閉じる"
+                    >
+                        ✕
+                    </button>
+                </div>
+            </div>,
+            document.body
+        );
+    }
 }

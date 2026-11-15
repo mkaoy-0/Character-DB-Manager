@@ -1,22 +1,32 @@
+// components/RelationshipList.tsx
 'use client';
 
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { RelationshipSet } from '@/app/types/characters';
+import ConfirmModal from './ConfirmModal'; // 共通の確認モーダルをインポート
+import { getContrastTextColor } from './colorPicker';
 
 interface RelationshipListProps {
     relationships: RelationshipSet[];
     readonly?: boolean;
     onDelete?: (index: number) => void;
     onEdit?: (relationship: RelationshipSet, index: number) => void; // 編集モーダルを開くための関数
+    themeColor?: string; // テーマカラーを受け取る
 }
 
 export default function RelationshipList({
     relationships,
     readonly = false,
     onDelete,
-    onEdit
+    onEdit,
+    themeColor = '#4f46e5' // デフォルト値
 }: RelationshipListProps) {
     const router = useRouter();
+
+    // 削除確認モーダル用のステート（削除対象のインデックスを保持）
+    const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
+
 
     // 対象キャラページへ移動
     const GoToCharaPage = (id: string) => {
@@ -45,7 +55,10 @@ export default function RelationshipList({
     }
 
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+        <div 
+            className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full"
+            style={{ '--theme-color': themeColor } as React.CSSProperties}
+        >
             {validRelationships.map((rel, index) => {
                 const displayImage = rel.imageUrl || '/no-image.png';
 
@@ -53,7 +66,7 @@ export default function RelationshipList({
                     <div
                         key={`${rel.targetCharaId || 'no-id'}-${index}`}
                         onClick={() => handleCardClick(rel, index)}
-                        className="relative bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-row items-stretch w-full p-3 gap-3 cursor-pointer hover:border-indigo-300 transition-colors"
+                        className="relative bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-row items-stretch w-full p-3 gap-3 cursor-pointer hover:border-[var(--theme-color)] transition-colors"
                     >
                         {/* 左 */}
                         <div className="w-40 md:w-36 flex flex-col gap-2 shrink-0">
@@ -66,13 +79,17 @@ export default function RelationshipList({
                                     </span>
                                 </div>
 
-                                {/* 関係性名タグ */}
+                                {/* 関係性名タグ（背景：テーマカラー、文字色：自動白黒） */}
                                 {rel.relationType && rel.relationType.length > 0 && (
                                     <div className="flex flex-wrap gap-1">
                                         {rel.relationType.map((tag, i) => (
                                             <span
                                                 key={i}
-                                                className="px-2 py-0.5 text-xs bg-indigo-50 text-indigo-700 font-medium rounded-full border border-indigo-100 break-all"
+                                                className="px-2 py-0.5 text-xs font-medium rounded-full break-all shadow-sm"
+                                                style={{
+                                                    backgroundColor: themeColor,
+                                                    color: getContrastTextColor(themeColor),
+                                                }}
                                             >
                                                 {tag}
                                             </span>
@@ -114,7 +131,7 @@ export default function RelationshipList({
                                 type="button"
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    onDelete(index);
+                                    setDeleteIndex(index); // モーダルを開き、対象のインデックスをセット
                                 }}
                                 className="absolute top-3 right-3 w-7 h-7 bg-white/90 hover:bg-red-500 hover:text-white text-slate-500 rounded-full flex items-center justify-center text-xs shadow transition-colors z-10"
                                 title="削除"
@@ -125,6 +142,20 @@ export default function RelationshipList({
                     </div>
                 );
             })}
+
+            {/* 削除確認モーダル */}
+            <ConfirmModal
+                isOpen={deleteIndex !== null}
+                title="関係性の削除"
+                message="この関係性を削除しますか？"
+                onConfirm={() => {
+                    if (deleteIndex !== null && onDelete) {
+                        onDelete(deleteIndex);
+                    }
+                    setDeleteIndex(null);
+                }}
+                onCancel={() => setDeleteIndex(null)}
+            />
         </div>
     );
 }

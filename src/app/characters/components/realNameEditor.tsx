@@ -9,6 +9,7 @@ interface RealNameEditorProps {
     onRealNameChange: (realName: string) => void;
     onRealNameKanaChange: (realNameKana: string) => void;
     autoResizeRef?: any;
+    label?: string; // 項目のラベル（デフォルトは「本名」）
 }
 
 export default function RealNameEditor({
@@ -17,6 +18,7 @@ export default function RealNameEditor({
     onRealNameChange,
     onRealNameKanaChange,
     autoResizeRef,
+    label = "本名",
 }: RealNameEditorProps) {
     const hasSpace = (str: string) => Boolean(str && (str.includes('　') || str.includes(' ')));
     const splitName = (str: string) => (str ? str.split(/[ 　]+/) : ['', '']);
@@ -38,7 +40,6 @@ export default function RealNameEditor({
         return jpn ? (g.trim() ? `${f.trim()}　${g.trim()}` : f.trim()) : s;
     };
 
-    // 入力時に高さも一緒に自動リサイズするヘルパー
     const handleResizeChange = (
         e: React.ChangeEvent<HTMLTextAreaElement>,
         setter: (val: string) => void,
@@ -48,7 +49,6 @@ export default function RealNameEditor({
         setter(val);
         callback(val);
 
-        // 自動リサイズ処理
         e.target.style.height = 'auto';
         e.target.style.height = `${e.target.scrollHeight}px`;
     };
@@ -85,10 +85,10 @@ export default function RealNameEditor({
 
     return (
         <div className="space-y-4">
-            {/* --- 本名 --- */}
+            {/* --- メイン項目（本名 or 表示名など） --- */}
             <div className={styleDesign.profileRowStyle}>
                 <div className="flex flex-col justify-between">
-                    <span className={styleDesign.profileLabelStyle}>本名</span>
+                    <span className={styleDesign.profileLabelStyle}>{label}</span>
                     <button
                         type="button"
                         onClick={handleToggle}
@@ -123,7 +123,7 @@ export default function RealNameEditor({
                         onChange={(e) => handleResizeChange(e, setSingleName, onRealNameChange)}
                         rows={1}
                         className={`${styleDesign.profileInputStyle} mt-2 overflow-hidden resize-none`}
-                        placeholder="本名を入力"
+                        placeholder={`${label}を入力`}
                         ref={autoResizeRef}
                     />
                 )}
@@ -131,7 +131,7 @@ export default function RealNameEditor({
 
             {/* --- フリガナ --- */}
             <div className={styleDesign.profileRowStyle}>
-                <span className={styleDesign.profileLabelStyle}>フリガナ</span>
+                <span className={styleDesign.profileLabelStyle}>ふりがな</span>
                 {isJapaneseName ? (
                     <div className="grid grid-cols-2 gap-2 mt-2">
                         <textarea

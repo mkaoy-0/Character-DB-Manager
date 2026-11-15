@@ -1,21 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-
-const COLOR_MAP: Record<string, string> = {
-    '赤': '#ff4d4d',
-    'オレンジ': '#ff8c00',
-    '黄・金': '#ffd700',
-    '黄緑': '#a5ce52',
-    '緑': '#2e8b57',
-    '水色': '#62c1e0',
-    '青': '#3e5fc4',
-    '紫': '#8b47cb',
-    'ピンク': '#f07ab7', 
-    '茶色': '#8b4513',
-    '白': '#f0f3f7', 
-    '黒': '#333333',
-    '灰・銀': '#686868',
-    'その他': '#a0aec0',
-};
+import { COLOR_MAP } from '@/app/types/colorMap';
 
 interface ColorPickerProps {
     initialColor: string;
@@ -25,10 +9,26 @@ interface ColorPickerProps {
     readonly?: boolean;
 }
 
-export default function ColorPicker({ 
-    initialColor, 
-    initialCategory, 
-    onColorChange, 
+// 背景色（#ffffffなど）の明るさを判定して、最適な文字色（#000000 または #ffffff）を返す関数
+export const getContrastTextColor = (hex: string) => {
+    const cleanHex = hex.replace('#', '');
+    if (cleanHex.length !== 6) return '#000000'; // エラー防止のデフォルト
+
+    const r = parseInt(cleanHex.substring(0, 2), 16);
+    const g = parseInt(cleanHex.substring(2, 4), 16);
+    const b = parseInt(cleanHex.substring(4, 6), 16);
+
+    // YIQ輝度方程式による計算
+    const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+
+    // 128を境界にして白か黒を返す
+    return yiq >= 128 ? '#000000' : '#ffffff';
+};
+
+export default function ColorPicker({
+    initialColor,
+    initialCategory,
+    onColorChange,
     onCategoryChange,
     readonly = false
 }: ColorPickerProps) {
@@ -48,7 +48,7 @@ export default function ColorPicker({
         if (readonly) return;
         const newColor = e.target.value;
         setTheme_color(newColor);
-        
+
         // 色を変えたときは、自動判定された分類を親に伝える
         const autoCat = classifyColor(newColor);
         setManualCategory(null);
@@ -65,21 +65,7 @@ export default function ColorPicker({
         }
     };
 
-    // 背景色（#ffffffなど）の明るさを判定して、最適な文字色（#000000 または #ffffff）を返す関数
-    const getContrastTextColor = (hex: string) => {
-        const cleanHex = hex.replace('#', '');
-        if (cleanHex.length !== 6) return '#000000'; // エラー防止のデフォルト
 
-        const r = parseInt(cleanHex.substring(0, 2), 16);
-        const g = parseInt(cleanHex.substring(2, 4), 16);
-        const b = parseInt(cleanHex.substring(4, 6), 16);
-
-        // YIQ輝度方程式による計算
-        const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-
-        // 128を境界にして白か黒を返す
-        return yiq >= 128 ? '#000000' : '#ffffff';
-    };
 
     // 判定された文字色を取得
     const textColor = getContrastTextColor(initialColor);
@@ -92,7 +78,8 @@ export default function ColorPicker({
     const representativeColor = COLOR_MAP[colorName] || '#5d636b';
 
     return (
-        <div className="flex items-center gap-4">
+        /* ★ flex-wrap を入れて、狭くなったら自動で2段に折り返すように変更 */
+        <div className="flex flex-wrap items-center gap-3 w-full">
             {/* 隠しカラーピッカー */}
             {!readonly && (
                 <input
@@ -104,12 +91,11 @@ export default function ColorPicker({
                 />
             )}
 
-            {/* 背景色を選択色にし、文字色を自動切り替えする横長ボタン */}
+            {/* 背景色を選択色にし、文字色を自動切り替えするボタン（flex-1 で余白に合わせて伸縮） */}
             <div
                 onClick={() => !readonly && inputRef.current?.click()}
-                className={`flex items-center justify-between px-4 py-2.5 w-48 rounded-xl shadow-sm border border-gray-300/40 transition-all ${
-                    readonly ? 'cursor-default' : 'cursor-pointer hover:opacity-90'
-                }`}
+                className={`flex items-center justify-between px-4 py-2.5 flex-1 min-w-[120px] rounded-xl shadow-sm border border-gray-300/40 transition-all ${readonly ? 'cursor-default' : 'cursor-pointer hover:opacity-90'
+                    }`}
                 style={{
                     backgroundColor: initialColor, // 背景を選択色に
                     color: textColor,              // 文字色を自動調整
@@ -118,13 +104,12 @@ export default function ColorPicker({
                 <span className="text-sm font-mono font-medium">
                     {initialColor}
                 </span>
-
-
             </div>
-            {/* 色分類 */}
+
+            {/* 色分類（readonly時は固定幅、編集時は flex-1 でバランスよく配置） */}
             {readonly ? (
-                <div 
-                    className="px-3.5 py-2.5 rounded-lg text-xs font-medium shadow-sm border border-gray-300/40"
+                <div
+                    className="px-3 py-2.5 rounded-lg text-xs font-medium shadow-sm border border-gray-300/40 text-center min-w-[90px]"
                     style={{
                         backgroundColor: representativeColor,
                         color: getContrastTextColor(representativeColor),
@@ -136,7 +121,7 @@ export default function ColorPicker({
                 <select
                     value={colorName}
                     onChange={handleCategorySelect}
-                    className="px-3.5 py-2.5 rounded-lg text-xs font-medium shadow-sm border border-gray-300/40 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                    className="px-3 py-2.5 rounded-lg text-xs font-medium shadow-sm border border-gray-300/40 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400 flex-1 min-w-[110px]"
                     style={{
                         backgroundColor: representativeColor,
                         color: getContrastTextColor(representativeColor),
