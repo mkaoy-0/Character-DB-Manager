@@ -29,22 +29,8 @@ function _ShowCharaForm() {
         customFields,
         relationships,
         allWorks,
-        allCharasIdNameImg,
         selectedWorkIds,
         isLoading,
-        handleChange,
-        setTheme_color,
-        handleArrayChange,
-        setImage_urls,
-        handleAddCustomField,
-        handleCustomFieldChange,
-        handleRemoveCustomField,
-        setRelationships,
-        handleAddRelationship,
-        handleRelationshipChange,
-        handleRemoveRelationship,
-        handleWorkChange,
-        handleSubmit,
     } = useCharaEdit();
 
     const [showFullbody, setShowFullbody] = useState(false);
@@ -60,240 +46,250 @@ function _ShowCharaForm() {
         router.push(`/characters`);
     };
 
+    // スマホとPCでのレイアウト変更する用に共通部分を外に出す
+    // 名前パーツ
+    const namePart = (
+        <div className="flex items-stretch gap-3 ml-2">
+            {styleDesign.squareDecoration('w-3.5 bg-slate-400')}
+            <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
+                <p className={`${styleDesign.profilePStyle} font-medium text-2xl`}>
+                    {formData.name}
+                </p>
+                {formData.kana && formData.kana !== formData.name && (
+                    <p className={`${styleDesign.profilePStyle} text-xs text-gray-500 ml-1`}>
+                        {formData.kana}
+                    </p>
+                )}
+            </div>
+        </div>
+    );
+    // 作品タグ
+    const workTagPart = (
+        <div className="ml-2">
+            <WorkTagPicker
+                allWorks={allWorks}
+                selectedWorkIds={selectedWorkIds}
+                readonly={true}
+            />
+        </div>
+    );
+
+    // メイン画像・立ち絵
+    const imagePart = (
+        <div className="flex flex-col items-center justify-center w-full">
+            {/* 画像エリアの親に relative をつけて、ボタンの基準にする */}
+            <div className="relative w-120 h-120 max-w-full">
+                {/* 切り替えボタン（absoluteで右下に重ねる） */}
+                <button
+                    type="button"
+                    onClick={() => setShowFullbody(!showFullbody)}
+                    className="absolute bottom-3 right-3 z-10 px-3 py-1.5 text-xs font-bold bg-white/80 hover:bg-white text-indigo-600 backdrop-blur-sm rounded-lg shadow-md transition-colors"
+                >
+                    {showFullbody ? '⇄ メイン画像' : '⇄ 立ち絵'}
+                </button>
+
+                {/* 画像部分 */}
+                {showFullbody ? (
+                    <FullbodyUploader
+                        imageUrl={formData.image_url_fullbody}
+                        readonly={true}
+                        className={styleDesign.mainImageStyle}
+                    />
+                ) : (
+                    <ImageUploader
+                        mode="main"
+                        initialUrls={image_urls}
+                        readonly={true}
+                        itemClassName={styleDesign.mainImageStyle}
+                    />
+                )}
+            </div>
+        </div>
+    );
+
+    // 紹介文パーツ 
+    const introPart = (
+        <div className="ml-2">
+            {styleDesign.headingStyle('紹介文', 'bg-slate-800')}
+            <div className="mt-2 ml-4">
+                <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
+                    {formData.introduction}
+                </p>
+            </div>
+        </div>
+    );
+
+    // =============================-
+    // 誕生日
+    const formatBirthday = (val: string) => {
+        const cleaned = val.replace(/\D/g, '');
+        if (cleaned.length === 4) {
+            const month = parseInt(cleaned.slice(0, 2), 10);
+            const day = parseInt(cleaned.slice(2, 4), 10);
+            if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+                return `${month}月${day}日`;
+            }
+        }
+        return val;
+    }
+
     return (
-        <main style={{ padding: '20px' }}>
-            {/* 名前 */}
-            <div className="flex items-stretch gap-3 m-4 ml-2">
-                {/* 左側の長方形の装飾：高さは親コンテナの min-h に追従します */}
-                {styleDesign.squareDecoration('w-3.5 bg-slate-400')}
+        <main style={{ padding: '20px' }} className="max-w-6xl mx-auto">
+            {/* ============================== */}
+            {/* 第一セット：スマホ用レイアウト（縦並び：名前 ➔ 作品タグ ➔ メイン画像 ➔ 紹介文） */}
+            {/* ============================== */}
+            <div className="flex flex-col gap-6 md:hidden mb-8">
+                {namePart}
+                {workTagPart}
+                {imagePart}
+                {introPart}
+            </div>
 
-                {/* 右側のテキストエリア群 */}
-                <div className="flex flex-col justify-center flex-1 min-w-0 gap-2 min-h-[3.5rem]">
-                    {/* 名前 */}
-                    <p className={`${styleDesign.profilePStyle} font-medium text-2xl`}>
-                        {formData.name}
-                    </p>
 
-                    {/* 読み（ない場合は要素ごと消す） */}
-                    {formData.kana && formData.kana !== formData.name && (
-                        <p className={`${styleDesign.profilePStyle} text-xs text-gray-500 ml-1`}>
-                            {formData.kana}
-                        </p>
-                    )}
+            {/* ============================== */}
+            {/* 第一セット：PC用レイアウト（左：名前・作品タグ・紹介文の塊 / 右：メイン画像） */}
+            {/* ============================== */}
+            <div className="hidden md:grid grid-cols-2 gap-8 items-center mb-8">
+
+                {/* 左側：1つのボックスにまとめて縦真ん中にぎゅっと配置 */}
+                <div className="flex flex-col justify-center gap-6">
+                    {namePart}
+                    {workTagPart}
+                    {introPart}
                 </div>
-            </div>
-
-            {/* 作品タグ */}
-            <div className="m-6">
-                {/* 登場作品の選択セクション */}
-                <WorkTagPicker
-                    allWorks={allWorks}
-                    selectedWorkIds={selectedWorkIds}
-                    readonly={true}
-                />
-            </div>
-
-            {/* メイン画像 */}
-            <div className="m-4 mt-6">
-                <div className="mt-4 ml-6">
-                    <div className="flex flex-col items-start gap-4">
-                        {/* トグルボタン */}
-                        <button
-                            type="button"
-                            onClick={() => setShowFullbody(!showFullbody)}
-                            className="px-4 py-1.5 text-xs font-bold bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 transition-colors"
-                        >
-                            {showFullbody ? '⇄ メイン画像を表示する' : '⇄ 立ち絵を表示する'}
-                        </button>
-
-                        {/* 画像の表示エリア（親で大きさを決めて、中はフルサイズで追従） */}
-                        <div className="w-80 h-80">
-                            {showFullbody ? (
-                                // OFFのときは立ち絵（画像がなければ勝手に no-image.png になる）
-                                <FullbodyUploader
-                                    imageUrl={formData.image_url_fullbody}
-                                    readonly={true}
-                                    className={styleDesign.mainImageStyle}
-                                />
-                            ) : (
-                                // ONのときはメイン画像（画像がなければ勝手に no-image.png になる）
-                                <ImageUploader
-                                    mode="main"
-                                    initialUrls={image_urls}
-                                    readonly={true}
-                                    itemClassName={styleDesign.mainImageStyle}
-                                />
-                            )}
-                        </div>
-                    </div>
+                {/* 右側：メイン画像 */}
+                <div>
+                    {imagePart}
                 </div>
+
             </div>
-
-            {/* 基本情報 表 */}
+            {/* ============================== */}
+            {/* 第二セット：基本情報 */}
+            {/* ============================== */}
             <div className="m-4 mt-6">
-                {/* --- 見出し --- */}
-                {styleDesign.headingStyle('基本情報', 'bg-slate-800')}
-                <div className={styleDesign.profileBlockStyle}>
-                    {/* --- 本名 --- */}
-                    <div className={styleDesign.profileRowStyle}>
-                        {/* 項目名（幅を fixed にして揃える） */}
-                        <span className={styleDesign.profileLabelStyle}>本名</span>
-                        {/* 値（横いっぱいに広げ、折り返し＆自動リサイズ） */}
-                        {/* 右側：縦に2段並べるエリア */}
-                        <div className="flex-1 flex flex-col gap-2 min-w-0">
-                            {/* 上段：名前 */}
-                            <p className={styleDesign.profilePStyle}>
-                                {styleDesign.textStyle(formData.real_name)}
-                            </p>
+                {/* 全体の大きな見出し */}
+                {styleDesign.headingStyle('プロフィール', 'bg-slate-800')}
+                <div className="w-full max-w-4xl mx-auto grid grid-cols-1 ml-5 md:grid-cols-2 md:gap-x-10 mt-4">
 
-                            {/* 下段：よみ（kanaが存在し、かつ real_name と違うときだけ表示） */}
-                            {formData.real_name_kana && formData.real_name_kana !== formData.real_name && (
-                                <p className={`${styleDesign.profilePStyle} text-xs text-gray-500 ml-1`}>
-                                    {styleDesign.textStyle(formData.real_name_kana)}
+                    {/* --- 左列：基本情報 --- */}
+                    <div className="flex flex-col gap-6">
+                        <div className={styleDesign.profileBlockStyle}>
+
+                            {/* 本名 */}
+                            <div className={styleDesign.profileRowStyle}>
+                                <span className={styleDesign.profileLabelStyle}>本名</span>
+                                <div className="flex-1 flex flex-col gap-1 min-w-0">
+                                    <p className={styleDesign.profilePStyle}>
+                                        {styleDesign.textStyle(formData.real_name)}
+                                    </p>
+                                    {formData.real_name_kana && formData.real_name_kana !== formData.real_name && (
+                                        <p className={`${styleDesign.profilePStyle} text-xs text-gray-500 ml-1`}>
+                                            {styleDesign.textStyle(formData.real_name_kana)}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* 性別 */}
+                            <div className={styleDesign.profileRowStyle}>
+                                <span className={styleDesign.profileLabelStyle}>性別</span>
+                                <p className={styleDesign.profilePStyle}>{styleDesign.textStyle(formData.gender)}</p>
+                            </div>
+
+                            {/* 年齢 */}
+                            <div className={styleDesign.profileRowStyle}>
+                                <span className={styleDesign.profileLabelStyle}>年齢</span>
+                                <p className={styleDesign.profilePStyle}>
+                                    {styleDesign.textStyle(formData.age)}
+                                    {formData.real_age && formData.real_age !== formData.age && (
+                                        <span className={`${styleDesign.profilePStyle} text-xs text-gray-500 ml-1`}>
+                                            （実年齢：{styleDesign.textStyle(formData.real_age)}）
+                                        </span>
+                                    )}
                                 </p>
-                            )}
+                            </div>
+
+                            {/* 誕生日 */}
+                            <div className={styleDesign.profileRowStyle}>
+                                <span className={styleDesign.profileLabelStyle}>誕生日</span>
+                                <p className={styleDesign.profilePStyle}>{styleDesign.textStyle(formatBirthday(formData.birthday))}</p>
+                            </div>
+
+                            {/* 身長 */}
+                            <div className={styleDesign.profileRowStyle}>
+                                <span className={styleDesign.profileLabelStyle}>身長</span>
+                                <p className={styleDesign.profilePStyle}>{styleDesign.textStyle(formData.height)} cm</p>
+                            </div>
+
+                            {/* カスタム項目 */}
+                            {customFields.map((item, index) => (
+                                <div key={index} className={styleDesign.profileRowStyle}>
+                                    <span className={styleDesign.profileLabelStyle}>{item.term}</span>
+                                    <p className={styleDesign.profilePStyle}>{styleDesign.textStyle(item.description)}</p>
+                                </div>
+                            ))}
                         </div>
                     </div>
 
-                    {/* --- 性別 --- */}
-                    <div className={styleDesign.profileRowStyle}>
-                        <span className={styleDesign.profileLabelStyle}>性別</span>
-                        <p className={styleDesign.profilePStyle}>
-                            {styleDesign.textStyle(formData.gender)}
-                        </p>
-                    </div>
+                    {/* --- 右列：口調 ＆ 好き嫌い --- */}
+                    <div className="flex flex-col gap-6 md:border-l md:border-slate-200 md:pl-8 mt-6 md:mt-0">
+                        <div className={styleDesign.profileBlockStyle}>
 
-                    {/* --- 年齢 --- */}
-                    <div className={styleDesign.profileRowStyle}>
-                        <span className={styleDesign.profileLabelStyle}>年齢</span>
-                        <p className={styleDesign.profilePStyle}>
-                            {styleDesign.textStyle(formData.age)}
-                            {/* real_age があり、かつ age と違う場合のみ後ろに繋げる */}
-                            {formData.real_age && formData.real_age !== formData.age && (
-                                <span className={`${styleDesign.profilePStyle} text-xs text-gray-500 ml-1`}>
-                                    （実年齢：{styleDesign.textStyle(formData.real_age)}）
-                                </span>
-                            )}
-                        </p>
-                    </div>
+                            {/* 一人称 */}
+                            <div className={styleDesign.profileRowStyle}>
+                                <span className={styleDesign.profileLabelStyle}>一人称</span>
+                                {styleDesign.renderTagList(formData.first_person, styleDesign.tagStyle)}
+                            </div>
 
+                            {/* 二人称 */}
+                            <div className={styleDesign.profileRowStyle}>
+                                <span className={styleDesign.profileLabelStyle}>二人称</span>
+                                {styleDesign.renderTagList(formData.second_person, styleDesign.tagStyle)}
+                            </div>
 
-                    {/* --- 誕生日 --- */}
-                    <div className={styleDesign.profileRowStyle}>
-                        <span className={styleDesign.profileLabelStyle}>誕生日</span>
-                        <p className={styleDesign.profilePStyle}>
-                            {styleDesign.textStyle(formData.birthday)}
-                        </p>
-                    </div>
+                            {/* 好きなもの */}
+                            <div className={styleDesign.profileRowStyle}>
+                                <span className={styleDesign.profileLabelStyle}>好きなもの</span>
+                                {styleDesign.renderTagList(likes, styleDesign.tagStyle)}
+                            </div>
 
-                    {/* --- 身長--- */}
-                    <div className={styleDesign.profileRowStyle}>
-                        <span className={styleDesign.profileLabelStyle}>身長</span>
-                        <p className={styleDesign.profilePStyle}>
-                            {styleDesign.textStyle(formData.height)} cm
-                        </p>
-                    </div>
+                            {/* 嫌いなもの */}
+                            <div className={styleDesign.profileRowStyle}>
+                                <span className={styleDesign.profileLabelStyle}>嫌いなもの</span>
+                                {styleDesign.renderTagList(dislikes, styleDesign.tagStyle)}
+                            </div>
 
-                    {/* --- カスタム項目 --- */}
-                    {customFields.map((item, index) => (
-                        <div key={index} className={styleDesign.profileRowStyle}>
-                            <span className={styleDesign.profileLabelStyle}>{item.term}</span>
-                            <p className={styleDesign.profilePStyle}>
-                                {styleDesign.textStyle(item.description)}
-                            </p>
+                            {/* 特技 */}
+                            <div className={styleDesign.profileRowStyle}>
+                                <span className={styleDesign.profileLabelStyle}>特技</span>
+                                {styleDesign.renderTagList(skills, styleDesign.tagStyle)}
+                            </div>
+
+                            {/* 色も左側にまとめる場合 */}
+                            <div className={styleDesign.profileRowStyle}>
+                                <span className={styleDesign.profileLabelStyle}>色</span>
+                                <ColorPicker
+                                    initialColor={theme_color}
+                                    initialCategory={formData.theme_category}
+                                    onColorChange={() => { }}
+                                    readonly={true}
+                                />
+                            </div>
                         </div>
-                    ))}
+                    </div>
+
                 </div>
             </div>
 
-            <div className="m-4 mt-6">
-                {/* --- 見出し --- */}
-                {styleDesign.headingStyle('口調', 'bg-slate-800')}
-                {/* 口調 表 */}
-                <div className={styleDesign.profileBlockStyle}>
-                    {/* --- 一人称 --- */}
-                    <div className={styleDesign.profileRowStyle}>
-                        <span className={styleDesign.profileLabelStyle}>一人称</span>
-                        {styleDesign.renderTagList(formData.first_person, styleDesign.tagStyle)}
-                    </div>
+            {/* ============================== */}
+            {/* 下部エリア（横幅いっぱい） */}
+            {/* ============================== */}
 
-                    {/* --- 二人称 --- */}
-                    <div className={styleDesign.profileRowStyle}>
-                        <span className={styleDesign.profileLabelStyle}>二人称</span>
-                        {styleDesign.renderTagList(formData.second_person, styleDesign.tagStyle)}
-                    </div>
-                </div>
-            </div>
-            <div className="m-4 mt-6">
-                {/* --- 見出し --- */}
-                {styleDesign.headingStyle('好き/嫌い', 'bg-slate-800')}
-                {/* 好きなもの・嫌いなもの・特技 表 */}
-                <div className={styleDesign.profileBlockStyle}>
-                    {/* --- 好きなもの --- */}
-                    <div className={styleDesign.profileRowStyle}>
-                        <span className={styleDesign.profileLabelStyle}>好きなもの</span>
-                        {styleDesign.renderTagList(likes, styleDesign.tagStyle)}
-                    </div>
-
-                    {/* --- 嫌いなもの --- */}
-                    <div className={styleDesign.profileRowStyle}>
-                        <span className={styleDesign.profileLabelStyle}>嫌いなもの</span>
-                        {styleDesign.renderTagList(dislikes, styleDesign.tagStyle)}
-                    </div>
-
-                    {/* --- 特技 --- */}
-                    <div className={styleDesign.profileRowStyle}>
-                        <span className={styleDesign.profileLabelStyle}>特技</span>
-                        {styleDesign.renderTagList(skills, styleDesign.tagStyle)}
-                    </div>
-                </div>
-            </div>
-
-            <div className="m-4 mt-6">
-                {/* --- 見出し --- */}
-                {styleDesign.headingStyle('イメージカラー', 'bg-slate-800')}
-                <div className={styleDesign.profileBlockStyle}>
-                    {/* --- イメージカラー --- */}
-                    <div className={styleDesign.profileRowStyle}>
-                        <span className={styleDesign.profileLabelStyle}>色</span>
-                        <ColorPicker
-                            initialColor={theme_color}
-                            initialCategory={formData.theme_category}
-                            onColorChange={() => { }}
-                            readonly={true}
-                        />
-                    </div>
-                </div>
-            </div>
-
-            {/* 紹介文 */}
-            <div className="m-4 mt-6">
-                {/* --- 見出し --- */}
-                {styleDesign.headingStyle('紹介文', 'bg-slate-800')}
-                <div className="mt-4 ml-6">
-                    <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
-                        {formData.introduction}
-                    </p>
-                </div>
-            </div>
-
-            {/* 詳細 */}
-            <div className="m-4 mt-6">
-                {/* --- 見出し --- */}
-                {styleDesign.headingStyle('詳細', 'bg-slate-800')}
-                <div className="mt-4 ml-6">
-                    <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
-                        {formData.details}
-                    </p>
-                </div>
-            </div>
-            <br />
-
-            {/* 人間関係 (Relationships) */}
+            {/* 人間関係 */}
             <div className="m-4 mt-6">
                 {styleDesign.headingStyle('関係性', 'bg-slate-800')}
-                <div className="mt-4 ml-6">
-                    {/* 登録されたカード一覧を表示 */}
+                {/* max-w を広げる、または専用のラッパーで幅を持たせる */}
+                <div className="mt-4 ml-6 w-full max-w-4xl mx-auto">
                     <ShowRelationshipList
                         relationships={relationships}
                         readonly={true}
@@ -301,12 +297,26 @@ function _ShowCharaForm() {
                 </div>
             </div>
 
-            {/* --- サブ画像 --- */}
+            {/* 詳細（空っぽのときは見出しごと非表示） */}
+            {
+                formData.details && formData.details.trim() !== "" && (
+                    <div className="m-4 mt-6">
+                        {styleDesign.headingStyle('詳細', 'bg-slate-800')}
+                        <div className="mt-4 ml-6">
+                            <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
+                                {formData.details}
+                            </p>
+                        </div>
+                    </div>
+                )
+            }
+
+            {/* サブ画像 */}
             <div className="m-4 mt-6">
                 {styleDesign.headingStyle('サブ画像', 'bg-slate-800')}
                 <div className="mt-4 ml-6">
                     <ImageUploader
-                        mode="sub" // メイン用モード
+                        mode="sub"
                         initialUrls={image_urls}
                         readonly={true}
                         itemClassName="w-32 h-32 overflow-hidden"
@@ -314,14 +324,44 @@ function _ShowCharaForm() {
                 </div>
             </div>
 
+            <br />
 
-            <button type="button" onClick={GoToEditPage}>
-                編集ページへ
-            </button>
-            <button type="button" onClick={BackToCharasPage}>
-                キャラ一覧ページへ
-            </button>
-        </main>
+            {/* ============================== */}
+            {/* 右下に常時追従するフローティングメニュー */}
+            {/* ============================== */}
+            <div className="fixed bottom-6 right-6 z-50 flex items-center gap-1.5 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3 py-2 rounded-full shadow-xl border border-slate-200 dark:border-slate-700 transition-all hover:shadow-2xl">
+                {/* 編集ボタン */}
+                <button
+                    type="button"
+                    onClick={GoToEditPage}
+                    className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded-full transition-colors"
+                    title="編集する"
+                >
+                    {/* ペン（編集）アイコン */}
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    <span className="hidden sm:inline">編集</span>
+                </button>
+
+                {/* 区切り線 */}
+                <div className="w-[1px] h-4 bg-slate-200 dark:bg-slate-700" />
+
+                {/* キャラクター一覧に戻るボタン */}
+                <button
+                    type="button"
+                    onClick={BackToCharasPage}
+                    className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+                    title="キャラクター一覧に戻る"
+                >
+                    {/* 一覧/グリッドアイコン */}
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                    </svg>
+                    <span className="hidden sm:inline">一覧</span>
+                </button>
+            </div>
+        </main >
     );
 }
 

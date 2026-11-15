@@ -133,6 +133,9 @@ export function useCharaForm(charaId: string | null) {
 
         const updateData = {
             ...sanitizedFormData,
+            real_age: (sanitizedFormData.real_age === '' || sanitizedFormData.real_age == null)
+                ? sanitizedFormData.age
+                : sanitizedFormData.real_age,
             height: sanitizedFormData.height === '' ? null : Number(sanitizedFormData.height),
             theme_color: theme_color,
             likes: likesArray,

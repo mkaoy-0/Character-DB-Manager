@@ -40,8 +40,8 @@ export default function RealNameEditor({
 
     // 入力時に高さも一緒に自動リサイズするヘルパー
     const handleResizeChange = (
-        e: React.ChangeEvent<HTMLTextAreaElement>, 
-        setter: (val: string) => void, 
+        e: React.ChangeEvent<HTMLTextAreaElement>,
+        setter: (val: string) => void,
         callback: (val: string) => void
     ) => {
         const val = e.target.value;
@@ -94,7 +94,7 @@ export default function RealNameEditor({
                         onClick={handleToggle}
                         className="text-[10px] px-1.5 py-0.5 mt-1 rounded border border-gray-300 bg-gray-50 hover:bg-gray-100 transition shadow-sm font-medium"
                     >
-                        {isJapaneseName ? "🇯🇵 日本名" : "🌐 横文字"}
+                        {isJapaneseName ? "日本名" : "その他"}
                     </button>
                 </div>
 
@@ -123,7 +123,7 @@ export default function RealNameEditor({
                         onChange={(e) => handleResizeChange(e, setSingleName, onRealNameChange)}
                         rows={1}
                         className={`${styleDesign.profileInputStyle} mt-2 overflow-hidden resize-none`}
-                        placeholder=""
+                        placeholder="本名を入力"
                         ref={autoResizeRef}
                     />
                 )}
@@ -139,7 +139,7 @@ export default function RealNameEditor({
                             onChange={(e) => handleResizeChange(e, setFamilyNameKana, (val) => onRealNameKanaChange(buildName(true, val, givenNameKana, '')))}
                             rows={1}
                             className={`${styleDesign.profileInputStyle} text-xs text-gray-500 overflow-hidden resize-none`}
-                            placeholder="セイ"
+                            placeholder="せい"
                             ref={autoResizeRef}
                         />
                         <textarea
@@ -147,7 +147,7 @@ export default function RealNameEditor({
                             onChange={(e) => handleResizeChange(e, setGivenNameKana, (val) => onRealNameKanaChange(buildName(true, familyNameKana, val, '')))}
                             rows={1}
                             className={`${styleDesign.profileInputStyle} text-xs text-gray-500 overflow-hidden resize-none`}
-                            placeholder="メイ"
+                            placeholder="めい"
                             ref={autoResizeRef}
                         />
                     </div>
@@ -157,7 +157,7 @@ export default function RealNameEditor({
                         onChange={(e) => handleResizeChange(e, setSingleKana, onRealNameKanaChange)}
                         rows={1}
                         className={`${styleDesign.profileInputStyle} text-xs text-gray-500 mt-2 overflow-hidden resize-none`}
-                        placeholder=""
+                        placeholder="ふりがなを入力"
                         ref={autoResizeRef}
                     />
                 )}

@@ -37,7 +37,7 @@ export default function workTagPicker({ allWorks, selectedWorkIds, readonly = fa
 
   return (
     <fieldset>
-      <legend style={{ fontWeight: 'bold', marginBottom: '8px' }}>登場作品 (Works)</legend>
+      <legend style={{ fontWeight: 'bold', marginBottom: '8px' }}>登場作品</legend>
 
       {/* 選択済みタグ一覧 */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>

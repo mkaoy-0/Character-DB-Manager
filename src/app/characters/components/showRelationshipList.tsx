@@ -45,7 +45,7 @@ export default function RelationshipList({
     }
 
     return (
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
             {validRelationships.map((rel, index) => {
                 const displayImage = rel.imageUrl || '/no-image.png';
 
@@ -53,37 +53,40 @@ export default function RelationshipList({
                     <div
                         key={`${rel.targetCharaId || 'no-id'}-${index}`}
                         onClick={() => handleCardClick(rel, index)}
-                        className="relative bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-row items-stretch w-[380px] max-w-full p-3 gap-3 cursor-pointer hover:border-indigo-300 transition-colors"
+                        className="relative bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-row items-stretch w-full p-3 gap-3 cursor-pointer hover:border-indigo-300 transition-colors"
                     >
                         {/* 左 */}
-                        <div className="w-28 flex flex-col gap-2 shrink-0">
-                            {/* 名前 */}
-                            <div>
-                                <span className="text-sm font-bold text-slate-800 break-words">
-                                    {rel.charaName}
-                                </span>
+                        <div className="w-40 md:w-36 flex flex-col gap-2 shrink-0">
+                            {/* 上部のエリア（名前 ＆ タグ） */}
+                            <div className="flex flex-col justify-between gap-1">
+                                {/* 名前 */}
+                                <div>
+                                    <span className="text-sm font-bold text-slate-800 break-words">
+                                        {rel.charaName}
+                                    </span>
+                                </div>
+
+                                {/* 関係性名タグ */}
+                                {rel.relationType && rel.relationType.length > 0 && (
+                                    <div className="flex flex-wrap gap-1">
+                                        {rel.relationType.map((tag, i) => (
+                                            <span
+                                                key={i}
+                                                className="px-2 py-0.5 text-xs bg-indigo-50 text-indigo-700 font-medium rounded-full border border-indigo-100 break-all"
+                                            >
+                                                {tag}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
 
-                            {/* 関係性名タグ */}
-                            {rel.relationType && rel.relationType.length > 0 && (
-                                <div className="flex flex-wrap gap-1">
-                                    {rel.relationType.map((tag, i) => (
-                                        <span
-                                            key={i}
-                                            className="px-2 py-0.5 text-xs bg-indigo-50 text-indigo-700 font-medium rounded-full border border-indigo-100 break-all"
-                                        >
-                                            {tag}
-                                        </span>
-                                    ))}
-                                </div>
-                            )}
-
                             {/* 画像 */}
-                            <div className="w-full h-28 overflow-hidden flex items-center justify-center">
+                            <div className="w-full h-32 overflow-hidden flex items-center justify-center mt-auto mb-1">
                                 <img
                                     src={displayImage}
                                     alt={rel.charaName}
-                                    className="w-full h-full object-contain"
+                                    className="w-full h-full object-cover"
                                 />
                             </div>
                         </div>
