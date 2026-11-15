@@ -86,18 +86,18 @@ export default function WorkTagPicker({ allWorks, selectedWorkIds, readonly = fa
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
                         onFocus={() => setIsFocused(true)}
                         onBlur={() => setTimeout(() => setIsFocused(false), 200)}
-                        className="w-full p-2 box-border rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] transition-all"
+                        className="w-full p-2 box-border rounded-lg border border-slate-300 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] transition-all"
                     />
 
                     {/* 候補ドロップダウン */}
                     {isFocused && searchTerm.trim() !== '' && (
-                        <ul className="absolute top-full left-0 right-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg max-h-36 overflow-y-auto mt-1 p-0 list-none z-10 shadow-xl">
+                        <ul className="absolute top-full left-0 right-0 bg-white border border-slate-200 rounded-lg max-h-36 overflow-y-auto mt-1 p-0 list-none z-10 shadow-xl">
                             {filteredWorks.length > 0 ? (
                                 filteredWorks.map((work) => (
                                     <li
                                         key={work.id}
                                         onClick={() => handleSelect(work.id)}
-                                        className="px-3 py-2 cursor-pointer border-b border-slate-100 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors"
+                                        className="px-3 py-2 cursor-pointer border-b border-slate-100 text-sm text-slate-700 hover:bg-indigo-50 transition-colors"
                                         onMouseDown={(e: React.MouseEvent<HTMLLIElement>) => e.preventDefault()}
                                     >
                                         {work.title}

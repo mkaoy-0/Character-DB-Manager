@@ -92,7 +92,7 @@ export default function RealNameEditor({
                     <button
                         type="button"
                         onClick={handleToggle}
-                        className="text-[10px] px-1.5 py-0.5 mt-1 rounded border border-gray-300 bg-gray-50 hover:bg-gray-100 transition shadow-sm font-medium"
+                        className="text-[10px] text-slate-500 px-5.5 py-0.5 mt-1 rounded border border-gray-300 bg-gray-50 hover:bg-gray-100 transition shadow-sm font-medium self-start"
                     >
                         {isJapaneseName ? "日本名" : "その他"}
                     </button>

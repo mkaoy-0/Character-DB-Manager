@@ -28,7 +28,7 @@ export const headingStyle = (text: string, color?: string, style?: React.CSSProp
 // ==============================
 export const mainImageStyle = "w-full h-full overflow-hidden";
 export const profileBlockStyle = "max-w-md p-4 flex flex-col gap-6 mx-4";
-export const profileRowStyle = "flex items-center gap-14";
+export const profileRowStyle = "flex items-center gap-5 md:gap-14";
 export const profileLabelStyle = "w-24 font-semibold text-gray-500 text-sm shrink-0";
 export const profilePStyle = "w-full px-1 text-gray-600";
 
