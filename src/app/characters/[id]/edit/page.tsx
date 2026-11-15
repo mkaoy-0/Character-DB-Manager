@@ -268,7 +268,7 @@ function CreateCharaForm() {
         >
             {/* 全体を包む1つのカードブロック。idを付与して外のボタンから紐付けできるようにする */}
             <form id="chara-form" onSubmit={handleFormSubmitWithRedirect}>
-                <div className="max-w-5xl mx-auto bg-white dark:bg-slate-900 backdrop-blur-md rounded-3xl p-6 md:p-12 pb-24">
+                <div className="max-w-5xl mx-auto bg-white backdrop-blur-md rounded-3xl p-6 md:p-12 pb-24">
 
                     {/* ============================== */}
                     {/* 第一セット：スマホ用レイアウト */}
