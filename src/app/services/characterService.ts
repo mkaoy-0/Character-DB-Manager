@@ -63,6 +63,18 @@ export async function fetchAllCharaOfIdNameImage() {
     return data;
 }
 
+// 一覧表示用全列取得
+export async function fetchAllChara() {
+    const { data, error } = await supabase
+        .from('characters')
+        .select('*');
+    if (error) {
+        console.error("全キャラ取得エラー:", error.message);
+        throw error;
+    }
+    return data;
+}
+
 
 // ========================
 // 更新処理

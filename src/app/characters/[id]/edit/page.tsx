@@ -2,10 +2,14 @@
 
 'use client';
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { createPortal } from "react-dom"; // 追加
 import { useRouter } from "next/navigation";
 import { useCharaEdit } from "@/app/characters/hooks/useCharaEdit";
+import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
+import { useShortcutSave } from "@/hooks/useShortcutSave";
+
+import LoadingScreen from "@/app/components/LoadingScreen";
 
 import * as styleDesign from "@/app/characters/components/styleDesign"
 import WorkTagPicker from "@/app/characters/components/workTagPicker";
@@ -71,10 +75,52 @@ function CreateCharaForm() {
     }, []);
 
     // ==============================
+    // 保存前にページ移動したときに保存か破棄か確認する用
+    // ==============================
+    // 変更検知用のステートを用意
+    const [isDirty, setIsDirty] = useState(false);
+    const isInitialMount = useRef(true); // ロード直後の誤検知を防ぐためのガード用フラグ
+
+    // ローディング状態が変わったときの処理
+    useEffect(() => {
+        if (isLoading) {
+            isInitialMount.current = true;
+            setIsDirty(false);
+        } else {
+            // ロードが完了した瞬間にフラグを解除し、次から変更を検知できるようにする
+            isInitialMount.current = false;
+        }
+    }, [isLoading]);
+
+    // フォームの値が変わったら isDirty を true にする
+    useEffect(() => {
+        if (isInitialMount.current || isLoading) return; // ロード中や初期マウント時は無視
+        setIsDirty(true);
+    }, [formData, likes, dislikes, skills, image_urls, customFields, relationships, selectedWorkIds, theme_color]);
+
+    // カスタムフックを呼び出す（戻り先をここで固定指定）
+    const {
+        showLeaveConfirmModal,
+        guardNavigate,
+        handleConfirmSave,
+        handleConfirmDiscard,
+        handleCancelLeave,
+    } = useUnsavedChanges({
+        isDirty,
+        destinationUrl: `/characters/${charaId}`, // 常にここに戻る
+        onSave: async () => {
+            // 保存処理
+            const syntheticEvent = { preventDefault: () => { } } as React.FormEvent<HTMLFormElement>;
+            await handleSubmit(syntheticEvent);
+            setIsDirty(false); // 保存成功したら変更フラグをオフにする
+        },
+    });
+
+    // ==============================
     // キャラ表示画面に戻る
     // ==============================
     const BackToCharasPage = () => {
-        router.push(`/characters/${charaId}`);
+        guardNavigate(); // 引数なしで呼ぶだけで、未保存ならモーダル、変更なしならそのまま遷移！
     };
 
     // 1. 保存処理を行ってからページ遷移するカスタム送信関数
@@ -83,14 +129,28 @@ function CreateCharaForm() {
         try {
             // handleSubmit が Promise（非同期）を返す場合、await で完了を待つ
             await handleSubmit(e as unknown as React.FormEvent<HTMLFormElement>);
+            setIsDirty(false); // 保存成功したらフラグをオフに
             // 保存が成功した後にページ遷移（例: キャラ詳細画面に戻る）
-            BackToCharasPage();
+            router.push(`/characters/${charaId}`);
         } catch (error) {
             console.error("保存に失敗しました:", error);
             // エラー時の処理（必要であればアラートなど）
             alert("保存失敗");
         }
     };
+
+    // ==============================
+    // Ctrl + S での保存ショートカットを有効化
+    useShortcutSave({
+        onSave: () => {
+            // ボタンを探す代わりに、IDからフォームを直接特定して送信をリクエストする！
+            const form = document.getElementById('chara-form') as HTMLFormElement;
+            if (form) {
+                form.requestSubmit(); // これにより、ボタンを押した時と全く同じように保存＆遷移が走ります
+            }
+        },
+    });
+
     // ==============================
     // テキストエリア自動リサイズ処理
     // ==============================
@@ -255,7 +315,7 @@ function CreateCharaForm() {
 
     // ===============================
     if (isLoading) {
-        return <div style={{ padding: '20px' }}>読み込み中...</div>;
+        return <LoadingScreen message="キャラクターデータを読み込み中..." />;
     }
 
     return (
@@ -409,7 +469,7 @@ function CreateCharaForm() {
                             </div>
 
                             {/* --- 右列：口調 ＆ 好き嫌い ＆ カラー --- */}
-                            <div className="flex flex-col gap-6 md:border-l md:border-slate-200/80 dark:md:border-slate-800 md:pl-8 mt-6 md:mt-0">
+                            <div className="flex flex-col gap-6 md:border-l md:border-slate-200/80 md:pl-8 mt-6 md:mt-0">
                                 <div className={styleDesign.profileBlockStyle}>
                                     {renderTextArea({ label: '一人称', name: 'first_person', placeholder: '一人称を入力' })}
                                     {renderTextArea({ label: '二人称', name: 'second_person', placeholder: '二人称を入力' })}
@@ -542,11 +602,11 @@ function CreateCharaForm() {
             {/* 右下に常時追従するフローティングメニュー（createPortalでdocument.body直下に描画） */}
             {/* ============================== */}
             {mounted && createPortal(
-                <div className="fixed bottom-6 right-6 z-[9999] flex items-center gap-1.5 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3 py-2 rounded-full shadow-xl border border-slate-200 dark:border-slate-700 transition-all hover:shadow-2xl">
+                <div className="fixed bottom-6 right-6 z-[9999] flex items-center gap-1.5 bg-white/90 backdrop-blur-md px-3 py-2 rounded-full shadow-xl border border-slate-200 transition-all hover:shadow-2xl">
                     <button
                         type="submit"
                         form="chara-form"
-                        className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded-full transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors cursor-pointer"
                         title="保存する"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -555,12 +615,12 @@ function CreateCharaForm() {
                         <span className="hidden sm:inline">保存</span>
                     </button>
 
-                    <div className="w-[1px] h-4 bg-slate-200 dark:bg-slate-700" />
+                    <div className="w-[1px] h-4 bg-slate-200" />
 
                     <button
                         type="button"
                         onClick={BackToCharasPage}
-                        className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"
                         title="キャラ表示へ戻る"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -568,6 +628,57 @@ function CreateCharaForm() {
                         </svg>
                         <span className="hidden sm:inline">戻る</span>
                     </button>
+                </div>,
+                document.body
+            )}
+
+            {/* ============================== */}
+            {/* 未保存時の離脱確認モーダル */}
+            {/* ============================== */}
+            {showLeaveConfirmModal && mounted && createPortal(
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[10000] p-4">
+                    <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl border border-slate-200 flex flex-col gap-4 relative">
+
+                        {/* 右上の×ボタン（キャンセル） */}
+                        <button
+                            type="button"
+                            onClick={handleCancelLeave}
+                            className="absolute top-4 right-4 text-slate-400 hover:text-red-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+                        >
+                            ✕
+                        </button>
+
+                        <div className="flex flex-col gap-1 pr-8">
+                            <h3 className="text-base font-bold text-slate-800">
+                                変更が保存されていません
+                            </h3>
+                            <p className="text-xs text-slate-500 leading-relaxed">
+                                変更内容を保存しますか？ 保存せずに戻ると、行った変更が失われます。
+                            </p>
+                        </div>
+
+                        {/* ボタン群 */}
+                        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                            <button
+                                type="button"
+                                onClick={handleConfirmDiscard}
+                                className="px-4 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors"
+                            >
+                                破棄して戻る
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleConfirmSave}
+                                className="px-5 py-2 text-xs font-medium rounded-lg transition-colors shadow-sm hover:opacity-90"
+                                style={{
+                                    backgroundColor: currentBgThemeColor(formData.theme_category),
+                                    color: getContrastTextColor(currentBgThemeColor(formData.theme_category)),
+                                }}
+                            >
+                                保存して戻る
+                            </button>
+                        </div>
+                    </div>
                 </div>,
                 document.body
             )}

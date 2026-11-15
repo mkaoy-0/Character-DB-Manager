@@ -6,6 +6,8 @@ import { useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useCharaEdit } from "@/app/characters/hooks/useCharaEdit";
 
+import LoadingScreen from "@/app/components/LoadingScreen";
+
 import * as styleDesign from "@/app/characters/components/styleDesign"
 import WorkTagPicker from "@/app/characters/components/workTagPicker";
 import ImageUploader from "@/app/characters/components/imageGallery";
@@ -142,6 +144,11 @@ function _ShowCharaForm() {
         return val;
     }
 
+    // ===============================
+    if (isLoading) {
+        return <LoadingScreen message="キャラクターデータを読み込み中..." />;
+    }
+    
     return (
         <main
             style={{ backgroundColor: currentBgThemeColor(formData.theme_category) }}
