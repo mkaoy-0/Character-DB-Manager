@@ -14,7 +14,7 @@ import FullbodyUploader from "@/app/characters/components/fullbodyUploader";
 import ColorPicker from "@/app/characters/components/colorPicker";
 import { getContrastTextColor } from "@/app/characters/components/colorPicker";
 import RelationshipAddModal from "@/app/characters/components/relationshipAddModal";
-import ShowRelationshipList from "@/app/characters/components/showRelationshipList";
+import RelationshipList from "@/app/characters/components/RelationshipList";
 import { RelationshipSet } from "@/app/types/characters";
 import RealNameEditor from '@/app/characters/components/realNameEditor';
 import ConfirmModal from "@/app/characters/components/ConfirmModal";
@@ -472,8 +472,9 @@ function CreateCharaForm() {
                             </button>
                         </div>
                         <div className="mt-4 w-full max-w-4xl mx-auto">
-                            <ShowRelationshipList
+                            <RelationshipList
                                 relationships={relationships}
+                                charactersList={allCharasIdNameImg}
                                 onDelete={(index) => {
                                     setRelationships(prev => prev.filter((_, i) => i !== index));
                                 }}

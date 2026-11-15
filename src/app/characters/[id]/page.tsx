@@ -10,7 +10,7 @@ import * as styleDesign from "@/app/characters/components/styleDesign"
 import WorkTagPicker from "@/app/characters/components/workTagPicker";
 import ImageUploader from "@/app/characters/components/imageGallery";
 import FullbodyUploader from "@/app/characters/components/fullbodyUploader";
-import ShowRelationshipList from "@/app/characters/components/showRelationshipList";
+import RelationshipList from "@/app/characters/components/RelationshipList";
 import ColorPicker from "@/app/characters/components/colorPicker";
 import { currentBgThemeColor } from "@/app/types/colorMap";
 
@@ -28,6 +28,7 @@ function _ShowCharaForm() {
         image_urls,
         customFields,
         relationships,
+        allCharasIdNameImg,
         allWorks,
         selectedWorkIds,
         isLoading,
@@ -112,16 +113,18 @@ function _ShowCharaForm() {
 
     // 紹介文パーツ 
     const introPart = (
-        <div className="ml-2">
-            {styleDesign.headingStyle('紹介文', undefined, {
-                backgroundColor: currentBgThemeColor(formData.theme_category)
-            })}
-            <div className="mt-2 ml-4">
-                <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
-                    {formData.introduction}
-                </p>
+        formData.introduction && formData.introduction.trim() !== "" && (
+            <div className="ml-2">
+                {styleDesign.headingStyle('紹介文', undefined, {
+                    backgroundColor: currentBgThemeColor(formData.theme_category)
+                })}
+                <div className="mt-2 ml-4">
+                    <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
+                        {formData.introduction}
+                    </p>
+                </div>
             </div>
-        </div>
+        )
     );
 
     // =============================-
@@ -303,8 +306,9 @@ function _ShowCharaForm() {
                         backgroundColor: currentBgThemeColor(formData.theme_category)
                     })}
                     <div className="mt-4 w-full">
-                        <ShowRelationshipList
+                        <RelationshipList
                             relationships={relationships}
+                            charactersList={allCharasIdNameImg}
                             readonly={true}
                             themeColor={currentBgThemeColor(formData.theme_category)}
                         />
@@ -326,19 +330,21 @@ function _ShowCharaForm() {
                 )}
 
                 {/* サブ画像 */}
-                <div className="mt-8">
-                    {styleDesign.headingStyle('ギャラリー', undefined, {
-                        backgroundColor: currentBgThemeColor(formData.theme_category)
-                    })}
-                    <div className="mt-4 ml-6">
-                        <ImageUploader
-                            mode="sub"
-                            initialUrls={image_urls}
-                            readonly={true}
-                            itemClassName="w-32 h-32 overflow-hidden"
-                        />
+                {image_urls.length > 0 && (
+                    <div className="mt-8">
+                        {styleDesign.headingStyle('ギャラリー', undefined, {
+                            backgroundColor: currentBgThemeColor(formData.theme_category)
+                        })}
+                        <div className="mt-4 ml-6">
+                            <ImageUploader
+                                mode="sub"
+                                initialUrls={image_urls}
+                                readonly={true}
+                                itemClassName="w-32 h-32 overflow-hidden"
+                            />
+                        </div>
                     </div>
-                </div>
+                )}
 
                 <br />
 

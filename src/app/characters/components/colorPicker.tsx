@@ -75,7 +75,7 @@ export default function ColorPicker({
     const colorName = manualCategory !== null ? manualCategory : autoCategory;
 
     // その分類に対応する代表カラーコードを取得（無ければデフォルト）
-    const representativeColor = COLOR_MAP[colorName] || '#5d636b';
+    const representativeColor = COLOR_MAP[colorName] || '#ffffff';
 
     return (
         /* ★ flex-wrap を入れて、狭くなったら自動で2段に折り返すように変更 */

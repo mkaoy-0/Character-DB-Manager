@@ -4,51 +4,52 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { RelationshipSet } from '@/app/types/characters';
-import ConfirmModal from './ConfirmModal'; // 共通の確認モーダルをインポート
+import ConfirmModal from './ConfirmModal';
 import { getContrastTextColor } from './colorPicker';
+
+// 追加：キャラクター情報の型（RelationshipAddModalと同じ定義など）
+type CharaIdNameImg = {
+    id: string;
+    name: string;
+    image_urls: string[] | string; // 修正に合わせて配列や文字列に対応
+}
 
 interface RelationshipListProps {
     relationships: RelationshipSet[];
+    charactersList?: CharaIdNameImg[]; // 最新のキャラクター一覧
     readonly?: boolean;
     onDelete?: (index: number) => void;
-    onEdit?: (relationship: RelationshipSet, index: number) => void; // 編集モーダルを開くための関数
-    themeColor?: string; // テーマカラーを受け取る
+    onEdit?: (relationship: RelationshipSet, index: number) => void;
+    themeColor?: string;
 }
 
 export default function RelationshipList({
     relationships,
+    charactersList = [], // 初期値
     readonly = false,
     onDelete,
     onEdit,
-    themeColor = '#4f46e5' // デフォルト値
+    themeColor = '#4f46e5'
 }: RelationshipListProps) {
     const router = useRouter();
-
-    // 削除確認モーダル用のステート（削除対象のインデックスを保持）
     const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
 
-
-    // 対象キャラページへ移動
     const GoToCharaPage = (id: string) => {
         if (!id) return;
         router.push(`/characters/${id}`);
     }
 
-    // カードをクリックしたとき
     const handleCardClick = (rel: RelationshipSet, index: number) => {
         if (readonly) {
-            // 表示モードのときは相手のキャラページへ移動
             GoToCharaPage(rel.targetCharaId);
         } else {
-            // 編集モードのときはモーダルを開いてデータを渡す
             if (onEdit) {
                 onEdit(rel, index);
             }
         }
     }
 
-    // 空っぽのデータ（名前がないなど）はフィルタリングして除外する
-    const validRelationships = relationships.filter(rel => rel && rel.charaName && rel.charaName.trim() !== '');
+    const validRelationships = relationships.filter(rel => rel && (rel.charaName || rel.targetCharaId));
 
     if (validRelationships.length === 0) {
         return <p className="text-sm text-slate-400 py-4">登録されている関係性はまだありません。</p>;
@@ -60,7 +61,20 @@ export default function RelationshipList({
             style={{ '--theme-color': themeColor } as React.CSSProperties}
         >
             {validRelationships.map((rel, index) => {
-                const displayImage = rel.imageUrl || '/no-image.png';
+                // IDを元に最新のキャラクター情報を検索する
+                const matchedChara = charactersList.find(c => c.id === rel.targetCharaId);
+
+                // 最新のデータがあればそれを優先し、なければ保存時のデータ、どちらもなければフォールバック
+                const displayName = matchedChara ? matchedChara.name : rel.charaName;
+                
+                let displayImage = rel.imageUrl || '/no-image.png';
+                if (matchedChara) {
+                    if (Array.isArray(matchedChara.image_urls) && matchedChara.image_urls.length > 0) {
+                        displayImage = matchedChara.image_urls[0];
+                    } else if (typeof matchedChara.image_urls === 'string' && matchedChara.image_urls) {
+                        displayImage = matchedChara.image_urls;
+                    }
+                }
 
                 return (
                     <div
@@ -70,16 +84,14 @@ export default function RelationshipList({
                     >
                         {/* 左 */}
                         <div className="w-40 md:w-36 flex flex-col gap-2 shrink-0">
-                            {/* 上部のエリア（名前 ＆ タグ） */}
                             <div className="flex flex-col justify-between gap-1">
-                                {/* 名前 */}
                                 <div>
+                                    {/* 表示名を動的に解決した displayName に変更 */}
                                     <span className="text-sm font-bold text-slate-800 break-words">
-                                        {rel.charaName}
+                                        {displayName}
                                     </span>
                                 </div>
 
-                                {/* 関係性名タグ（背景：テーマカラー、文字色：自動白黒） */}
                                 {rel.relationType && rel.relationType.length > 0 && (
                                     <div className="flex flex-wrap gap-1">
                                         {rel.relationType.map((tag, i) => (
@@ -102,22 +114,20 @@ export default function RelationshipList({
                             <div className="w-full h-32 overflow-hidden flex items-center justify-center mt-auto mb-1">
                                 <img
                                     src={displayImage}
-                                    alt={rel.charaName}
+                                    alt={displayName}
                                     className="w-full h-full object-cover"
                                 />
                             </div>
                         </div>
 
-                        {/* 右 */}
+                        {/* 右側（説明や心情など・省略せずそのまま） */}
                         <div className="flex-1 flex flex-col justify-center gap-6 mt-3 ml-3 mr-5 min-w-0 ">
-                            {/* 説明欄 */}
                             <div className="text-xs text-slate-600 flex flex-col">
                                 <p className="whitespace-pre-wrap break-words leading-relaxed">
                                     {rel.description || ''}
                                 </p>
                             </div>
 
-                            {/* 心情欄 */}
                             <div className={`text-xs text-slate-600 flex flex-col ${rel.thoughts ? 'bg-slate-100 p-2.5 rounded-lg border border-slate-100' : ''}`}>
                                 <p className="whitespace-pre-wrap break-words leading-relaxed">
                                     {rel.thoughts || ''}
@@ -131,7 +141,7 @@ export default function RelationshipList({
                                 type="button"
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    setDeleteIndex(index); // モーダルを開き、対象のインデックスをセット
+                                    setDeleteIndex(index);
                                 }}
                                 className="absolute top-3 right-3 w-7 h-7 bg-white/90 hover:bg-red-500 hover:text-white text-slate-500 rounded-full flex items-center justify-center text-xs shadow transition-colors z-10"
                                 title="削除"
@@ -143,7 +153,6 @@ export default function RelationshipList({
                 );
             })}
 
-            {/* 削除確認モーダル */}
             <ConfirmModal
                 isOpen={deleteIndex !== null}
                 title="関係性の削除"
