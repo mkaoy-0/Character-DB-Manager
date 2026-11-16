@@ -1,7 +1,7 @@
 // src/app/characters/components/FilterPanel.tsx
 'use client';
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { COLOR_MAP } from "@/app/types/colorMap";
 import { getContrastTextColor } from "./colorPicker";
 
@@ -93,6 +93,18 @@ export default function FilterPanel({
     const [isOpenModal, setIsOpenModal] = useState(false);
     const [openAccordions, setOpenAccordions] = useState<{ [key: string]: boolean }>({});
 
+    // ★ モーダルが開いている間は背景（body）のスクロールを完全にロックする
+    useEffect(() => {
+        if (isOpenModal) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+        return () => {
+            document.body.style.overflow = '';
+        };
+    }, [isOpenModal]);
+
     const toggleAccordion = (key: string) => {
         setOpenAccordions(prev => ({ ...prev, [key]: !prev[key] }));
     };
@@ -152,7 +164,7 @@ export default function FilterPanel({
             </div>
 
             {isOpenModal && (
-                /* ページの横幅に影響されず、スマホの画面（ビューポート）いっぱいに固定されるよう w-screen h-screen を指定 */
+                /* ★ 画面のビューポートに完全に固定されるオーバーレイ */
                 <div className="fixed inset-0 w-screen h-screen z-50 flex items-center justify-center bg-black/50 p-3 sm:p-6">
                     {/* モーダル本体：スマホでも画面内に収まりつつ大きく広がるサイズ */}
                     <div className="bg-white w-[95vw] max-w-4xl h-[88vh] sm:h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150">
