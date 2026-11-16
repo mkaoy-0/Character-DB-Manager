@@ -99,10 +99,12 @@ export default function FilterPanel({
         setMounted(true);
     }, []);
 
-    // スクロールロック処理
+    // ConfirmModal と同じシンプルなスクロールロック処理
     useEffect(() => {
         if (isOpenModal) {
+            const scrollY = window.scrollY;
             document.body.style.overflow = 'hidden';
+            window.scrollTo(0, scrollY);
         } else {
             document.body.style.overflow = '';
         }
@@ -170,9 +172,10 @@ export default function FilterPanel({
             </div>
 
             {isOpenModal && mounted && createPortal(
-                /* ★ ページの横幅（1200px等）に影響されず、スマホの画面幅そのもの（vw）に対して確実に中央配置させる */
-                <div className="fixed inset-0 w-screen h-screen z-[99999] flex items-center justify-center bg-black/50 p-3 sm:p-6 backdrop-blur-sm box-border">
-                    <div className="bg-white w-[92vw] max-w-2xl h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150">
+                /* ★ ConfirmModal と同じ固定オーバーレイ構造（余計な w-screen や h-screen を排除） */
+                <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+                    {/* モーダル本体：スマホの画面内に安全に収まるように w-full max-w-3xl に調整 */}
+                    <div className="bg-white w-full max-w-3xl h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150">
                         
                         <div className="flex items-center justify-between px-6 py-4 border-b bg-gray-50 shrink-0">
                             <div>
