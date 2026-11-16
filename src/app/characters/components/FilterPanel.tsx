@@ -152,9 +152,9 @@ export default function FilterPanel({
             </div>
 
             {isOpenModal && (
-                /* 周囲に余白を持たせつつ中央配置 */
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-6">
-                    {/* ★ 余白を残しつつ、画面いっぱいに大きく広がるサイズ（幅95vw/最大4xl、高さ88vh）に設定 */}
+                /* ページの横幅に影響されず、スマホの画面（ビューポート）いっぱいに固定されるよう w-screen h-screen を指定 */
+                <div className="fixed inset-0 w-screen h-screen z-50 flex items-center justify-center bg-black/50 p-3 sm:p-6">
+                    {/* モーダル本体：スマホでも画面内に収まりつつ大きく広がるサイズ */}
                     <div className="bg-white w-[95vw] max-w-4xl h-[88vh] sm:h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150">
                         
                         <div className="flex items-center justify-between px-6 py-4 border-b bg-gray-50 shrink-0">
