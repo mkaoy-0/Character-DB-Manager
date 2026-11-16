@@ -32,8 +32,6 @@ type FilterPanelProps = {
     setSelectedGenders: Setter<string[]>;
     selectedCategories: string[];
     setSelectedCategories: Setter<string[]>;
-    
-    // 年齢・実年齢フィルター用ステート
     isAgeFilterEnabled: boolean;
     setIsAgeFilterEnabled: Setter<boolean>;
     minAge: string;
@@ -46,18 +44,16 @@ type FilterPanelProps = {
     setMinRealAge: Setter<string>;
     maxRealAge: string;
     setMaxRealAge: Setter<string>;
-    
     visibleColumns: ColumnVisibility;
     setVisibleColumns: Setter<ColumnVisibility>;
     onResetFilter: () => void;
 };
 
-// 「年齢 / 実年齢」を1つの項目として定義
 const COLUMN_CONFIGS: { key: keyof ColumnVisibility; label: string; hasFilter: boolean }[] = [
     { key: "works", label: "作品タグ", hasFilter: true },
     { key: "gender", label: "性別", hasFilter: true },
     { key: "themeCategory", label: "テーマカテゴリ", hasFilter: true },
-    { key: "age", label: "年齢 / 実年齢", hasFilter: true }, // ← 統合
+    { key: "age", label: "年齢 / 実年齢", hasFilter: true },
     { key: "height", label: "身長", hasFilter: false },
     { key: "birthday", label: "誕生日", hasFilter: false },
     { key: "firstPerson", label: "一人称", hasFilter: false },
@@ -122,7 +118,7 @@ export default function FilterPanel({
 
     const activeFilterCount = 
         selectedWorks.length + 
-        selectedGenders.length + 50 * 0 + // placeholder
+        selectedGenders.length + 
         selectedCategories.length +
         (isAgeFilterEnabled ? 1 : 0) +
         (isRealAgeFilterEnabled ? 1 : 0);
@@ -156,10 +152,12 @@ export default function FilterPanel({
             </div>
 
             {isOpenModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150">
+                /* 周囲に余白を持たせつつ中央配置 */
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-6">
+                    {/* ★ 余白を残しつつ、画面いっぱいに大きく広がるサイズ（幅95vw/最大4xl、高さ88vh）に設定 */}
+                    <div className="bg-white w-[95vw] max-w-4xl h-[88vh] sm:h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150">
                         
-                        <div className="flex items-center justify-between px-6 py-4 border-b bg-gray-50">
+                        <div className="flex items-center justify-between px-6 py-4 border-b bg-gray-50 shrink-0">
                             <div>
                                 <h2 className="font-bold text-lg text-gray-800">表示設定・絞り込みフィルター</h2>
                                 <p className="text-xs text-gray-500 mt-0.5">アイコンと名前は常に表示されます。</p>
@@ -173,7 +171,7 @@ export default function FilterPanel({
                             </button>
                         </div>
 
-                        <div className="p-6 overflow-y-auto space-y-3 text-sm">
+                        <div className="p-6 overflow-y-auto space-y-3 text-sm flex-1">
                             {COLUMN_CONFIGS.map(({ key, label, hasFilter }, index) => {
                                 const isVisible = Boolean(visibleColumns[key]);
                                 const isOpen = Boolean(openAccordions[key]);
@@ -217,7 +215,6 @@ export default function FilterPanel({
 
                                         {hasFilter && isOpen && (
                                             <div className="p-4 bg-gray-50/80 border-t space-y-3">
-                                                {/* 作品タグ */}
                                                 {key === "works" && (
                                                     <div className="flex flex-wrap gap-2">
                                                         {workOptions.map((work) => {
@@ -232,7 +229,6 @@ export default function FilterPanel({
                                                     </div>
                                                 )}
 
-                                                {/* 性別 */}
                                                 {key === "gender" && (
                                                     <div className="flex flex-wrap gap-2">
                                                         {genderOptions.map((gender) => {
@@ -247,7 +243,6 @@ export default function FilterPanel({
                                                     </div>
                                                 )}
 
-                                                {/* テーマカテゴリ */}
                                                 {key === "themeCategory" && (
                                                     <div className="flex flex-wrap gap-2">
                                                         {Object.entries(COLOR_MAP).map(([category, hex]) => {
@@ -262,10 +257,8 @@ export default function FilterPanel({
                                                     </div>
                                                 )}
 
-                                                {/* 年齢 ＆ 実年齢（統合メニュー） */}
                                                 {key === "age" && (
                                                     <div className="space-y-3">
-                                                        {/* 年齢フィルター部分 */}
                                                         <div className="p-3 bg-white border rounded-lg space-y-2">
                                                             <label className="flex items-center gap-2 cursor-pointer select-none font-medium text-xs">
                                                                 <input
@@ -298,7 +291,6 @@ export default function FilterPanel({
                                                             )}
                                                         </div>
 
-                                                        {/* 実年齢フィルター部分 */}
                                                         <div className="p-3 bg-white border rounded-lg space-y-2">
                                                             <label className="flex items-center gap-2 cursor-pointer select-none font-medium text-xs">
                                                                 <input
@@ -339,7 +331,7 @@ export default function FilterPanel({
                             })}
                         </div>
 
-                        <div className="flex items-center justify-end px-6 py-3 border-t bg-gray-50">
+                        <div className="flex items-center justify-end px-6 py-3 border-t bg-gray-50 shrink-0">
                             <button
                                 type="button"
                                 onClick={() => setIsOpenModal(false)}
