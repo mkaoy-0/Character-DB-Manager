@@ -99,12 +99,10 @@ export default function FilterPanel({
         setMounted(true);
     }, []);
 
-    // スクロールロック処理（今見えている位置を保持）
+    // ★ FullbodyUploader と同じ、シンプルで安全なスクロールロック（勝手な位置ジャンプを起こしません）
     useEffect(() => {
         if (isOpenModal) {
-            const scrollY = window.scrollY;
             document.body.style.overflow = 'hidden';
-            window.scrollTo(0, scrollY);
         } else {
             document.body.style.overflow = '';
         }
@@ -172,9 +170,9 @@ export default function FilterPanel({
             </div>
 
             {isOpenModal && mounted && createPortal(
-                /* ★ fixed inset-0 z-50 flex items-center justify-center でビューポート中央に確実に配置 */
-                <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 p-3 sm:p-6 backdrop-blur-sm">
-                    <div className="bg-white w-[95vw] max-w-4xl h-[88vh] sm:h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150">
+                /* ★ FullbodyUploader のプレビューモーダルと同じ、ビューポート中央配置の安定した構造 */
+                <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+                    <div className="bg-white w-full max-w-2xl max-h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150">
                         
                         <div className="flex items-center justify-between px-6 py-4 border-b bg-gray-50 shrink-0">
                             <div>
