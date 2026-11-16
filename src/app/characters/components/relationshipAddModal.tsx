@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { RelationshipSet } from "@/app/types/characters";
+import { RelationshipSet } from "@/app/types/dataTypes";
 import { getContrastTextColor } from "./colorPicker";
 
 

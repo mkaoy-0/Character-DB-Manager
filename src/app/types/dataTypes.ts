@@ -38,3 +38,38 @@ export type CharacterUpdateData = {
     custom_fields: Record<string, string>;
     relationships: RelationshipSet[];  
 };
+
+export type Character = {
+    id: string;
+    name: string;
+    real_name?: string;
+    gender?: string;
+    age?: string;
+    real_age?: string;
+    birthday?: string;
+    theme_color?: string;
+    theme_category?: string;
+    height?: string | number;
+    first_person?: string;
+    second_person?: string;
+    likes?: string[];
+    dislikes?: string[];
+    skills?: string[];
+    introduction?: string;
+    image_urls?: string[];
+    relationships?: RelationshipSet[];
+};
+
+export type CharacterWorks = {
+    character_id: string;
+    work_id: string;
+};
+
+// 作品マスタの型
+export type Work = {
+    id: string;
+    title: string;
+    kana: string;
+    release_date: string;
+    image_urls: string[];
+};

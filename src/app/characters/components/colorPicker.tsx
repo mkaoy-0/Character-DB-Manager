@@ -1,3 +1,5 @@
+// src/app/characters/components/colorPicker.tsx
+
 import React, { useState, useRef, useEffect } from 'react';
 import { COLOR_MAP } from '@/app/types/colorMap';
 

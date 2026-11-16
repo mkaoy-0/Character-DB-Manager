@@ -23,9 +23,6 @@ export const headingStyle = (text: string, color?: string, style?: React.CSSProp
 // ==============================
 // 各種スタイル定数
 // ==============================
-// ==============================
-// 各種スタイル定数
-// ==============================
 export const mainImageStyle = "w-full h-full overflow-hidden";
 export const profileBlockStyle = "max-w-md p-4 flex flex-col gap-6 mx-4";
 export const profileRowStyle = "flex items-center gap-5 md:gap-14";

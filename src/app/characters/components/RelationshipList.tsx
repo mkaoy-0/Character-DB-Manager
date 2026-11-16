@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { RelationshipSet } from '@/app/types/characters';
+import { RelationshipSet } from '@/app/types/dataTypes';
 import ConfirmModal from './ConfirmModal';
 import { getContrastTextColor } from './colorPicker';
 

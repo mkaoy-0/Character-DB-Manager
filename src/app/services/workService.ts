@@ -39,6 +39,21 @@ export async function fetchCharasByWork(workId: string) {
     return data;
 }
 
+// ---------------
+// 全取得
+export async function fetchALlWorks() {
+    const { data, error } = await supabase
+        .from('works')
+        .select('*');
+    if (error) {
+        console.error("全作品取得エラー:", error.message);
+        throw error;
+    }
+    return data;
+}
+
+
+
 // ========================
 // 更新処理
 // ========================

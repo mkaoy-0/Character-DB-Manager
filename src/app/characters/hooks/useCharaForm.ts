@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from "react";
-import { CustomItem, RelationshipSet } from "@/app/types/characters";
+import { CustomItem, RelationshipSet } from "@/app/types/dataTypes";
 import * as characterService from "@/app/services/characterService";
 
 export function useCharaForm(charaId: string | null) {

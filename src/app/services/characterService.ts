@@ -2,7 +2,7 @@
 // キャラ関連で呼び出す処理
 
 import { supabase } from "@/lib/supabase";
-import { CharacterUpdateData } from "@/app/types/characters";
+import { CharacterUpdateData } from "@/app/types/dataTypes";
 
 // ========================
 // 取得処理
@@ -74,7 +74,17 @@ export async function fetchAllChara() {
     }
     return data;
 }
-
+// 中間テーブル全取得
+export async function fetchAllCharaWorks() {
+    const { data, error } = await supabase
+        .from('character_works')
+        .select('*');
+    if (error) {
+        console.error("中間テーブル取得エラー:", error.message);
+        return null;
+    }
+    return data;
+}
 
 // ========================
 // 更新処理

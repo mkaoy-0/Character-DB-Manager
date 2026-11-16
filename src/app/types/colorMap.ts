@@ -1,3 +1,5 @@
+// src/app/types/colorMap.ts
+
 export const COLOR_MAP: Record<string, string> = {
     '赤': '#d74d4d',
     'オレンジ': '#ff8c00',
