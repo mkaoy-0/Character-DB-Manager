@@ -20,7 +20,7 @@ const renderTagList = (items?: string[]) => {
     return (
         <div className="flex flex-wrap justify-center gap-1 max-w-[160px] mx-auto">
             {items.map((item, idx) => (
-                <span key={idx} className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">
+                <span key={idx} className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full whitespace-nowrap">
                     {item}
                 </span>
             ))}
@@ -32,7 +32,7 @@ const renderColorBadge = (label: string, bgColor: string, isMono = false) => {
     const textColor = getContrastTextColor(bgColor);
     return (
         <span
-            className={`text-xs px-2.5 py-1 rounded-md border border-black/10 shadow-sm inline-block font-medium ${isMono ? "font-mono" : ""}`}
+            className={`text-xs px-2.5 py-1 rounded-md border border-black/10 shadow-sm inline-block font-medium whitespace-nowrap ${isMono ? "font-mono" : ""}`}
             style={{
                 backgroundColor: bgColor,
                 color: textColor,
@@ -117,24 +117,20 @@ export default function CharactersPage() {
                 const matchName = chara.name?.toLowerCase().includes(searchQuery.toLowerCase());
                 if (!matchName) return false;
 
-                // 作品フィルター
                 if (selectedWorks.length > 0) {
                     const charaTitles = charaWorksMap.get(chara.id) || [];
                     const hasWork = selectedWorks.some(w => charaTitles.includes(w));
                     if (!hasWork) return false;
                 }
 
-                // 性別フィルター
                 if (selectedGenders.length > 0) {
                     if (!chara.gender || !selectedGenders.includes(chara.gender)) return false;
                 }
 
-                // テーマカテゴリフィルター
                 if (selectedCategories.length > 0) {
                     if (!chara.theme_category || !selectedCategories.includes(chara.theme_category)) return false;
                 }
 
-                // 年齢フィルター（チェックが有効な場合のみ）
                 if (isAgeFilterEnabled) {
                     const charaAgeNum = extractNumber(chara.age);
                     if (charaAgeNum === null) return false;
@@ -142,7 +138,6 @@ export default function CharactersPage() {
                     if (maxAge !== "" && charaAgeNum > Number(maxAge)) return false;
                 }
 
-                // 実年齢フィルター（チェックが有効な場合のみ）
                 if (isRealAgeFilterEnabled) {
                     const charaRealAgeNum = extractNumber(chara.real_age);
                     if (charaRealAgeNum === null) return false;
@@ -160,7 +155,6 @@ export default function CharactersPage() {
             });
     }, [allCharas, searchQuery, sortBy, selectedWorks, selectedGenders, selectedCategories, isAgeFilterEnabled, minAge, maxAge, isRealAgeFilterEnabled, minRealAge, maxRealAge, charaWorksMap]);
 
-    // リセット関数
     const handleResetFilter = () => {
         setSelectedWorks([]);
         setSelectedGenders([]);
@@ -178,9 +172,9 @@ export default function CharactersPage() {
     }
 
     return (
-        /* ★ main タグに overflow-x-hidden を追加し、ページ全体の不要な横スクロールを完全に禁止します */
-        <main className="p-6 max-w-7xl mx-auto overflow-x-hidden">
-            <h1 className="text-2xl font-bold mb-6 text-black">キャラクター一覧 ({filteredCharas.length}人)</h1>
+        /* ★ ページ全体の外枠：overflow-x-hidden でスマホ画面幅を超える横スクロールを完全に禁止 */
+        <main className="p-4 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black">
+            <h1 className="text-2xl font-bold mb-6">キャラクター一覧 ({filteredCharas.length}人)</h1>
 
             {/* 検索・ソートコントロール */}
             <div className="flex flex-col md:flex-row gap-4 mb-4">
@@ -228,29 +222,27 @@ export default function CharactersPage() {
                 onResetFilter={handleResetFilter}
             />
 
-            {/* テーブル表示 */}
-            <div className="border rounded-xl shadow-sm bg-white overflow-x-auto">
+            {/* ★ テーブルのスクロール制御：枠は画面幅（w-full）に固定し、中身だけ overflow-x-auto でスクロールさせる */}
+            <div className="border rounded-xl shadow-sm bg-white w-full overflow-x-auto">
                 <table className="w-full border-collapse min-w-[1200px]">
                     <thead>
                         <tr className="border-b bg-gray-50 text-gray-700 text-sm">
-                            {/* アイコンと名前は常に固定表示 */}
-                            <th className={`${Style_allChara.TH_CENTER} w-16`}>アイコン</th>
-                            <th className={`${Style_allChara.TH_LEFT} w-40`}>名前</th>
+                            <th className={`${Style_allChara.TH_CENTER} w-16 whitespace-nowrap`}>アイコン</th>
+                            <th className={`${Style_allChara.TH_LEFT} w-40 whitespace-nowrap`}>名前</th>
 
-                            {/* 切替可能な列 */}
-                            {visibleColumns.works && <th className={`${Style_allChara.TH_CENTER} w-44`}>作品タグ</th>}
-                            {visibleColumns.gender && <th className={`${Style_allChara.TH_CENTER} w-20`}>性別</th>}
-                            {visibleColumns.age && <th className={`${Style_allChara.TH_CENTER} w-28`}>年齢 / 実年齢</th>}
-                            {visibleColumns.height && <th className={`${Style_allChara.TH_CENTER} w-24`}>身長</th>}
-                            {visibleColumns.birthday && <th className={`${Style_allChara.TH_CENTER} w-28`}>誕生日</th>}
-                            {visibleColumns.firstPerson && <th className={`${Style_allChara.TH_CENTER} w-24`}>一人称</th>}
-                            {visibleColumns.secondPerson && <th className={`${Style_allChara.TH_CENTER} w-24`}>二人称</th>}
-                            {visibleColumns.likes && <th className={`${Style_allChara.TH_CENTER} w-36`}>好きなもの</th>}
-                            {visibleColumns.dislikes && <th className={`${Style_allChara.TH_CENTER} w-36`}>嫌いなもの</th>}
-                            {visibleColumns.skills && <th className={`${Style_allChara.TH_CENTER} w-36`}>特技</th>}
-                            {visibleColumns.relationships && <th className={`${Style_allChara.TH_CENTER} w-24`}>関係性数</th>}
-                            {visibleColumns.themeColor && <th className={`${Style_allChara.TH_CENTER} w-32`}>テーマカラー</th>}
-                            {visibleColumns.themeCategory && <th className={`${Style_allChara.TH_CENTER} w-32`}>テーマカテゴリ</th>}
+                            {visibleColumns.works && <th className={`${Style_allChara.TH_CENTER} w-44 whitespace-nowrap`}>作品タグ</th>}
+                            {visibleColumns.gender && <th className={`${Style_allChara.TH_CENTER} w-20 whitespace-nowrap`}>性別</th>}
+                            {visibleColumns.age && <th className={`${Style_allChara.TH_CENTER} w-28 whitespace-nowrap`}>年齢 / 実年齢</th>}
+                            {visibleColumns.height && <th className={`${Style_allChara.TH_CENTER} w-24 whitespace-nowrap`}>身長</th>}
+                            {visibleColumns.birthday && <th className={`${Style_allChara.TH_CENTER} w-28 whitespace-nowrap`}>誕生日</th>}
+                            {visibleColumns.firstPerson && <th className={`${Style_allChara.TH_CENTER} w-24 whitespace-nowrap`}>一人称</th>}
+                            {visibleColumns.secondPerson && <th className={`${Style_allChara.TH_CENTER} w-24 whitespace-nowrap`}>二人称</th>}
+                            {visibleColumns.likes && <th className={`${Style_allChara.TH_CENTER} w-36 whitespace-nowrap`}>好きなもの</th>}
+                            {visibleColumns.dislikes && <th className={`${Style_allChara.TH_CENTER} w-36 whitespace-nowrap`}>嫌いなもの</th>}
+                            {visibleColumns.skills && <th className={`${Style_allChara.TH_CENTER} w-36 whitespace-nowrap`}>特技</th>}
+                            {visibleColumns.relationships && <th className={`${Style_allChara.TH_CENTER} w-24 whitespace-nowrap`}>関係性数</th>}
+                            {visibleColumns.themeColor && <th className={`${Style_allChara.TH_CENTER} w-32 whitespace-nowrap`}>テーマカラー</th>}
+                            {visibleColumns.themeCategory && <th className={`${Style_allChara.TH_CENTER} w-32 whitespace-nowrap`}>テーマカテゴリ</th>}
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 text-sm text-black">
@@ -263,8 +255,7 @@ export default function CharactersPage() {
                                     onClick={() => router.push(`/characters/${chara.id}`)}
                                     className="hover:bg-gray-50 cursor-pointer transition"
                                 >
-                                    {/* アイコンと名前は常に固定表示 */}
-                                    <td className="p-3 text-center">
+                                    <td className="p-3 text-center whitespace-nowrap">
                                         <img
                                             src={chara.image_urls?.[0] || "/no-image.png"}
                                             alt={chara.name}
@@ -272,26 +263,25 @@ export default function CharactersPage() {
                                             loading="lazy"
                                         />
                                     </td>
-                                    <td className={Style_allChara.TD_LEFT}>
+                                    <td className={`${Style_allChara.TD_LEFT} whitespace-nowrap`}>
                                         <div className="font-bold">{chara.name}</div>
                                         <div className="text-xs text-gray-500">{chara.real_name || ""}</div>
                                     </td>
 
-                                    {/* 切替可能なセル */}
                                     {visibleColumns.works && (
-                                        <td className={Style_allChara.TD_CENTER}>
+                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
                                             {renderTagList(titles)}
                                         </td>
                                     )}
 
                                     {visibleColumns.gender && (
-                                        <td className={Style_allChara.TD_CENTER}>
+                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
                                             <span className="text-gray-700">{chara.gender || "-"}</span>
                                         </td>
                                     )}
 
                                     {visibleColumns.age && (
-                                        <td className={Style_allChara.TD_CENTER}>
+                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
                                             <div>{chara.age || "-"}</div>
                                             {chara.real_age && chara.real_age !== chara.age && (
                                                 <div className="text-xs text-gray-500">（{chara.real_age}）</div>
@@ -300,49 +290,49 @@ export default function CharactersPage() {
                                     )}
 
                                     {visibleColumns.height && (
-                                        <td className={Style_allChara.TD_CENTER}>
+                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
                                             {chara.height ? `${chara.height} cm` : "-"}
                                         </td>
                                     )}
 
                                     {visibleColumns.birthday && (
-                                        <td className={Style_allChara.TD_CENTER}>
+                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
                                             {formatBirthday(chara.birthday || "") || "-"}
                                         </td>
                                     )}
 
                                     {visibleColumns.firstPerson && (
-                                        <td className={`${Style_allChara.TD_CENTER} text-xs text-gray-600`}>
+                                        <td className={`${Style_allChara.TD_CENTER} text-xs text-gray-600 whitespace-nowrap`}>
                                             {chara.first_person || "-"}
                                         </td>
                                     )}
 
                                     {visibleColumns.secondPerson && (
-                                        <td className={`${Style_allChara.TD_CENTER} text-xs text-gray-600`}>
+                                        <td className={`${Style_allChara.TD_CENTER} text-xs text-gray-600 whitespace-nowrap`}>
                                             {chara.second_person || "-"}
                                         </td>
                                     )}
 
                                     {visibleColumns.likes && (
-                                        <td className={Style_allChara.TD_CENTER}>
+                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
                                             {renderTagList(chara.likes)}
                                         </td>
                                     )}
 
                                     {visibleColumns.dislikes && (
-                                        <td className={Style_allChara.TD_CENTER}>
+                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
                                             {renderTagList(chara.dislikes)}
                                         </td>
                                     )}
 
                                     {visibleColumns.skills && (
-                                        <td className={Style_allChara.TD_CENTER}>
+                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
                                             {renderTagList(chara.skills)}
                                         </td>
                                     )}
 
                                     {visibleColumns.relationships && (
-                                        <td className={Style_allChara.TD_CENTER}>
+                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
                                             <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded-md font-medium">
                                                 {chara.relationships?.length ? `${chara.relationships.length}件` : "0件"}
                                             </span>
@@ -350,7 +340,7 @@ export default function CharactersPage() {
                                     )}
 
                                     {visibleColumns.themeColor && (
-                                        <td className={Style_allChara.TD_CENTER}>
+                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
                                             {chara.theme_color ? (
                                                 renderColorBadge(chara.theme_color, chara.theme_color, true)
                                             ) : (
@@ -360,7 +350,7 @@ export default function CharactersPage() {
                                     )}
 
                                     {visibleColumns.themeCategory && (
-                                        <td className={Style_allChara.TD_CENTER}>
+                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
                                             {chara.theme_category && COLOR_MAP[chara.theme_category] ? (
                                                 renderColorBadge(
                                                     chara.theme_category,
