@@ -178,7 +178,8 @@ export default function CharactersPage() {
     }
 
     return (
-        <main className="p-6 max-w-7xl mx-auto">
+        /* ★ main タグに overflow-x-hidden を追加し、ページ全体の不要な横スクロールを完全に禁止します */
+        <main className="p-6 max-w-7xl mx-auto overflow-x-hidden">
             <h1 className="text-2xl font-bold mb-6 text-black">キャラクター一覧 ({filteredCharas.length}人)</h1>
 
             {/* 検索・ソートコントロール */}
