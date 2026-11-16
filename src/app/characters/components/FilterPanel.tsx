@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { COLOR_MAP } from "@/app/types/colorMap";
 import { getContrastTextColor } from "./colorPicker";
 
@@ -90,13 +91,20 @@ export default function FilterPanel({
     setVisibleColumns,
     onResetFilter,
 }: FilterPanelProps) {
+    const [mounted, setMounted] = useState(false);
     const [isOpenModal, setIsOpenModal] = useState(false);
     const [openAccordions, setOpenAccordions] = useState<{ [key: string]: boolean }>({});
 
-    // ★ モーダルが開いている間は背景（body）のスクロールを完全にロックする
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    // ConfirmModal と同じスクロールロック処理
     useEffect(() => {
         if (isOpenModal) {
+            const scrollY = window.scrollY;
             document.body.style.overflow = 'hidden';
+            window.scrollTo(0, scrollY);
         } else {
             document.body.style.overflow = '';
         }
@@ -163,10 +171,8 @@ export default function FilterPanel({
                 )}
             </div>
 
-            {isOpenModal && (
-                /* ★ 画面のビューポートに完全に固定されるオーバーレイ */
-                <div className="fixed inset-0 w-screen h-screen z-50 flex items-center justify-center bg-black/50 p-3 sm:p-6">
-                    {/* モーダル本体：スマホでも画面内に収まりつつ大きく広がるサイズ */}
+            {isOpenModal && mounted && createPortal(
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-6 backdrop-blur-sm">
                     <div className="bg-white w-[95vw] max-w-4xl h-[88vh] sm:h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150">
                         
                         <div className="flex items-center justify-between px-6 py-4 border-b bg-gray-50 shrink-0">
@@ -354,7 +360,8 @@ export default function FilterPanel({
                         </div>
 
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );
