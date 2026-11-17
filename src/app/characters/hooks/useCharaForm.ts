@@ -133,6 +133,21 @@ export function useCharaForm(charaId: string | null) {
 
         const updateData = {
             ...sanitizedFormData,
+            kana: (sanitizedFormData.kana === '' || sanitizedFormData.kana == null)
+                ? sanitizedFormData.name
+                : sanitizedFormData.kana,
+            real_name: (sanitizedFormData.real_name === '' || sanitizedFormData.real_name == null)
+                ? sanitizedFormData.name
+                : sanitizedFormData.real_name,
+            real_name_kana: (sanitizedFormData.real_name_kana === '' || sanitizedFormData.real_name_kana == null)
+                ? (
+                    // real_nameがあり、かつnameと異なる場合
+                    (sanitizedFormData.real_name !== '' && sanitizedFormData.real_name != null && sanitizedFormData.real_name !== sanitizedFormData.name)
+                        ? sanitizedFormData.real_name
+                        : // それ以外（real_nameがない、またはnameと同じ）の場合はkanaと同じ（kanaが空ならname）
+                        ((sanitizedFormData.kana === '' || sanitizedFormData.kana == null) ? sanitizedFormData.name : sanitizedFormData.kana)
+                )
+                : sanitizedFormData.real_name_kana,
             real_age: (sanitizedFormData.real_age === '' || sanitizedFormData.real_age == null)
                 ? sanitizedFormData.age
                 : sanitizedFormData.real_age,

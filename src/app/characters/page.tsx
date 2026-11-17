@@ -12,6 +12,7 @@ import { COLOR_MAP } from "@/app/types/colorMap";
 import { getContrastTextColor } from "./components/colorPicker";
 import FilterPanel, { ColumnVisibility } from "./components/FilterPanel";
 import { extractNumber } from "./components/ageUtils";
+import { sortCharacters, SortField, SortOrder } from "./components/sortUtils";
 
 const renderTagList = (items?: string[]) => {
     if (!items || items.length === 0) {
@@ -54,18 +55,32 @@ export default function CharactersPage() {
     };
 
     const [searchQuery, setSearchQuery] = useState("");
-    const [sortBy, setSortBy] = useState<"name" | "newest">("name");
+
+    // ★ 並べ替え用のステート
+    const [sortField, setSortField] = useState<SortField>("name");
+    const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
+    const [randomKey, setRandomKey] = useState(0);
 
     // フィルター用ステート
     const [selectedWorks, setSelectedWorks] = useState<string[]>([]);
     const [selectedGenders, setSelectedGenders] = useState<string[]>([]);
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+    
     const [isAgeFilterEnabled, setIsAgeFilterEnabled] = useState(false);
     const [minAge, setMinAge] = useState("");
     const [maxAge, setMaxAge] = useState("");
+
     const [isRealAgeFilterEnabled, setIsRealAgeFilterEnabled] = useState(false);
     const [minRealAge, setMinRealAge] = useState("");
     const [maxRealAge, setMaxRealAge] = useState("");
+
+    // 身長フィルター用ステート
+    const [isHeightFilterEnabled, setIsHeightFilterEnabled] = useState(false);
+    const [minHeight, setMinHeight] = useState("");
+    const [maxHeight, setMaxHeight] = useState("");
+
+    // 誕生月フィルター用ステート
+    const [selectedBirthMonths, setSelectedBirthMonths] = useState<string[]>([]);
 
     // 表示列（カラム）の切り替え用状態
     const [visibleColumns, setVisibleColumns] = useState<ColumnVisibility>({
@@ -85,11 +100,9 @@ export default function CharactersPage() {
     });
 
     const workOptions = useMemo(() => allWorks?.map(w => w.title) || [], [allWorks]);
-    const genderOptions = useMemo(() => {
-        const set = new Set<string>();
-        allCharas?.forEach(c => { if (c.gender) set.add(c.gender); });
-        return Array.from(set);
-    }, [allCharas]);
+    
+    // 性別の選択肢（固定4つ）
+    const genderOptions = ["男", "女", "不明", "その他"];
 
     const workMap = useMemo(() => {
         if (!allWorks) return new Map<string, string>();
@@ -112,48 +125,64 @@ export default function CharactersPage() {
     }, [allCharaWorks, workMap]);
 
     const filteredCharas = useMemo(() => {
-        return allCharas
-            .filter((chara) => {
-                const matchName = chara.name?.toLowerCase().includes(searchQuery.toLowerCase());
-                if (!matchName) return false;
+        const filtered = allCharas.filter((chara) => {
+            const matchName = chara.name?.toLowerCase().includes(searchQuery.toLowerCase());
+            if (!matchName) return false;
 
-                if (selectedWorks.length > 0) {
-                    const charaTitles = charaWorksMap.get(chara.id) || [];
-                    const hasWork = selectedWorks.some(w => charaTitles.includes(w));
-                    if (!hasWork) return false;
-                }
+            if (selectedWorks.length > 0) {
+                const charaTitles = charaWorksMap.get(chara.id) || [];
+                const hasWork = selectedWorks.some(w => charaTitles.includes(w));
+                if (!hasWork) return false;
+            }
 
-                if (selectedGenders.length > 0) {
-                    if (!chara.gender || !selectedGenders.includes(chara.gender)) return false;
-                }
+            if (selectedGenders.length > 0) {
+                if (!chara.gender || !selectedGenders.includes(chara.gender)) return false;
+            }
 
-                if (selectedCategories.length > 0) {
-                    if (!chara.theme_category || !selectedCategories.includes(chara.theme_category)) return false;
-                }
+            if (selectedCategories.length > 0) {
+                if (!chara.theme_category || !selectedCategories.includes(chara.theme_category)) return false;
+            }
 
-                if (isAgeFilterEnabled) {
-                    const charaAgeNum = extractNumber(chara.age);
-                    if (charaAgeNum === null) return false;
-                    if (minAge !== "" && charaAgeNum < Number(minAge)) return false;
-                    if (maxAge !== "" && charaAgeNum > Number(maxAge)) return false;
-                }
+            if (isAgeFilterEnabled) {
+                const charaAgeNum = extractNumber(chara.age);
+                if (charaAgeNum === null) return false;
+                if (minAge !== "" && charaAgeNum < Number(minAge)) return false;
+                if (maxAge !== "" && charaAgeNum > Number(maxAge)) return false;
+            }
 
-                if (isRealAgeFilterEnabled) {
-                    const charaRealAgeNum = extractNumber(chara.real_age);
-                    if (charaRealAgeNum === null) return false;
-                    if (minRealAge !== "" && charaRealAgeNum < Number(minRealAge)) return false;
-                    if (maxRealAge !== "" && charaRealAgeNum > Number(maxRealAge)) return false;
-                }
+            if (isRealAgeFilterEnabled) {
+                const charaRealAgeNum = extractNumber(chara.real_age);
+                if (charaRealAgeNum === null) return false;
+                if (minRealAge !== "" && charaRealAgeNum < Number(minRealAge)) return false;
+                if (maxRealAge !== "" && charaRealAgeNum > Number(maxRealAge)) return false;
+            }
 
-                return true;
-            })
-            .sort((a, b) => {
-                if (sortBy === "name") {
-                    return (a.name || "").localeCompare(b.name || "", "ja");
-                }
-                return 0;
-            });
-    }, [allCharas, searchQuery, sortBy, selectedWorks, selectedGenders, selectedCategories, isAgeFilterEnabled, minAge, maxAge, isRealAgeFilterEnabled, minRealAge, maxRealAge, charaWorksMap]);
+            if (isHeightFilterEnabled) {
+                const charaHeightNum = typeof chara.height === 'number' 
+                    ? chara.height 
+                    : extractNumber(chara.height ?? undefined);
+                if (charaHeightNum === null) return false;
+                if (minHeight !== "" && charaHeightNum < Number(minHeight)) return false;
+                if (maxHeight !== "" && charaHeightNum > Number(maxHeight)) return false;
+            }
+
+            if (selectedBirthMonths.length > 0) {
+                if (!chara.birthday || chara.birthday.length < 2) return false;
+                const monthNum = parseInt(chara.birthday.slice(0, 2), 10).toString();
+                if (!selectedBirthMonths.includes(monthNum)) return false;
+            }
+
+            return true;
+        });
+
+        // ★ 専用ソートスクリプトによる並べ替えの適用
+        return sortCharacters(filtered, sortField, sortOrder, randomKey);
+    }, [
+        allCharas, searchQuery, selectedWorks, selectedGenders, selectedCategories,
+        isAgeFilterEnabled, minAge, maxAge, isRealAgeFilterEnabled, minRealAge, maxRealAge,
+        isHeightFilterEnabled, minHeight, maxHeight, selectedBirthMonths,
+        sortField, sortOrder, randomKey, charaWorksMap
+    ]);
 
     const handleResetFilter = () => {
         setSelectedWorks([]);
@@ -165,6 +194,10 @@ export default function CharactersPage() {
         setIsRealAgeFilterEnabled(false);
         setMinRealAge("");
         setMaxRealAge("");
+        setIsHeightFilterEnabled(false);
+        setMinHeight("");
+        setMaxHeight("");
+        setSelectedBirthMonths([]);
     };
 
     if (isLoading) {
@@ -172,12 +205,11 @@ export default function CharactersPage() {
     }
 
     return (
-        /* ★ ページ全体の外枠：overflow-x-hidden でスマホ画面幅を超える横スクロールを完全に禁止 */
         <main className="p-4 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black">
             <h1 className="text-2xl font-bold mb-6">キャラクター一覧 ({filteredCharas.length}人)</h1>
 
-            {/* 検索・ソートコントロール */}
-            <div className="flex flex-col md:flex-row gap-4 mb-4">
+            {/* 検索・並べ替えコントロール */}
+            <div className="flex flex-col md:flex-row gap-4 mb-4 items-center justify-between">
                 <input
                     type="text"
                     placeholder="キャラクター名で検索..."
@@ -186,13 +218,44 @@ export default function CharactersPage() {
                     className="border px-4 py-2 rounded-lg w-full max-w-md bg-white text-black"
                 />
 
-                <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as any)}
-                    className="border px-4 py-2 rounded-lg bg-white text-black w-40"
-                >
-                    <option value="name">名前順</option>
-                </select>
+                {/* ★ 並べ替え用ドロップダウン ＆ 昇順降順/ランダムボタン */}
+                <div className="flex items-center gap-2 w-full md:w-auto">
+                    <select
+                        value={sortField}
+                        onChange={(e) => setSortField(e.target.value as SortField)}
+                        className="border px-3 py-2 rounded-lg bg-white text-black text-sm"
+                    >
+                        <option value="name">名前順</option>
+                        <option value="real_name">本名順</option>
+                        <option value="age">年齢順</option>
+                        <option value="real_age">実年齢順</option>
+                        <option value="height">身長順</option>
+                        <option value="birthday">誕生日順</option>
+                        <option value="created_at">作成日時順</option>
+                        <option value="updated_at">更新日時順</option>
+                        <option value="random">ランダム</option>
+                    </select>
+
+                    {sortField !== "random" ? (
+                        <button
+                            type="button"
+                            onClick={() => setSortOrder(prev => prev === "asc" ? "desc" : "asc")}
+                            className="border px-3 py-2 rounded-lg bg-white text-black text-sm hover:bg-gray-50 transition shrink-0"
+                            title="昇順 / 降順を切り替え"
+                        >
+                            {sortOrder === "asc" ? "昇順 ▲" : "降順 ▼"}
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={() => setRandomKey(prev => prev + 1)}
+                            className="border px-3 py-2 rounded-lg bg-blue-50 text-blue-600 text-sm hover:bg-blue-100 transition shrink-0 font-medium"
+                            title="もう一度シャッフル"
+                        >
+                            🔀 再シャッフル
+                        </button>
+                    )}
+                </div>
             </div>
 
             {/* フィルターパネル */}
@@ -217,12 +280,20 @@ export default function CharactersPage() {
                 setMinRealAge={setMinRealAge}
                 maxRealAge={maxRealAge}
                 setMaxRealAge={setMaxRealAge}
+                isHeightFilterEnabled={isHeightFilterEnabled}
+                setIsHeightFilterEnabled={setIsHeightFilterEnabled}
+                minHeight={minHeight}
+                setMinHeight={setMinHeight}
+                maxHeight={maxHeight}
+                setMaxHeight={setMaxHeight}
+                selectedBirthMonths={selectedBirthMonths}
+                setSelectedBirthMonths={setSelectedBirthMonths}
                 visibleColumns={visibleColumns}
                 setVisibleColumns={setVisibleColumns}
                 onResetFilter={handleResetFilter}
             />
 
-            {/* ★ テーブルのスクロール制御：枠は画面幅（w-full）に固定し、中身だけ overflow-x-auto でスクロールさせる */}
+            {/* テーブル表示 */}
             <div className="border rounded-xl shadow-sm bg-white w-full overflow-x-auto">
                 <table className="w-full border-collapse min-w-[1200px]">
                     <thead>

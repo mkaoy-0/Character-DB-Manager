@@ -45,6 +45,14 @@ type FilterPanelProps = {
     setMinRealAge: Setter<string>;
     maxRealAge: string;
     setMaxRealAge: Setter<string>;
+    isHeightFilterEnabled: boolean;
+    setIsHeightFilterEnabled: Setter<boolean>;
+    minHeight: string;
+    setMinHeight: Setter<string>;
+    maxHeight: string;
+    setMaxHeight: Setter<string>;
+    selectedBirthMonths: string[];
+    setSelectedBirthMonths: Setter<string[]>;
     visibleColumns: ColumnVisibility;
     setVisibleColumns: Setter<ColumnVisibility>;
     onResetFilter: () => void;
@@ -55,8 +63,8 @@ const COLUMN_CONFIGS: { key: keyof ColumnVisibility; label: string; hasFilter: b
     { key: "gender", label: "性別", hasFilter: true },
     { key: "themeCategory", label: "テーマカテゴリ", hasFilter: true },
     { key: "age", label: "年齢 / 実年齢", hasFilter: true },
-    { key: "height", label: "身長", hasFilter: false },
-    { key: "birthday", label: "誕生日", hasFilter: false },
+    { key: "height", label: "身長", hasFilter: true },
+    { key: "birthday", label: "誕生日", hasFilter: true }, // ★ 誕生日詳細フィルターを有効化
     { key: "firstPerson", label: "一人称", hasFilter: false },
     { key: "secondPerson", label: "二人称", hasFilter: false },
     { key: "likes", label: "好きなもの", hasFilter: false },
@@ -87,6 +95,14 @@ export default function FilterPanel({
     setMinRealAge,
     maxRealAge,
     setMaxRealAge,
+    isHeightFilterEnabled,
+    setIsHeightFilterEnabled,
+    minHeight,
+    setMinHeight,
+    maxHeight,
+    setMaxHeight,
+    selectedBirthMonths,
+    setSelectedBirthMonths,
     visibleColumns,
     setVisibleColumns,
     onResetFilter,
@@ -99,7 +115,6 @@ export default function FilterPanel({
         setMounted(true);
     }, []);
 
-    // 背景スクロールのロック処理
     useEffect(() => {
         if (isOpenModal) {
             document.body.style.overflow = 'hidden';
@@ -139,7 +154,9 @@ export default function FilterPanel({
         selectedGenders.length + 
         selectedCategories.length +
         (isAgeFilterEnabled ? 1 : 0) +
-        (isRealAgeFilterEnabled ? 1 : 0);
+        (isRealAgeFilterEnabled ? 1 : 0) +
+        (isHeightFilterEnabled ? 1 : 0) +
+        selectedBirthMonths.length; // ★ 誕生月の選択数もカウント
 
     return (
         <div className="mb-6">
@@ -197,6 +214,8 @@ export default function FilterPanel({
                                 if (key === "gender") hasActiveSubFilter = selectedGenders.length > 0;
                                 if (key === "themeCategory") hasActiveSubFilter = selectedCategories.length > 0;
                                 if (key === "age") hasActiveSubFilter = isAgeFilterEnabled || isRealAgeFilterEnabled;
+                                if (key === "height") hasActiveSubFilter = isHeightFilterEnabled;
+                                if (key === "birthday") hasActiveSubFilter = selectedBirthMonths.length > 0; // ★ 誕生日フィルターのアクティブ判定
 
                                 return (
                                     <div key={`${key}-${index}`} className="border rounded-xl bg-gray-50/50 overflow-hidden transition">
@@ -338,6 +357,58 @@ export default function FilterPanel({
                                                                 </div>
                                                             )}
                                                         </div>
+                                                    </div>
+                                                )}
+
+                                                {key === "height" && (
+                                                    <div className="space-y-3">
+                                                        <div className="p-3 bg-white border rounded-lg space-y-2">
+                                                            <label className="flex items-center gap-2 cursor-pointer select-none font-medium text-xs">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={isHeightFilterEnabled}
+                                                                    onChange={(e) => setIsHeightFilterEnabled(e.target.checked)}
+                                                                    className="rounded text-blue-600 w-4 h-4"
+                                                                />
+                                                                <span>身長で絞り込む</span>
+                                                            </label>
+                                                            {isHeightFilterEnabled && (
+                                                                <div className="flex items-center gap-2 text-xs pl-6">
+                                                                    <input
+                                                                        type="number"
+                                                                        placeholder="下限"
+                                                                        value={minHeight}
+                                                                        onChange={(e) => setMinHeight(e.target.value)}
+                                                                        className="border px-3 py-1.5 rounded-lg w-24 bg-white"
+                                                                    />
+                                                                    <span>cm 〜</span>
+                                                                    <input
+                                                                        type="number"
+                                                                        placeholder="上限"
+                                                                        value={maxHeight}
+                                                                        onChange={(e) => setMaxHeight(e.target.value)}
+                                                                        className="border px-3 py-1.5 rounded-lg w-24 bg-white"
+                                                                    />
+                                                                    <span>cm</span>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {/* ★ 誕生日フィルター（1月〜12月のチェックボックス） */}
+                                                {key === "birthday" && (
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
+                                                            const monthStr = m.toString();
+                                                            const checked = selectedBirthMonths.includes(monthStr);
+                                                            return (
+                                                                <label key={m} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer border text-xs transition select-none ${checked ? "bg-blue-600 text-white border-blue-600 font-medium" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-100"}`}>
+                                                                    <input type="checkbox" checked={checked} onChange={() => toggleItem(monthStr, selectedBirthMonths, setSelectedBirthMonths)} className="hidden" />
+                                                                    <span>{m}月</span>
+                                                                </label>
+                                                            );
+                                                        })}
                                                     </div>
                                                 )}
                                             </div>

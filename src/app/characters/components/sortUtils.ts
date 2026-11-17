@@ -1,0 +1,125 @@
+// src/app/characters/components/sortUtils.ts
+import { Character } from "@/app/types/dataTypes";
+import { extractNumber } from "./ageUtils";
+
+export type SortField = 
+    | "name" 
+    | "real_name" 
+    | "age" 
+    | "real_age" 
+    | "height" 
+    | "birthday" 
+    | "created_at" 
+    | "updated_at" 
+    | "random";
+
+export type SortOrder = "asc" | "desc";
+
+/**
+ * キャラクターのソートを実行する関数
+ */
+export function sortCharacters(
+    charas: Character[],
+    field: SortField,
+    order: SortOrder,
+    randomKey: number // ランダム再シャッフル用のトリガーキー
+): Character[] {
+    // ランダムの場合（キーが変更されるたびにシャッフルを実行）
+    if (field === "random") {
+        const shuffled = [...charas];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+    }
+
+    const multiplier = order === "asc" ? 1 : -1;
+
+    return [...charas].sort((a, b) => {
+        // 1. 名前・本名のソート（kana / real_name_kana があれば優先、空欄は最後尾）
+        if (field === "name" || field === "real_name") {
+            const valA = field === "name" 
+                ? (a.kana || a.name || "") 
+                : (a.real_name_kana || a.real_name || "");
+            const valB = field === "name" 
+                ? (b.kana || b.name || "") 
+                : (b.real_name_kana || b.real_name || "");
+
+            if (valA === "" && valB !== "") return 1;
+            if (valB === "" && valA !== "") return -1;
+            return valA.localeCompare(valB, "ja") * multiplier;
+        }
+
+        // 2. 年齢・実年齢のソート（数値化・未入力や0は最後尾）
+        if (field === "age" || field === "real_age") {
+            const rawA = field === "age" ? a.age : a.real_age;
+            const rawB = field === "age" ? b.age : b.real_age;
+            
+            const numA = extractNumber(rawA);
+            const numB = extractNumber(rawB);
+
+            const isValidA = numA !== null && numA !== 0;
+            const isValidB = numB !== null && numB !== 0;
+
+            if (!isValidA && isValidB) return 1;
+            if (isValidA && !isValidB) return -1;
+            if (!isValidA && !isValidB) return 0;
+
+            return (numA! - numB!) * multiplier;
+        }
+
+        // 3. 身長のソート（数値化・未入力や0は最後尾）
+        if (field === "height") {
+            const numA = typeof a.height === 'number' ? a.height : extractNumber(a.height ?? undefined);
+            const numB = typeof b.height === 'number' ? b.height : extractNumber(b.height ?? undefined);
+
+            const isValidA = numA !== null && numA !== 0;
+            const isValidB = numB !== null && numB !== 0;
+
+            if (!isValidA && isValidB) return 1;
+            if (isValidA && !isValidB) return -1;
+            if (!isValidA && !isValidB) return 0;
+
+            return (numA! - numB!) * multiplier;
+        }
+
+        // 4. 誕生日のソート（MMDD形式を数値変換・空欄は最後尾）
+        if (field === "birthday") {
+            const getMonthDayNum = (bd?: string | null) => {
+                if (!bd || bd.length < 2) return null;
+                const parsed = parseInt(bd, 10);
+                return isNaN(parsed) || parsed === 0 ? null : parsed;
+            };
+
+            const numA = getMonthDayNum(a.birthday);
+            const numB = getMonthDayNum(b.birthday);
+
+            const isValidA = numA !== null;
+            const isValidB = numB !== null;
+
+            if (!isValidA && isValidB) return 1;
+            if (isValidA && !isValidB) return -1;
+            if (!isValidA && !isValidB) return 0;
+
+            return (numA! - numB!) * multiplier;
+        }
+
+        // 5. 作成日時・更新日時のソート（ISO文字列比較・空欄は最後尾）
+        if (field === "created_at" || field === "updated_at") {
+            const timeA = field === "created_at" ? a.created_at : a.updated_at;
+            const timeB = field === "created_at" ? b.created_at : b.updated_at;
+
+            if (!timeA && timeB) return 1;
+            if (timeA && !timeB) return -1;
+            if (!timeA && !timeB) return 0;
+
+            const dateA = new Date(timeA!).getTime();
+            const dateB = new Date(timeB!).getTime();
+
+            return (dateA - dateB) * multiplier;
+        }
+
+        return 0;
+    });
+}

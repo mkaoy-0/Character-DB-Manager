@@ -36,13 +36,15 @@ export type CharacterUpdateData = {
     skills: string[];
     image_urls: string[];
     custom_fields: Record<string, string>;
-    relationships: RelationshipSet[];  
+    relationships: RelationshipSet[];
 };
 
 export type Character = {
     id: string;
     name: string;
+    kana?: string;
     real_name?: string;
+    real_name_kana?: string;
     gender?: string;
     age?: string;
     real_age?: string;
@@ -58,6 +60,8 @@ export type Character = {
     introduction?: string;
     image_urls?: string[];
     relationships?: RelationshipSet[];
+    created_at?: string;
+    updated_at?: string;
 };
 
 export type CharacterWorks = {
