@@ -13,6 +13,7 @@ import { getContrastTextColor } from "./components/colorPicker";
 import FilterPanel, { ColumnVisibility } from "./components/FilterPanel";
 import { extractNumber } from "./components/ageUtils";
 import { sortCharacters, SortField, SortOrder } from "./components/sortUtils";
+import { filterCharactersBySearch, SearchTarget } from "./components/searchUtils";
 
 const renderTagList = (items?: string[]) => {
     if (!items || items.length === 0) {
@@ -54,9 +55,11 @@ export default function CharactersPage() {
         isLoading: boolean
     };
 
+    // 検索用ステート
     const [searchQuery, setSearchQuery] = useState("");
+    const [searchTarget, setSearchTarget] = useState<SearchTarget>("all");
 
-    // ★ 並べ替え用のステート
+    // 並べ替え用ステート
     const [sortField, setSortField] = useState<SortField>("name");
     const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
     const [randomKey, setRandomKey] = useState(0);
@@ -65,7 +68,7 @@ export default function CharactersPage() {
     const [selectedWorks, setSelectedWorks] = useState<string[]>([]);
     const [selectedGenders, setSelectedGenders] = useState<string[]>([]);
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-    
+
     const [isAgeFilterEnabled, setIsAgeFilterEnabled] = useState(false);
     const [minAge, setMinAge] = useState("");
     const [maxAge, setMaxAge] = useState("");
@@ -74,15 +77,13 @@ export default function CharactersPage() {
     const [minRealAge, setMinRealAge] = useState("");
     const [maxRealAge, setMaxRealAge] = useState("");
 
-    // 身長フィルター用ステート
     const [isHeightFilterEnabled, setIsHeightFilterEnabled] = useState(false);
     const [minHeight, setMinHeight] = useState("");
     const [maxHeight, setMaxHeight] = useState("");
 
-    // 誕生月フィルター用ステート
     const [selectedBirthMonths, setSelectedBirthMonths] = useState<string[]>([]);
 
-    // 表示列（カラム）の切り替え用状態
+    // 表示列切り替え用状態
     const [visibleColumns, setVisibleColumns] = useState<ColumnVisibility>({
         works: true,
         gender: true,
@@ -100,8 +101,6 @@ export default function CharactersPage() {
     });
 
     const workOptions = useMemo(() => allWorks?.map(w => w.title) || [], [allWorks]);
-    
-    // 性別の選択肢（固定4つ）
     const genderOptions = ["男", "女", "不明", "その他"];
 
     const workMap = useMemo(() => {
@@ -125,10 +124,11 @@ export default function CharactersPage() {
     }, [allCharaWorks, workMap]);
 
     const filteredCharas = useMemo(() => {
-        const filtered = allCharas.filter((chara) => {
-            const matchName = chara.name?.toLowerCase().includes(searchQuery.toLowerCase());
-            if (!matchName) return false;
+        // 1. 検索機能の適用（searchUtils）
+        const searched = filterCharactersBySearch(allCharas, searchQuery, searchTarget, charaWorksMap);
 
+        // 2. 各種詳細フィルターの適用
+        const filtered = searched.filter((chara) => {
             if (selectedWorks.length > 0) {
                 const charaTitles = charaWorksMap.get(chara.id) || [];
                 const hasWork = selectedWorks.some(w => charaTitles.includes(w));
@@ -158,8 +158,8 @@ export default function CharactersPage() {
             }
 
             if (isHeightFilterEnabled) {
-                const charaHeightNum = typeof chara.height === 'number' 
-                    ? chara.height 
+                const charaHeightNum = typeof chara.height === 'number'
+                    ? chara.height
                     : extractNumber(chara.height ?? undefined);
                 if (charaHeightNum === null) return false;
                 if (minHeight !== "" && charaHeightNum < Number(minHeight)) return false;
@@ -175,10 +175,10 @@ export default function CharactersPage() {
             return true;
         });
 
-        // ★ 専用ソートスクリプトによる並べ替えの適用
+        // 3. 並べ替えの適用（sortUtils）
         return sortCharacters(filtered, sortField, sortOrder, randomKey);
     }, [
-        allCharas, searchQuery, selectedWorks, selectedGenders, selectedCategories,
+        allCharas, searchQuery, searchTarget, selectedWorks, selectedGenders, selectedCategories,
         isAgeFilterEnabled, minAge, maxAge, isRealAgeFilterEnabled, minRealAge, maxRealAge,
         isHeightFilterEnabled, minHeight, maxHeight, selectedBirthMonths,
         sortField, sortOrder, randomKey, charaWorksMap
@@ -208,17 +208,41 @@ export default function CharactersPage() {
         <main className="p-4 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black">
             <h1 className="text-2xl font-bold mb-6">キャラクター一覧 ({filteredCharas.length}人)</h1>
 
-            {/* 検索・並べ替えコントロール */}
+            {/* 検索 ＆ 並べ替えコントロールエリア */}
             <div className="flex flex-col md:flex-row gap-4 mb-4 items-center justify-between">
-                <input
-                    type="text"
-                    placeholder="キャラクター名で検索..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="border px-4 py-2 rounded-lg w-full max-w-md bg-white text-black"
-                />
 
-                {/* ★ 並べ替え用ドロップダウン ＆ 昇順降順/ランダムボタン */}
+                {/* 検索ターゲット選択 ＋ 検索入力 */}
+                <div className="flex items-center gap-2 w-full max-w-lg">
+                    <select
+                        value={searchTarget}
+                        onChange={(e) => setSearchTarget(e.target.value as SearchTarget)}
+                        className="border px-3 py-2 rounded-lg bg-white text-black text-sm shrink-0"
+                    >
+                        <option value="all">すべて</option>
+                        <option value="name">名前</option>
+                        <option value="real_name">本名</option>
+                        <option value="gender">性別</option> {/* ★ 追加 */}
+                        <option value="theme_color">テーマカラー</option> {/* ★ 追加 */}
+                        <option value="likes">好きなもの</option>
+                        <option value="dislikes">嫌いなもの</option>
+                        <option value="skills">特技</option>
+                        <option value="first_person">一人称</option>
+                        <option value="second_person">二人称</option>
+                        <option value="work">作品名</option>
+                        <option value="relationship_target">関係性(相手名)</option>
+                        <option value="relationship_name">関係性(間柄)</option>
+                    </select>
+
+                    <input
+                        type="text"
+                        placeholder="キーワードで検索..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="border px-4 py-2 rounded-lg w-full bg-white text-black text-sm"
+                    />
+                </div>
+
+                {/* 並べ替えコントロール */}
                 <div className="flex items-center gap-2 w-full md:w-auto">
                     <select
                         value={sortField}

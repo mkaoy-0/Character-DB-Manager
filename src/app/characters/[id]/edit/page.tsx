@@ -410,8 +410,8 @@ function CreateCharaForm() {
                                             <option value="" className="text-gray-400 text-sm">
                                                 性別を選択
                                             </option>
-                                            <option value="男性">男</option>
-                                            <option value="女性">女</option>
+                                            <option value="男">男</option>
+                                            <option value="女">女</option>
                                             <option value="その他">その他</option>
                                             <option value="不明">不明</option>
                                         </select>
