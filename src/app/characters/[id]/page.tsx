@@ -9,7 +9,7 @@ import { useCharaEdit } from "@/app/characters/hooks/useCharaEdit";
 import LoadingScreen from "@/app/components/LoadingScreen";
 
 import * as styleDesign from "@/app/characters/components/styleDesign"
-import { formatBirthday } from "../components/FomatBirthday";
+import { formatBirthday } from "../utils/birthdayUtils";
 import WorkTagPicker from "@/app/characters/components/workTagPicker";
 import ImageUploader from "@/app/characters/components/imageGallery";
 import FullbodyUploader from "@/app/characters/components/fullbodyUploader";

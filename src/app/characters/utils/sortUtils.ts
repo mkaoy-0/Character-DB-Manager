@@ -1,6 +1,6 @@
 // src/app/characters/components/sortUtils.ts
 import { Character } from "@/app/types/dataTypes";
-import { extractNumber } from "./ageUtils";
+import { extractNumber } from "../utils/ageUtils";
 
 export type SortField = 
     | "name" 

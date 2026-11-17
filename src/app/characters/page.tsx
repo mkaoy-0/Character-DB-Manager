@@ -7,13 +7,13 @@ import { useFetchAllChara } from "./hooks/useFetchAllChara";
 import LoadingScreen from "../components/LoadingScreen";
 import { Character, CharacterWorks, Work } from "../types/dataTypes";
 import * as Style_allChara from "@/app/characters/components/Style_allChara";
-import { formatBirthday } from "./components/FomatBirthday";
+import { formatBirthday } from "./utils/birthdayUtils";
 import { COLOR_MAP } from "@/app/types/colorMap";
 import { getContrastTextColor } from "./components/colorPicker";
 import FilterPanel, { ColumnVisibility } from "./components/FilterPanel";
-import { extractNumber } from "./components/ageUtils";
-import { sortCharacters, SortField, SortOrder } from "./components/sortUtils";
-import { filterCharactersBySearch, SearchTarget } from "./components/searchUtils";
+import { extractNumber } from "./utils/ageUtils";
+import { sortCharacters, SortField, SortOrder } from "./utils/sortUtils";
+import { filterCharactersBySearch, getMatchedRelationships, SearchTarget } from "./utils/searchUtils";
 
 const renderTagList = (items?: string[]) => {
     if (!items || items.length === 0) {
@@ -58,6 +58,11 @@ export default function CharactersPage() {
     // 検索用ステート
     const [searchQuery, setSearchQuery] = useState("");
     const [searchTarget, setSearchTarget] = useState<SearchTarget>("all");
+
+    // 検索条件（関係性検索中かどうか）の判定を定義
+    const isRelationshipSearch =
+        searchQuery.trim().length > 0 &&
+        (searchTarget === "relationship_target" || searchTarget === "relationship_name");
 
     // 並べ替え用ステート
     const [sortField, setSortField] = useState<SortField>("name");
@@ -325,6 +330,12 @@ export default function CharactersPage() {
                             <th className={`${Style_allChara.TH_CENTER} w-16 whitespace-nowrap`}>アイコン</th>
                             <th className={`${Style_allChara.TH_LEFT} w-40 whitespace-nowrap`}>名前</th>
 
+                            {isRelationshipSearch && (
+                                <th className={`${Style_allChara.TH_CENTER} w-56 whitespace-nowrap bg-blue-50/50 text-blue-900`}>
+                                    ヒットした関係性
+                                </th>
+                            )}
+
                             {visibleColumns.works && <th className={`${Style_allChara.TH_CENTER} w-44 whitespace-nowrap`}>作品タグ</th>}
                             {visibleColumns.gender && <th className={`${Style_allChara.TH_CENTER} w-20 whitespace-nowrap`}>性別</th>}
                             {visibleColumns.age && <th className={`${Style_allChara.TH_CENTER} w-28 whitespace-nowrap`}>年齢 / 実年齢</th>}
@@ -335,7 +346,6 @@ export default function CharactersPage() {
                             {visibleColumns.likes && <th className={`${Style_allChara.TH_CENTER} w-36 whitespace-nowrap`}>好きなもの</th>}
                             {visibleColumns.dislikes && <th className={`${Style_allChara.TH_CENTER} w-36 whitespace-nowrap`}>嫌いなもの</th>}
                             {visibleColumns.skills && <th className={`${Style_allChara.TH_CENTER} w-36 whitespace-nowrap`}>特技</th>}
-                            {visibleColumns.relationships && <th className={`${Style_allChara.TH_CENTER} w-24 whitespace-nowrap`}>関係性数</th>}
                             {visibleColumns.themeColor && <th className={`${Style_allChara.TH_CENTER} w-32 whitespace-nowrap`}>テーマカラー</th>}
                             {visibleColumns.themeCategory && <th className={`${Style_allChara.TH_CENTER} w-32 whitespace-nowrap`}>テーマカテゴリ</th>}
                         </tr>
@@ -362,6 +372,44 @@ export default function CharactersPage() {
                                         <div className="font-bold">{chara.name}</div>
                                         <div className="text-xs text-gray-500">{chara.real_name || ""}</div>
                                     </td>
+
+                                    {isRelationshipSearch && (
+                                        <td className={`${Style_allChara.TD_CENTER} py-2 bg-blue-50/10 whitespace-nowrap`}>
+                                            {(() => {
+                                                const matchedRels = getMatchedRelationships(chara, searchQuery, searchTarget);
+                                                if (matchedRels.length === 0) {
+                                                    return <span className="text-gray-300 text-xs">-</span>;
+                                                }
+                                                return (
+                                                    <div className="flex flex-col gap-1.5 text-left max-w-[220px] mx-auto my-1">
+                                                        {matchedRels.map((rel, idx) => {
+                                                            const typeStr = Array.isArray(rel.relationType)
+                                                                ? rel.relationType.join(", ")
+                                                                : (rel.relationType || "");
+
+                                                            // 画像がない（空）場合は /no-image.png をフォールバックとして使用
+                                                            const avatarUrl = rel.imageUrl && rel.imageUrl.trim() !== "" ? rel.imageUrl : "/no-image.png";
+
+                                                            return (
+                                                                <div key={idx} className="flex items-center gap-2 bg-white border border-gray-200 p-1.5 rounded-md text-xs shadow-2xs">
+                                                                    <img
+                                                                        src={avatarUrl}
+                                                                        alt={rel.charaName || "相手"}
+                                                                        className="w-7 h-7 object-cover rounded-full shrink-0"
+                                                                        loading="lazy"
+                                                                    />
+                                                                    <div className="overflow-hidden">
+                                                                        <div className="font-bold truncate text-gray-800">{rel.charaName || "名前なし"}</div>
+                                                                        <div className="text-gray-500 truncate text-[10px]">{typeStr}</div>
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                );
+                                            })()}
+                                        </td>
+                                    )}
 
                                     {visibleColumns.works && (
                                         <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
@@ -423,14 +471,6 @@ export default function CharactersPage() {
                                     {visibleColumns.skills && (
                                         <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
                                             {renderTagList(chara.skills)}
-                                        </td>
-                                    )}
-
-                                    {visibleColumns.relationships && (
-                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
-                                            <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded-md font-medium">
-                                                {chara.relationships?.length ? `${chara.relationships.length}件` : "0件"}
-                                            </span>
                                         </td>
                                     )}
 

@@ -13,8 +13,8 @@ export type SearchTarget =
     | "work"
     | "relationship_target"
     | "relationship_name"
-    | "theme_color" // ★ 追加
-    | "gender";      // ★ 追加
+    | "theme_color"
+    | "gender";
 
 /**
  * 検索ターゲットとクエリに基づいてキャラクターを絞り込む関数
@@ -54,9 +54,9 @@ export function filterCharactersBySearch(
                 const titles = charaWorksMap.get(chara.id) || [];
                 return titles.some(title => title.toLowerCase().includes(lowerQuery));
             }
-            case "theme_color": // ★ テーマカラー検索
+            case "theme_color":
                 return chara.theme_color?.toLowerCase().includes(lowerQuery) || false;
-            case "gender": // ★ 性別検索
+            case "gender":
                 return chara.gender?.toLowerCase().includes(lowerQuery) || false;
             case "relationship_target": {
                 return Array.isArray(chara.relationships) && chara.relationships.some((rel: any) => {
@@ -85,8 +85,8 @@ export function filterCharactersBySearch(
                 const matchSkills = Array.isArray(chara.skills) && chara.skills.some(item => item.toLowerCase().includes(lowerQuery));
                 const matchFirst = chara.first_person?.toLowerCase().includes(lowerQuery);
                 const matchSecond = chara.second_person?.toLowerCase().includes(lowerQuery);
-                const matchColor = chara.theme_color?.toLowerCase().includes(lowerQuery); // ★ 追加
-                const matchGender = chara.gender?.toLowerCase().includes(lowerQuery); // ★ 追加
+                const matchColor = chara.theme_color?.toLowerCase().includes(lowerQuery);
+                const matchGender = chara.gender?.toLowerCase().includes(lowerQuery);
                 
                 const titles = charaWorksMap.get(chara.id) || [];
                 const matchWork = titles.some(title => title.toLowerCase().includes(lowerQuery));
@@ -111,5 +111,31 @@ export function filterCharactersBySearch(
                 );
             }
         }
+    });
+}
+
+/**
+ * 検索クエリにヒットした関係性アイテムのリストを抽出するヘルパー
+ */
+export function getMatchedRelationships(chara: Character, query: string, target: SearchTarget): any[] {
+    if (!query.trim() || !Array.isArray(chara.relationships)) return [];
+    const lowerQuery = query.toLowerCase().trim();
+
+    return chara.relationships.filter((rel: any) => {
+        if (!rel || typeof rel !== "object") return false;
+        const charaName = rel?.charaName || "";
+        const relationType = rel?.relationType;
+
+        const matchTarget = typeof charaName === "string" && charaName.toLowerCase().includes(lowerQuery);
+        const matchType = Array.isArray(relationType)
+            ? relationType.some((t: any) => typeof t === "string" && t.toLowerCase().includes(lowerQuery))
+            : (typeof relationType === "string" && relationType.toLowerCase().includes(lowerQuery));
+
+        if (target === "relationship_target") return matchTarget;
+        if (target === "relationship_name") return matchType;
+        if (target === "all") return matchTarget || matchType;
+
+        // 他のフィールド（名前や趣味など）で検索されている場合は、関係性の詳細表示は出さない（あるいは必要に応じて調整）
+        return false;
     });
 }
