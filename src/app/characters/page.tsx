@@ -14,36 +14,8 @@ import FilterPanel, { ColumnVisibility } from "./components/FilterPanel";
 import { extractNumber } from "./utils/ageUtils";
 import { sortCharacters, SortField, SortOrder } from "./utils/sortUtils";
 import { filterCharactersBySearch, getMatchedRelationships, SearchTarget } from "./utils/searchUtils";
-
-const renderTagList = (items?: string[]) => {
-    if (!items || items.length === 0) {
-        return <span className="text-gray-400 text-xs">-</span>;
-    }
-    return (
-        <div className="flex flex-wrap justify-center gap-1 max-w-[160px] mx-auto">
-            {items.map((item, idx) => (
-                <span key={idx} className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full whitespace-nowrap">
-                    {item}
-                </span>
-            ))}
-        </div>
-    );
-};
-
-const renderColorBadge = (label: string, bgColor: string, isMono = false) => {
-    const textColor = getContrastTextColor(bgColor);
-    return (
-        <span
-            className={`text-xs px-2.5 py-1 rounded-md border border-black/10 shadow-sm inline-block font-medium whitespace-nowrap ${isMono ? "font-mono" : ""}`}
-            style={{
-                backgroundColor: bgColor,
-                color: textColor,
-            }}
-        >
-            {label}
-        </span>
-    );
-};
+import CharacterToolbar from "./components/CharacterToolbar";
+import { formatDateTime } from "./utils/dateUtils";
 
 export default function CharactersPage() {
     const router = useRouter();
@@ -103,6 +75,7 @@ export default function CharactersPage() {
         relationships: true,
         themeColor: true,
         themeCategory: true,
+        timestamps: true,
     });
 
     const workOptions = useMemo(() => allWorks?.map(w => w.title) || [], [allWorks]);
@@ -205,6 +178,175 @@ export default function CharactersPage() {
         setSelectedBirthMonths([]);
     };
 
+
+    // キャラクター一覧テーブルのカラム設定配列
+    const tableColumns = [
+        {
+            key: "icon",
+            label: "アイコン",
+            show: true,
+            render: (chara: Character) => (
+                <img
+                    src={chara.image_urls?.[0] || "/no-image.png"}
+                    alt={chara.name}
+                    className="w-14 h-14 object-cover mx-auto"
+                    loading="lazy"
+                />
+            ),
+        },
+        {
+            key: "name",
+            label: "名前",
+            show: true,
+            render: (chara: Character) => (
+                <>
+                    <div className="font-bold">{chara.name}</div>
+                    {chara.real_name && chara.real_name !== chara.name && (
+                        <div className={Style_allChara.ELEMENT_TEXT(500)}>{chara.real_name}</div>
+                    )}
+                </>
+            ),
+        },
+        {
+            key: "relationship",
+            label: "関係性",
+            show: isRelationshipSearch, // 関係性検索中のときだけ表示
+            render: (chara: Character) => {
+                const matchedRels = getMatchedRelationships(chara, searchQuery, searchTarget);
+                if (matchedRels.length === 0) {
+                    return <span className={Style_allChara.ELEMENT_TEXT(400)}>-</span>;
+                }
+                return (
+                    <div className="flex flex-col gap-1.5 text-left max-w-[220px] mx-auto my-1">
+                        {matchedRels.map((rel, idx) => {
+                            const typeStr = Array.isArray(rel.relationType)
+                                ? rel.relationType.join(", ")
+                                : (rel.relationType || "");
+                            const avatarUrl = rel.imageUrl && rel.imageUrl.trim() !== "" ? rel.imageUrl : "/no-image.png";
+                            return (
+                                <div key={idx} className="flex items-center gap-2 bg-white border border-gray-200 p-1.5 rounded-md text-xs shadow-2xs">
+                                    <img
+                                        src={avatarUrl}
+                                        alt={rel.charaName || "相手"}
+                                        className="w-7 h-7 object-cover rounded-full shrink-0"
+                                        loading="lazy"
+                                    />
+                                    <div className="overflow-hidden">
+                                        <div className="font-bold truncate text-gray-800">{rel.charaName || "名前なし"}</div>
+                                        <div className="text-gray-500 truncate text-[10px]">{typeStr}</div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                );
+            },
+        },
+        {
+            key: "works",
+            label: "登場作品",
+            show: visibleColumns.works,
+            render: (chara: Character, titles: string[]) => Style_allChara.renderTagList(titles),
+        },
+        {
+            key: "gender",
+            label: "性別",
+            show: visibleColumns.gender,
+            render: (chara: Character) => <span className="text-gray-700">{chara.gender || "-"}</span>,
+        },
+        {
+            key: "age",
+            label: "年齢",
+            show: visibleColumns.age,
+            render: (chara: Character) => (
+                <>
+                    <div>{chara.age || "-"}</div>
+                    {chara.real_age && chara.real_age !== chara.age && (
+                        <div className={Style_allChara.ELEMENT_TEXT(500)}>（{chara.real_age}）</div>
+                    )}
+                </>
+            ),
+        },
+        {
+            key: "height",
+            label: "身長",
+            show: visibleColumns.height,
+            render: (chara: Character) => (chara.height ? `${chara.height} cm` : "-"),
+        },
+        {
+            key: "birthday",
+            label: "誕生日",
+            show: visibleColumns.birthday,
+            render: (chara: Character) => formatBirthday(chara.birthday || "") || "-",
+        },
+        {
+            key: "firstPerson",
+            label: "一人称",
+            show: visibleColumns.firstPerson,
+            render: (chara: Character) => <span className={Style_allChara.ELEMENT_TEXT(600)}>{chara.first_person || "-"}</span>,
+        },
+        {
+            key: "secondPerson",
+            label: "二人称",
+            show: visibleColumns.secondPerson,
+            render: (chara: Character) => <span className={Style_allChara.ELEMENT_TEXT(600)}>{chara.second_person || "-"}</span>,
+        },
+        {
+            key: "likes",
+            label: "好きなもの",
+            show: visibleColumns.likes,
+            render: (chara: Character) => Style_allChara.renderTagList(chara.likes),
+        },
+        {
+            key: "dislikes",
+            label: "嫌いなもの",
+            show: visibleColumns.dislikes,
+            render: (chara: Character) => Style_allChara.renderTagList(chara.dislikes),
+        },
+        {
+            key: "skills",
+            label: "特技",
+            show: visibleColumns.skills,
+            render: (chara: Character) => Style_allChara.renderTagList(chara.skills),
+        },
+        {
+            key: "themeColor",
+            label: "イメージカラー",
+            show: visibleColumns.themeColor,
+            render: (chara: Character) =>
+                chara.theme_color ? Style_allChara.renderColorBadge(chara.theme_color, chara.theme_color, true) : <span className={Style_allChara.ELEMENT_TEXT(400)}>-</span>,
+        },
+        {
+            key: "themeCategory",
+            label: "色分類",
+            show: visibleColumns.themeCategory,
+            render: (chara: Character) =>
+                chara.theme_category && COLOR_MAP[chara.theme_category] ? (
+                    Style_allChara.renderColorBadge(chara.theme_category, COLOR_MAP[chara.theme_category], false)
+                ) : (
+                    <span className={Style_allChara.ELEMENT_TEXT(400)}>-</span>
+                ),
+        },
+        {
+            key: "timestamps",
+            label: "更新 / 作成日時",
+            show: visibleColumns.timestamps,
+            render: (chara: Character) => (
+                <div className={`${Style_allChara.ELEMENT_TEXT(400)} space-y-0.5 text-left`}>
+                    <div>
+                        <span className="text-[10px] mr-1">更新:</span>
+                        {formatDateTime(chara.updated_at)}
+                    </div>
+                    <div>
+                        <span className="text-[10px] mr-1">作成:</span>
+                        {formatDateTime(chara.created_at)}
+                    </div>
+                </div>
+            ),
+        },
+    ];
+
+    // ======================================
     if (isLoading) {
         return <LoadingScreen message="キャラクターデータを読み込み中..." />;
     }
@@ -214,78 +356,18 @@ export default function CharactersPage() {
             <h1 className="text-2xl font-bold mb-6">キャラクター一覧 ({filteredCharas.length}人)</h1>
 
             {/* 検索 ＆ 並べ替えコントロールエリア */}
-            <div className="flex flex-col md:flex-row gap-4 mb-4 items-center justify-between">
-
-                {/* 検索ターゲット選択 ＋ 検索入力 */}
-                <div className="flex items-center gap-2 w-full max-w-lg">
-                    <select
-                        value={searchTarget}
-                        onChange={(e) => setSearchTarget(e.target.value as SearchTarget)}
-                        className="border px-3 py-2 rounded-lg bg-white text-black text-sm shrink-0"
-                    >
-                        <option value="all">すべて</option>
-                        <option value="name">名前</option>
-                        <option value="real_name">本名</option>
-                        <option value="gender">性別</option> {/* ★ 追加 */}
-                        <option value="theme_color">テーマカラー</option> {/* ★ 追加 */}
-                        <option value="likes">好きなもの</option>
-                        <option value="dislikes">嫌いなもの</option>
-                        <option value="skills">特技</option>
-                        <option value="first_person">一人称</option>
-                        <option value="second_person">二人称</option>
-                        <option value="work">作品名</option>
-                        <option value="relationship_target">関係性(相手名)</option>
-                        <option value="relationship_name">関係性(間柄)</option>
-                    </select>
-
-                    <input
-                        type="text"
-                        placeholder="キーワードで検索..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="border px-4 py-2 rounded-lg w-full bg-white text-black text-sm"
-                    />
-                </div>
-
-                {/* 並べ替えコントロール */}
-                <div className="flex items-center gap-2 w-full md:w-auto">
-                    <select
-                        value={sortField}
-                        onChange={(e) => setSortField(e.target.value as SortField)}
-                        className="border px-3 py-2 rounded-lg bg-white text-black text-sm"
-                    >
-                        <option value="name">名前順</option>
-                        <option value="real_name">本名順</option>
-                        <option value="age">年齢順</option>
-                        <option value="real_age">実年齢順</option>
-                        <option value="height">身長順</option>
-                        <option value="birthday">誕生日順</option>
-                        <option value="created_at">作成日時順</option>
-                        <option value="updated_at">更新日時順</option>
-                        <option value="random">ランダム</option>
-                    </select>
-
-                    {sortField !== "random" ? (
-                        <button
-                            type="button"
-                            onClick={() => setSortOrder(prev => prev === "asc" ? "desc" : "asc")}
-                            className="border px-3 py-2 rounded-lg bg-white text-black text-sm hover:bg-gray-50 transition shrink-0"
-                            title="昇順 / 降順を切り替え"
-                        >
-                            {sortOrder === "asc" ? "昇順 ▲" : "降順 ▼"}
-                        </button>
-                    ) : (
-                        <button
-                            type="button"
-                            onClick={() => setRandomKey(prev => prev + 1)}
-                            className="border px-3 py-2 rounded-lg bg-blue-50 text-blue-600 text-sm hover:bg-blue-100 transition shrink-0 font-medium"
-                            title="もう一度シャッフル"
-                        >
-                            🔀 再シャッフル
-                        </button>
-                    )}
-                </div>
-            </div>
+            <CharacterToolbar
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                searchTarget={searchTarget}
+                setSearchTarget={setSearchTarget}
+                sortField={sortField}
+                setSortField={setSortField}
+                sortOrder={sortOrder}
+                setSortOrder={setSortOrder}
+                randomKey={randomKey}
+                setRandomKey={setRandomKey}
+            />
 
             {/* フィルターパネル */}
             <FilterPanel
@@ -327,176 +409,35 @@ export default function CharactersPage() {
                 <table className="w-full border-collapse min-w-[1200px]">
                     <thead>
                         <tr className="border-b bg-gray-50 text-gray-700 text-sm">
-                            <th className={`${Style_allChara.TH_CENTER} w-16 whitespace-nowrap`}>アイコン</th>
-                            <th className={`${Style_allChara.TH_LEFT} w-40 whitespace-nowrap`}>名前</th>
-
-                            {isRelationshipSearch && (
-                                <th className={`${Style_allChara.TH_CENTER} w-56 whitespace-nowrap bg-blue-50/50 text-blue-900`}>
-                                    ヒットした関係性
-                                </th>
-                            )}
-
-                            {visibleColumns.works && <th className={`${Style_allChara.TH_CENTER} w-44 whitespace-nowrap`}>作品タグ</th>}
-                            {visibleColumns.gender && <th className={`${Style_allChara.TH_CENTER} w-20 whitespace-nowrap`}>性別</th>}
-                            {visibleColumns.age && <th className={`${Style_allChara.TH_CENTER} w-28 whitespace-nowrap`}>年齢 / 実年齢</th>}
-                            {visibleColumns.height && <th className={`${Style_allChara.TH_CENTER} w-24 whitespace-nowrap`}>身長</th>}
-                            {visibleColumns.birthday && <th className={`${Style_allChara.TH_CENTER} w-28 whitespace-nowrap`}>誕生日</th>}
-                            {visibleColumns.firstPerson && <th className={`${Style_allChara.TH_CENTER} w-24 whitespace-nowrap`}>一人称</th>}
-                            {visibleColumns.secondPerson && <th className={`${Style_allChara.TH_CENTER} w-24 whitespace-nowrap`}>二人称</th>}
-                            {visibleColumns.likes && <th className={`${Style_allChara.TH_CENTER} w-36 whitespace-nowrap`}>好きなもの</th>}
-                            {visibleColumns.dislikes && <th className={`${Style_allChara.TH_CENTER} w-36 whitespace-nowrap`}>嫌いなもの</th>}
-                            {visibleColumns.skills && <th className={`${Style_allChara.TH_CENTER} w-36 whitespace-nowrap`}>特技</th>}
-                            {visibleColumns.themeColor && <th className={`${Style_allChara.TH_CENTER} w-32 whitespace-nowrap`}>テーマカラー</th>}
-                            {visibleColumns.themeCategory && <th className={`${Style_allChara.TH_CENTER} w-32 whitespace-nowrap`}>テーマカテゴリ</th>}
+                            {tableColumns
+                                .filter((col) => col.show)
+                                .map((col) => (
+                                    <th key={col.key} className={`${Style_allChara.TH_CENTER}`}>
+                                        {col.label}
+                                    </th>
+                                ))}
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 text-sm text-black">
                         {filteredCharas.map((chara) => {
                             const titles = charaWorksMap.get(chara.id) || [];
-
                             return (
                                 <tr
                                     key={chara.id}
                                     onClick={() => router.push(`/characters/${chara.id}`)}
                                     className="hover:bg-gray-50 cursor-pointer transition"
                                 >
-                                    <td className="p-3 text-center whitespace-nowrap">
-                                        <img
-                                            src={chara.image_urls?.[0] || "/no-image.png"}
-                                            alt={chara.name}
-                                            className="w-10 h-10 object-cover rounded-full mx-auto"
-                                            loading="lazy"
-                                        />
-                                    </td>
-                                    <td className={`${Style_allChara.TD_LEFT} whitespace-nowrap`}>
-                                        <div className="font-bold">{chara.name}</div>
-                                        <div className="text-xs text-gray-500">{chara.real_name || ""}</div>
-                                    </td>
-
-                                    {isRelationshipSearch && (
-                                        <td className={`${Style_allChara.TD_CENTER} py-2 bg-blue-50/10 whitespace-nowrap`}>
-                                            {(() => {
-                                                const matchedRels = getMatchedRelationships(chara, searchQuery, searchTarget);
-                                                if (matchedRels.length === 0) {
-                                                    return <span className="text-gray-300 text-xs">-</span>;
-                                                }
-                                                return (
-                                                    <div className="flex flex-col gap-1.5 text-left max-w-[220px] mx-auto my-1">
-                                                        {matchedRels.map((rel, idx) => {
-                                                            const typeStr = Array.isArray(rel.relationType)
-                                                                ? rel.relationType.join(", ")
-                                                                : (rel.relationType || "");
-
-                                                            // 画像がない（空）場合は /no-image.png をフォールバックとして使用
-                                                            const avatarUrl = rel.imageUrl && rel.imageUrl.trim() !== "" ? rel.imageUrl : "/no-image.png";
-
-                                                            return (
-                                                                <div key={idx} className="flex items-center gap-2 bg-white border border-gray-200 p-1.5 rounded-md text-xs shadow-2xs">
-                                                                    <img
-                                                                        src={avatarUrl}
-                                                                        alt={rel.charaName || "相手"}
-                                                                        className="w-7 h-7 object-cover rounded-full shrink-0"
-                                                                        loading="lazy"
-                                                                    />
-                                                                    <div className="overflow-hidden">
-                                                                        <div className="font-bold truncate text-gray-800">{rel.charaName || "名前なし"}</div>
-                                                                        <div className="text-gray-500 truncate text-[10px]">{typeStr}</div>
-                                                                    </div>
-                                                                </div>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                );
-                                            })()}
-                                        </td>
-                                    )}
-
-                                    {visibleColumns.works && (
-                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
-                                            {renderTagList(titles)}
-                                        </td>
-                                    )}
-
-                                    {visibleColumns.gender && (
-                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
-                                            <span className="text-gray-700">{chara.gender || "-"}</span>
-                                        </td>
-                                    )}
-
-                                    {visibleColumns.age && (
-                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
-                                            <div>{chara.age || "-"}</div>
-                                            {chara.real_age && chara.real_age !== chara.age && (
-                                                <div className="text-xs text-gray-500">（{chara.real_age}）</div>
-                                            )}
-                                        </td>
-                                    )}
-
-                                    {visibleColumns.height && (
-                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
-                                            {chara.height ? `${chara.height} cm` : "-"}
-                                        </td>
-                                    )}
-
-                                    {visibleColumns.birthday && (
-                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
-                                            {formatBirthday(chara.birthday || "") || "-"}
-                                        </td>
-                                    )}
-
-                                    {visibleColumns.firstPerson && (
-                                        <td className={`${Style_allChara.TD_CENTER} text-xs text-gray-600 whitespace-nowrap`}>
-                                            {chara.first_person || "-"}
-                                        </td>
-                                    )}
-
-                                    {visibleColumns.secondPerson && (
-                                        <td className={`${Style_allChara.TD_CENTER} text-xs text-gray-600 whitespace-nowrap`}>
-                                            {chara.second_person || "-"}
-                                        </td>
-                                    )}
-
-                                    {visibleColumns.likes && (
-                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
-                                            {renderTagList(chara.likes)}
-                                        </td>
-                                    )}
-
-                                    {visibleColumns.dislikes && (
-                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
-                                            {renderTagList(chara.dislikes)}
-                                        </td>
-                                    )}
-
-                                    {visibleColumns.skills && (
-                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
-                                            {renderTagList(chara.skills)}
-                                        </td>
-                                    )}
-
-                                    {visibleColumns.themeColor && (
-                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
-                                            {chara.theme_color ? (
-                                                renderColorBadge(chara.theme_color, chara.theme_color, true)
-                                            ) : (
-                                                <span className="text-gray-400 text-xs">-</span>
-                                            )}
-                                        </td>
-                                    )}
-
-                                    {visibleColumns.themeCategory && (
-                                        <td className={`${Style_allChara.TD_CENTER} whitespace-nowrap`}>
-                                            {chara.theme_category && COLOR_MAP[chara.theme_category] ? (
-                                                renderColorBadge(
-                                                    chara.theme_category,
-                                                    COLOR_MAP[chara.theme_category],
-                                                    false
-                                                )
-                                            ) : (
-                                                <span className="text-gray-400 text-xs">-</span>
-                                            )}
-                                        </td>
-                                    )}
+                                    {tableColumns
+                                        .filter((col) => col.show)
+                                        .map((col) => {
+                                            const tdAlign = col.key === "name" ? Style_allChara.TD_LEFT : Style_allChara.TD_CENTER;
+                                            const extraBg = col.key === "relationship" ? "bg-blue-50/10 py-2" : "";
+                                            return (
+                                                <td key={col.key} className={`${tdAlign} ${extraBg}`}>
+                                                    {col.render(chara, titles)}
+                                                </td>
+                                            );
+                                        })}
                                 </tr>
                             );
                         })}

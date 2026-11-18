@@ -20,6 +20,7 @@ export type ColumnVisibility = {
     relationships: boolean;
     themeColor: boolean;
     themeCategory: boolean;
+    timestamps: boolean;
 };
 
 type Setter<T> = (value: T | ((prev: T) => T)) => void;
@@ -72,6 +73,7 @@ const COLUMN_CONFIGS: { key: keyof ColumnVisibility; label: string; hasFilter: b
     { key: "skills", label: "特技", hasFilter: false },
     { key: "relationships", label: "関係性数", hasFilter: false },
     { key: "themeColor", label: "テーマカラー", hasFilter: false },
+    { key: "timestamps", label: "更新 / 作成日時", hasFilter: false },
 ];
 
 export default function FilterPanel({
