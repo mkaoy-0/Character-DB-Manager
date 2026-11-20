@@ -1,7 +1,7 @@
 // src/app/characters/components/FilterPanel.tsx
 'use client';
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { COLOR_MAP } from "@/app/types/colorMap";
 import { getContrastTextColor } from "./colorPicker";
@@ -26,6 +26,8 @@ export type ColumnVisibility = {
 type Setter<T> = (value: T | ((prev: T) => T)) => void;
 
 type FilterPanelProps = {
+    isOpen: boolean;
+    onClose: () => void;
     workOptions: string[];
     genderOptions: string[];
     selectedWorks: string[];
@@ -73,7 +75,6 @@ const COLUMN_CONFIGS: { key: keyof ColumnVisibility; label: string; hasFilter: b
     { key: "themeColor", label: "イメージカラー", hasFilter: false },
     { key: "themeCategory", label: "色分類", hasFilter: true },
     { key: "timestamps", label: "更新 / 作成日時", hasFilter: false },
-
 ];
 
 const FILTER_STYLES = {
@@ -110,9 +111,6 @@ const FILTER_STYLES = {
     rangeInput: "border border-gray-300 px-3 py-1.5 rounded-lg w-24 bg-white",
 } as const;
 
-/**
- * 範囲フィルター（年齢・身長など）の入力フォームを共通化する内部コンポーネント
- */
 type RangeFilterFieldProps = {
     label: string;
     unit: string;
@@ -169,9 +167,6 @@ function RangeFilterField({
     );
 }
 
-/**
- * 選択肢のチップ（作品タグ、性別、誕生日、テーマカテゴリなど）を共通化するコンポーネント
- */
 type FilterChipProps = {
     label: string;
     checked: boolean;
@@ -189,8 +184,9 @@ function FilterChip({ label, checked, onClick, style, className }: FilterChipPro
             type="button"
             onClick={onClick}
             style={style}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer border text-xs transition select-none ${checked ? checkedStateClass : uncheckedStateClass
-                } ${className || ""}`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer border text-xs transition select-none ${
+                checked ? checkedStateClass : uncheckedStateClass
+            } ${className || ""}`}
         >
             <span>{label}</span>
         </button>
@@ -198,6 +194,8 @@ function FilterChip({ label, checked, onClick, style, className }: FilterChipPro
 }
 
 export default function FilterPanel({
+    isOpen,
+    onClose,
     workOptions,
     genderOptions,
     selectedWorks,
@@ -231,7 +229,6 @@ export default function FilterPanel({
     onResetFilter,
 }: FilterPanelProps) {
     const [mounted, setMounted] = useState(false);
-    const [isOpenModal, setIsOpenModal] = useState(false);
     const [openAccordions, setOpenAccordions] = useState<{ [key: string]: boolean }>({});
 
     useEffect(() => {
@@ -239,7 +236,7 @@ export default function FilterPanel({
     }, []);
 
     useEffect(() => {
-        if (isOpenModal) {
+        if (isOpen) {
             document.body.style.overflow = 'hidden';
         } else {
             document.body.style.overflow = '';
@@ -247,7 +244,7 @@ export default function FilterPanel({
         return () => {
             document.body.style.overflow = '';
         };
-    }, [isOpenModal]);
+    }, [isOpen]);
 
     const toggleAccordion = (key: string) => {
         setOpenAccordions(prev => ({ ...prev, [key]: !prev[key] }));
@@ -283,231 +280,221 @@ export default function FilterPanel({
 
     const months = Array.from({ length: 12 }, (_, i) => i + 1);
 
-    return (
-        <div className="mb-6">
-            <div className="flex items-center gap-3">
-                <button
-                    type="button"
-                    onClick={() => setIsOpenModal(true)}
-                    className={`flex items-center gap-2 border ${FILTER_STYLES.borderLine} px-4 py-2 rounded-lg ${FILTER_STYLES.surfaceWhite} text-black hover:bg-gray-50 transition shadow-sm text-sm font-medium`}
-                >
-                    <span>表示設定・絞り込みフィルター</span>
-                    {activeFilterCount > 0 && (
-                        <span className={`${FILTER_STYLES.badgeActive} text-xs px-2 py-0.5 rounded-full`}>
-                            {activeFilterCount}
-                        </span>
-                    )}
-                    <span className={`text-xs ${FILTER_STYLES.textMuted}`}>▼</span>
-                </button>
+    if (!isOpen || !mounted) return null;
 
-                {activeFilterCount > 0 && (
+    return createPortal(
+        <div
+            className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 p-4 sm:p-6 backdrop-blur-sm pointer-events-auto"
+            onClick={onClose}
+        >
+            <div
+                className={`${FILTER_STYLES.surfaceWhite} w-full max-w-2xl max-h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150`}
+                onClick={(e) => e.stopPropagation()}
+            >
+                <div className={`flex items-center justify-between px-6 py-4 border-b ${FILTER_STYLES.borderLine} ${FILTER_STYLES.surfaceSubtle} shrink-0`}>
+                    <div className="flex items-center gap-2">
+                        <h2 className={`font-bold text-lg ${FILTER_STYLES.textPrimary}`}>表示設定・絞り込みフィルター</h2>
+                        {activeFilterCount > 0 && (
+                            <span className={`${FILTER_STYLES.badgeActive} text-xs px-2 py-0.5 rounded-full`}>
+                                {activeFilterCount}
+                            </span>
+                        )}
+                    </div>
                     <button
                         type="button"
-                        onClick={onResetFilter}
-                        className={`text-xs ${FILTER_STYLES.textMuted} hover:text-black underline`}
+                        onClick={onClose}
+                        className={`${FILTER_STYLES.textSubtle} hover:text-black p-2 rounded-lg ${FILTER_STYLES.hoverSubtle} transition font-bold`}
                     >
-                        絞り込み条件をクリア
+                        ×
                     </button>
-                )}
-            </div>
+                </div>
 
-            {isOpenModal && mounted && createPortal(
-                <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-                    <div className={`${FILTER_STYLES.surfaceWhite} w-full max-w-2xl h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150`}>
+                <div className="p-6 overflow-y-auto text-sm flex-1">
+                    <div className={FILTER_STYLES.listContainer}>
+                        {COLUMN_CONFIGS.map(({ key, label, hasFilter }, index) => {
+                            const isVisible = Boolean(visibleColumns[key]);
+                            const isOpen = Boolean(openAccordions[key]);
 
-                        <div className={`flex items-center justify-between px-6 py-4 border-b ${FILTER_STYLES.borderLine} ${FILTER_STYLES.surfaceSubtle} shrink-0`}>
-                            <div>
-                                <h2 className={`font-bold text-lg ${FILTER_STYLES.textPrimary}`}>表示設定・絞り込みフィルター</h2>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setIsOpenModal(false)}
-                                className={`${FILTER_STYLES.textSubtle} hover:text-black p-2 rounded-lg ${FILTER_STYLES.hoverSubtle} transition font-bold`}
-                            >
-                                ×
-                            </button>
-                        </div>
+                            let hasActiveSubFilter = false;
+                            if (key === "works") hasActiveSubFilter = selectedWorks.length > 0;
+                            if (key === "gender") hasActiveSubFilter = selectedGenders.length > 0;
+                            if (key === "themeCategory") hasActiveSubFilter = selectedCategories.length > 0;
+                            if (key === "age") hasActiveSubFilter = isAgeFilterEnabled || isRealAgeFilterEnabled;
+                            if (key === "height") hasActiveSubFilter = isHeightFilterEnabled;
+                            if (key === "birthday") hasActiveSubFilter = selectedBirthMonths.length > 0;
 
-                        <div className="p-6 overflow-y-auto text-sm flex-1">
-                            <div className={FILTER_STYLES.listContainer}>
-                                {COLUMN_CONFIGS.map(({ key, label, hasFilter }, index) => {
-                                    const isVisible = Boolean(visibleColumns[key]);
-                                    const isOpen = Boolean(openAccordions[key]);
+                            return (
+                                <div key={`${key}-${index}`} className="transition">
+                                    <div className={FILTER_STYLES.itemHeader}>
+                                        <label className="flex items-center gap-2.5 px-4 py-3 cursor-pointer select-none shrink-0">
+                                            <input
+                                                type="checkbox"
+                                                checked={isVisible}
+                                                onChange={() => toggleColumn(key)}
+                                                className={`rounded ${FILTER_STYLES.accentCheckbox} w-4 h-4`}
+                                            />
+                                            <span className={`font-bold ${isVisible ? FILTER_STYLES.textPrimary : `${FILTER_STYLES.textSubtle} line-through`}`}>
+                                                {label}
+                                            </span>
+                                        </label>
 
-                                    let hasActiveSubFilter = false;
-                                    if (key === "works") hasActiveSubFilter = selectedWorks.length > 0;
-                                    if (key === "gender") hasActiveSubFilter = selectedGenders.length > 0;
-                                    if (key === "themeCategory") hasActiveSubFilter = selectedCategories.length > 0;
-                                    if (key === "age") hasActiveSubFilter = isAgeFilterEnabled || isRealAgeFilterEnabled;
-                                    if (key === "height") hasActiveSubFilter = isHeightFilterEnabled;
-                                    if (key === "birthday") hasActiveSubFilter = selectedBirthMonths.length > 0;
-
-                                    return (
-                                        <div key={`${key}-${index}`} className="transition">
-                                            {/* 上下区切り線リストの1行ヘッダー：左は表示切替、中央〜右の余白全体はアコーディオン開閉 */}
-                                            <div className={FILTER_STYLES.itemHeader}>
-                                                <label className="flex items-center gap-2.5 px-4 py-3 cursor-pointer select-none shrink-0">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={isVisible}
-                                                        onChange={() => toggleColumn(key)}
-                                                        className={`rounded ${FILTER_STYLES.accentCheckbox} w-4 h-4`}
-                                                    />
-                                                    <span className={`font-bold ${isVisible ? FILTER_STYLES.textPrimary : `${FILTER_STYLES.textSubtle} line-through`}`}>
-                                                        {label}
+                                        {hasFilter && (
+                                            <div
+                                                role="button"
+                                                tabIndex={0}
+                                                aria-expanded={isOpen}
+                                                onClick={() => toggleAccordion(key)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === "Enter" || e.key === " ") {
+                                                        e.preventDefault();
+                                                        toggleAccordion(key);
+                                                    }
+                                                }}
+                                                className={`${FILTER_STYLES.accordionTrigger} ${FILTER_STYLES.rowHover}`}
+                                            >
+                                                {hasActiveSubFilter && (
+                                                    <span className={`${FILTER_STYLES.badgeActive} px-2 py-0.5 rounded-full text-[10px] font-medium`}>
+                                                        設定中
                                                     </span>
-                                                </label>
-
-                                                {hasFilter && (
-                                                    <div
-                                                        role="button"
-                                                        tabIndex={0}
-                                                        aria-expanded={isOpen}
-                                                        onClick={() => toggleAccordion(key)}
-                                                        onKeyDown={(e) => {
-                                                            if (e.key === "Enter" || e.key === " ") {
-                                                                e.preventDefault();
-                                                                toggleAccordion(key);
-                                                            }
-                                                        }}
-                                                        className={`${FILTER_STYLES.accordionTrigger} ${FILTER_STYLES.rowHover}`}
-                                                    >
-                                                        {hasActiveSubFilter && (
-                                                            <span className={`${FILTER_STYLES.badgeActive} px-2 py-0.5 rounded-full text-[10px] font-medium`}>
-                                                                設定中
-                                                            </span>
-                                                        )}
-                                                        <span className={`inline-flex items-center gap-1.5 text-xs ${FILTER_STYLES.accentText} ${FILTER_STYLES.accentSoftBg} ${FILTER_STYLES.accentSoftBgHover} px-3 py-1.5 rounded-lg transition font-medium`}>
-                                                            {isOpen ? "閉じる ▲" : "詳細フィルター ▼"}
-                                                        </span>
-                                                    </div>
                                                 )}
+                                                <span className={`inline-flex items-center gap-1.5 text-xs ${FILTER_STYLES.accentText} ${FILTER_STYLES.accentSoftBg} ${FILTER_STYLES.accentSoftBgHover} px-3 py-1.5 rounded-lg transition font-medium`}>
+                                                    {isOpen ? "閉じる ▲" : "詳細フィルター ▼"}
+                                                </span>
                                             </div>
+                                        )}
+                                    </div>
 
-                                            {/* アコーディオン中身（展開すると項目ブロック全体が伸び、下の区切り線も末尾へ移動） */}
-                                            {hasFilter && isOpen && (
-                                                <div className={`px-4 py-4 ${FILTER_STYLES.surfaceAccordion} border-t ${FILTER_STYLES.borderLine} space-y-3`}>
-                                                    {key === "works" && (
-                                                        <div className={FILTER_STYLES.chipGroup}>
-                                                            {workOptions.map((work) => (
-                                                                <FilterChip
-                                                                    key={work}
-                                                                    label={work}
-                                                                    checked={selectedWorks.includes(work)}
-                                                                    onClick={() => toggleItem(work, selectedWorks, setSelectedWorks)}
-                                                                />
-                                                            ))}
-                                                        </div>
-                                                    )}
+                                    {hasFilter && isOpen && (
+                                        <div className={`px-4 py-4 ${FILTER_STYLES.surfaceAccordion} border-t ${FILTER_STYLES.borderLine} space-y-3`}>
+                                            {key === "works" && (
+                                                <div className={FILTER_STYLES.chipGroup}>
+                                                    {workOptions.map((work) => (
+                                                        <FilterChip
+                                                            key={work}
+                                                            label={work}
+                                                            checked={selectedWorks.includes(work)}
+                                                            onClick={() => toggleItem(work, selectedWorks, setSelectedWorks)}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            )}
 
-                                                    {key === "gender" && (
-                                                        <div className={FILTER_STYLES.chipGroup}>
-                                                            {genderOptions.map((gender) => (
-                                                                <FilterChip
-                                                                    key={gender}
-                                                                    label={gender}
-                                                                    checked={selectedGenders.includes(gender)}
-                                                                    onClick={() => toggleItem(gender, selectedGenders, setSelectedGenders)}
-                                                                />
-                                                            ))}
-                                                        </div>
-                                                    )}
+                                            {key === "gender" && (
+                                                <div className={FILTER_STYLES.chipGroup}>
+                                                    {genderOptions.map((gender) => (
+                                                        <FilterChip
+                                                            key={gender}
+                                                            label={gender}
+                                                            checked={selectedGenders.includes(gender)}
+                                                            onClick={() => toggleItem(gender, selectedGenders, setSelectedGenders)}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            )}
 
-                                                    {key === "themeCategory" && (
-                                                        <div className={FILTER_STYLES.chipGroup}>
-                                                            {Object.entries(COLOR_MAP).map(([category, hex]) => {
-                                                                const checked = selectedCategories.includes(category);
-                                                                return (
-                                                                    <FilterChip
-                                                                        key={category}
-                                                                        label={category}
-                                                                        checked={checked}
-                                                                        onClick={() => toggleItem(category, selectedCategories, setSelectedCategories)}
-                                                                        style={{ backgroundColor: hex, color: getContrastTextColor(hex) }}
-                                                                        className={checked ? "font-bold border-blue-600" : "opacity-90 hover:opacity-100"}
-                                                                    />
-                                                                );
-                                                            })}
-                                                        </div>
-                                                    )}
-
-                                                    {key === "age" && (
-                                                        <div className="space-y-3">
-                                                            <RangeFilterField
-                                                                label="年齢で絞り込む"
-                                                                unit="歳"
-                                                                isEnabled={isAgeFilterEnabled}
-                                                                setIsEnabled={setIsAgeFilterEnabled}
-                                                                minVal={minAge}
-                                                                setMinVal={setMinAge}
-                                                                maxVal={maxAge}
-                                                                setMaxVal={setMaxAge}
+                                            {key === "themeCategory" && (
+                                                <div className={FILTER_STYLES.chipGroup}>
+                                                    {Object.entries(COLOR_MAP).map(([category, hex]) => {
+                                                        const checked = selectedCategories.includes(category);
+                                                        return (
+                                                            <FilterChip
+                                                                key={category}
+                                                                label={category}
+                                                                checked={checked}
+                                                                onClick={() => toggleItem(category, selectedCategories, setSelectedCategories)}
+                                                                style={{ backgroundColor: hex, color: getContrastTextColor(hex) }}
+                                                                className={checked ? "font-bold border-blue-600" : "opacity-90 hover:opacity-100"}
                                                             />
-                                                            <RangeFilterField
-                                                                label="実年齢で絞り込む"
-                                                                unit="歳"
-                                                                isEnabled={isRealAgeFilterEnabled}
-                                                                setIsEnabled={setIsRealAgeFilterEnabled}
-                                                                minVal={minRealAge}
-                                                                setMinVal={setMinRealAge}
-                                                                maxVal={maxRealAge}
-                                                                setMaxVal={setMaxRealAge}
-                                                            />
-                                                        </div>
-                                                    )}
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
 
-                                                    {key === "height" && (
-                                                        <div className="space-y-3">
-                                                            <RangeFilterField
-                                                                label="身長で絞り込む"
-                                                                unit="cm"
-                                                                isEnabled={isHeightFilterEnabled}
-                                                                setIsEnabled={setIsHeightFilterEnabled}
-                                                                minVal={minHeight}
-                                                                setMinVal={setMinHeight}
-                                                                maxVal={maxHeight}
-                                                                setMaxVal={setMaxHeight}
-                                                            />
-                                                        </div>
-                                                    )}
+                                            {key === "age" && (
+                                                <div className="space-y-3">
+                                                    <RangeFilterField
+                                                        label="年齢で絞り込む"
+                                                        unit="歳"
+                                                        isEnabled={isAgeFilterEnabled}
+                                                        setIsEnabled={setIsAgeFilterEnabled}
+                                                        minVal={minAge}
+                                                        setMinVal={setMinAge}
+                                                        maxVal={maxAge}
+                                                        setMaxVal={setMaxAge}
+                                                    />
+                                                    <RangeFilterField
+                                                        label="実年齢で絞り込む"
+                                                        unit="歳"
+                                                        isEnabled={isRealAgeFilterEnabled}
+                                                        setIsEnabled={setIsRealAgeFilterEnabled}
+                                                        minVal={minRealAge}
+                                                        setMinVal={setMinRealAge}
+                                                        maxVal={maxRealAge}
+                                                        setMaxVal={setMaxRealAge}
+                                                    />
+                                                </div>
+                                            )}
 
-                                                    {key === "birthday" && (
-                                                        <div className={FILTER_STYLES.chipGroup}>
-                                                            {months.map((m) => {
-                                                                const monthStr = m.toString();
-                                                                return (
-                                                                    <FilterChip
-                                                                        key={m}
-                                                                        label={`${m}月`}
-                                                                        checked={selectedBirthMonths.includes(monthStr)}
-                                                                        onClick={() => toggleItem(monthStr, selectedBirthMonths, setSelectedBirthMonths)}
-                                                                    />
-                                                                );
-                                                            })}
-                                                        </div>
-                                                    )}
+                                            {key === "height" && (
+                                                <div className="space-y-3">
+                                                    <RangeFilterField
+                                                        label="身長で絞り込む"
+                                                        unit="cm"
+                                                        isEnabled={isHeightFilterEnabled}
+                                                        setIsEnabled={setIsHeightFilterEnabled}
+                                                        minVal={minHeight}
+                                                        setMinVal={setMinHeight}
+                                                        maxVal={maxHeight}
+                                                        setMaxVal={setMaxHeight}
+                                                    />
+                                                </div>
+                                            )}
+
+                                            {key === "birthday" && (
+                                                <div className={FILTER_STYLES.chipGroup}>
+                                                    {months.map((m) => {
+                                                        const monthStr = m.toString();
+                                                        return (
+                                                            <FilterChip
+                                                                key={m}
+                                                                label={`${m}月`}
+                                                                checked={selectedBirthMonths.includes(monthStr)}
+                                                                onClick={() => toggleItem(monthStr, selectedBirthMonths, setSelectedBirthMonths)}
+                                                            />
+                                                        );
+                                                    })}
                                                 </div>
                                             )}
                                         </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-
-                        <div className={`flex items-center justify-end px-6 py-3 border-t ${FILTER_STYLES.borderLine} ${FILTER_STYLES.surfaceSubtle} shrink-0`}>
-                            <button
-                                type="button"
-                                onClick={() => setIsOpenModal(false)}
-                                className={`px-6 py-2 ${FILTER_STYLES.accentBg} text-white rounded-lg ${FILTER_STYLES.accentBgHover} transition font-medium text-sm shadow-sm`}
-                            >
-                                閉じる
-                            </button>
-                        </div>
-
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
-                </div>,
-                document.body
-            )}
-        </div>
+                </div>
+
+                <div className={`flex items-center justify-between px-6 py-3 border-t ${FILTER_STYLES.borderLine} ${FILTER_STYLES.surfaceSubtle} shrink-0`}>
+                    {activeFilterCount > 0 ? (
+                        <button
+                            type="button"
+                            onClick={onResetFilter}
+                            className={`text-xs ${FILTER_STYLES.textMuted} hover:text-black underline`}
+                        >
+                            絞り込み条件をクリア
+                        </button>
+                    ) : (
+                        <span />
+                    )}
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className={`px-6 py-2 ${FILTER_STYLES.accentBg} text-white rounded-lg ${FILTER_STYLES.accentBgHover} transition font-medium text-sm shadow-sm`}
+                    >
+                        閉じる
+                    </button>
+                </div>
+            </div>
+        </div>,
+        document.body
     );
 }

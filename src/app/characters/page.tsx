@@ -7,7 +7,7 @@ import { useFetchAllChara } from "./hooks/useFetchAllChara";
 import LoadingScreen from "../components/LoadingScreen";
 import { Character, CharacterWorks, Work } from "../types/dataTypes";
 import * as Style_allChara from "@/app/characters/components/Style_allChara";
-import FilterPanel, { ColumnVisibility } from "./components/FilterPanel";
+import { ColumnVisibility } from "./components/FilterPanel";
 import { applyDetailFilters } from "./utils/filterUtils";
 import { sortCharacters, SortField, SortOrder } from "./utils/sortUtils";
 import {
@@ -164,7 +164,6 @@ export default function CharactersPage() {
         searchSelection,
     }).filter((col) => col.show);
 
-    // ======================================
     if (isLoading) {
         return <LoadingScreen message="キャラクターデータを読み込み中..." />;
     }
@@ -173,7 +172,7 @@ export default function CharactersPage() {
         <main className="p-4 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black">
             <h1 className="text-2xl font-bold mb-6">キャラクター一覧 ({filteredCharas.length}人)</h1>
 
-            {/* 検索 ＆ 並べ替えコントロールエリア */}
+            {/* 検索 ＆ 並べ替え ＆ フィルターコントロールエリア */}
             <CharacterToolbar
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}
@@ -185,10 +184,6 @@ export default function CharactersPage() {
                 setSortOrder={setSortOrder}
                 randomKey={randomKey}
                 setRandomKey={setRandomKey}
-            />
-
-            {/* フィルターパネル */}
-            <FilterPanel
                 workOptions={workOptions}
                 genderOptions={GENDER_OPTIONS}
                 selectedWorks={selectedWorks}
