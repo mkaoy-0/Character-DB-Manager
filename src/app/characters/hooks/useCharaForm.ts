@@ -48,6 +48,9 @@ export function useCharaForm(charaId: string | null) {
 
     const [image_urls, setImage_urls] = useState<string[]>([]);
 
+    const [created_at, setCreated_at] = useState<string>();
+    const [updated_at, setUpdated_at] = useState<string>();
+
     /// JSONB (customField) 
     const [customFields, setCustomFields] = useState<CustomItem[]>([
         { term: '', description: '' }
@@ -161,8 +164,7 @@ export function useCharaForm(charaId: string | null) {
             relationships: relationships,
         }
 
-        // ─── ▼ ここでコンソールに出力して中身を確認 ───
-        console.log("【送信データ確認】", updateData);
+        // console.log("【送信データ確認】", updateData);
 
         try {
             setIsLoading(true);
@@ -196,6 +198,10 @@ export function useCharaForm(charaId: string | null) {
         setSkills,
         image_urls,
         setImage_urls,
+        created_at,
+        setCreated_at,
+        updated_at,
+        setUpdated_at,
         customFields,
         setCustomFields,
         relationships,

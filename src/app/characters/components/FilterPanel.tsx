@@ -63,7 +63,6 @@ type FilterPanelProps = {
 };
 
 const COLUMN_CONFIGS: { key: keyof ColumnVisibility; label: string; hasFilter: boolean }[] = [
-    { key: "works", label: "登場作品", hasFilter: true },
     { key: "gender", label: "性別", hasFilter: true },
     { key: "age", label: "年齢 / 実年齢", hasFilter: true },
     { key: "height", label: "身長", hasFilter: true },
@@ -75,6 +74,7 @@ const COLUMN_CONFIGS: { key: keyof ColumnVisibility; label: string; hasFilter: b
     { key: "skills", label: "特技", hasFilter: false },
     { key: "themeColor", label: "イメージカラー", hasFilter: false },
     { key: "themeCategory", label: "色分類", hasFilter: true },
+    { key: "works", label: "登場作品", hasFilter: true },
     { key: "timestamps", label: "更新 / 作成日時", hasFilter: false },
 ];
 
@@ -162,9 +162,8 @@ function FilterChip({ label, checked, onClick, style, className }: FilterChipPro
             type="button"
             onClick={onClick}
             style={style}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer border text-xs transition select-none ${
-                checked ? checkedStateClass : uncheckedStateClass
-            } ${className || ""}`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer border text-xs transition select-none ${checked ? checkedStateClass : uncheckedStateClass
+                } ${className || ""}`}
         >
             <span>{label}</span>
         </button>

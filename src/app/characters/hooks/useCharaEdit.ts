@@ -28,6 +28,8 @@ export function useCharaEdit() {
             charaForm.setDislikes,
             charaForm.setSkills,
             charaForm.setImage_urls,
+            charaForm.setCreated_at,
+            charaForm.setUpdated_at,
             charaForm.setCustomFields,
             charaForm.setRelationships,
             charaWork.setSelectedWorkIds
@@ -42,6 +44,8 @@ export function useCharaEdit() {
         dislikes: charaForm.dislikes,
         skills: charaForm.skills,
         image_urls: charaForm.image_urls,
+        created_at: charaForm.created_at,
+        updated_at: charaForm.updated_at,
         customFields: charaForm.customFields,
         relationships: charaForm.relationships,
         allWorks: fetchChara.allWorks,

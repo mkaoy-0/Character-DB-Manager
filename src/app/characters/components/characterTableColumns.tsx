@@ -95,13 +95,6 @@ export function createCharacterTableColumns({
             },
         },
         {
-            key: "works",
-            label: "登場作品",
-            show: visibleColumns.works,
-            tdClassName: Style_allChara.TD_CENTER,
-            render: (chara: Character, titles: string[]) => Style_allChara.renderTagList(titles),
-        },
-        {
             key: "gender",
             label: "性別",
             show: visibleColumns.gender,
@@ -190,6 +183,13 @@ export function createCharacterTableColumns({
                 ) : (
                     <span className={Style_allChara.ELEMENT_TEXT(400)}>-</span>
                 ),
+        },
+        {
+            key: "works",
+            label: "登場作品",
+            show: visibleColumns.works,
+            tdClassName: Style_allChara.TD_CENTER,
+            render: (chara: Character, titles: string[]) => Style_allChara.renderTagList(titles),
         },
         {
             key: "timestamps",

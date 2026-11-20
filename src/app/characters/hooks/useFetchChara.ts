@@ -17,6 +17,8 @@ export function useFetchChara(charaId: string | null) {
         setDislikes: Function,
         setSkills: Function,
         setImage_urls: Function,
+        setCreated_at: Function,
+        setUpdated_at: Function,
         setCustomFields: Function,
         setRelationships: Function,
         setSelectedWorkIds: Function
@@ -66,6 +68,14 @@ export function useFetchChara(charaId: string | null) {
 
                 if (data.image_urls) {
                     setImage_urls(data.image_urls);
+                }
+
+                if (data.created_at) {
+                    setCreated_at(data.created_at);
+                }
+
+                if (data.updated_at) {
+                    setUpdated_at(data.updated_at);
                 }
 
                 // JSONB（custom_fields）の復元
