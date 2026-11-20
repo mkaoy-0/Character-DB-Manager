@@ -42,12 +42,12 @@ export const FIELD_SEARCH_TARGET_OPTIONS: SearchTargetOption[] = [
     { value: "name", label: "名前" },
     { value: "real_name", label: "本名" },
     { value: "gender", label: "性別" },
-    { value: "theme_color", label: "テーマカラー" },
+    { value: "first_person", label: "一人称" },
+    { value: "second_person", label: "二人称" },
     { value: "likes", label: "好きなもの" },
     { value: "dislikes", label: "嫌いなもの" },
     { value: "skills", label: "特技" },
-    { value: "first_person", label: "一人称" },
-    { value: "second_person", label: "二人称" },
+    { value: "theme_color", label: "テーマカラー" },
     { value: "work", label: "作品名" },
 ];
 
@@ -55,9 +55,9 @@ export const RELATIONSHIP_SEARCH_TARGET_OPTIONS: {
     value: RelationshipSearchTarget;
     label: string;
 }[] = [
-    { value: "relationship_target", label: "相手名" },
-    { value: "relationship_name", label: "関係性名" },
-];
+        { value: "relationship_target", label: "相手名" },
+        { value: "relationship_name", label: "関係性名" },
+    ];
 
 const SEARCH_TARGET_LABEL_MAP: Record<SearchTarget, string> = {
     name: "名前",

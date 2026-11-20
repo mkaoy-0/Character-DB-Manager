@@ -5,6 +5,7 @@ import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { COLOR_MAP } from "@/app/types/colorMap";
 import { getContrastTextColor } from "./colorPicker";
+import { CHARACTER_UI_COLORS as UI } from "./Style_allChara";
 
 export type ColumnVisibility = {
     works: boolean;
@@ -77,38 +78,15 @@ const COLUMN_CONFIGS: { key: keyof ColumnVisibility; label: string; hasFilter: b
     { key: "timestamps", label: "更新 / 作成日時", hasFilter: false },
 ];
 
-const FILTER_STYLES = {
-    // アクセント（blue系）
-    accentBg: "bg-blue-600",
-    accentBgHover: "hover:bg-blue-700",
-    accentText: "text-blue-600",
-    accentTextHover: "hover:text-blue-800",
-    accentSoftBg: "bg-blue-50",
-    accentSoftBgHover: "hover:bg-blue-100",
-    accentRing: "ring-2 ring-blue-600",
-    accentCheckbox: "text-blue-600",
-    badgeActive: "bg-blue-600 text-white",
-
-    // ニュートラル（gray系）
-    surfaceWhite: "bg-white",
-    surfaceSubtle: "bg-gray-50",
-    surfaceAccordion: "bg-gray-50/70",
-    textPrimary: "text-gray-800",
-    textMuted: "text-gray-500",
-    textSubtle: "text-gray-400",
-    borderLine: "border-gray-300",
-    hoverSubtle: "hover:bg-gray-200",
-    rowHover: "hover:bg-gray-50/90",
-
-    // リスト・共通レイアウト・パーツ
-    listContainer: "divide-y divide-gray-300 border-t border-b border-gray-300",
-    itemHeader: "flex items-stretch justify-between min-h-[52px] bg-white",
+const FILTER_LAYOUT = {
+    listContainer: `divide-y divide-gray-300 border-t border-b ${UI.borderLine}`,
+    itemHeader: `flex items-stretch justify-between min-h-[52px] ${UI.surfaceWhite}`,
     accordionTrigger: "flex-1 flex items-center justify-end gap-2 px-4 py-3 cursor-pointer select-none transition",
     chipGroup: "flex flex-wrap gap-2",
-    rangeBox: "p-3 bg-white border border-gray-200 rounded-lg space-y-2",
+    rangeBox: `p-3 ${UI.surfaceWhite} border ${UI.borderSubtle} rounded-lg space-y-2`,
     rangeLabel: "flex items-center gap-2 cursor-pointer select-none font-medium text-xs",
     rangeInputRow: "flex items-center gap-2 text-xs pl-6",
-    rangeInput: "border border-gray-300 px-3 py-1.5 rounded-lg w-24 bg-white",
+    rangeInput: `border ${UI.borderLine} px-3 py-1.5 rounded-lg w-24 ${UI.surfaceWhite}`,
 } as const;
 
 type RangeFilterFieldProps = {
@@ -133,24 +111,24 @@ function RangeFilterField({
     setMaxVal,
 }: RangeFilterFieldProps) {
     return (
-        <div className={FILTER_STYLES.rangeBox}>
-            <label className={FILTER_STYLES.rangeLabel}>
+        <div className={FILTER_LAYOUT.rangeBox}>
+            <label className={FILTER_LAYOUT.rangeLabel}>
                 <input
                     type="checkbox"
                     checked={isEnabled}
                     onChange={(e) => setIsEnabled(e.target.checked)}
-                    className={`rounded ${FILTER_STYLES.accentCheckbox} w-4 h-4`}
+                    className={`rounded ${UI.accentCheckbox} w-4 h-4`}
                 />
                 <span>{label}</span>
             </label>
             {isEnabled && (
-                <div className={FILTER_STYLES.rangeInputRow}>
+                <div className={FILTER_LAYOUT.rangeInputRow}>
                     <input
                         type="number"
                         placeholder="下限"
                         value={minVal}
                         onChange={(e) => setMinVal(e.target.value)}
-                        className={FILTER_STYLES.rangeInput}
+                        className={FILTER_LAYOUT.rangeInput}
                     />
                     <span>{unit} 〜</span>
                     <input
@@ -158,7 +136,7 @@ function RangeFilterField({
                         placeholder="上限"
                         value={maxVal}
                         onChange={(e) => setMaxVal(e.target.value)}
-                        className={FILTER_STYLES.rangeInput}
+                        className={FILTER_LAYOUT.rangeInput}
                     />
                     <span>{unit}</span>
                 </div>
@@ -176,8 +154,8 @@ type FilterChipProps = {
 };
 
 function FilterChip({ label, checked, onClick, style, className }: FilterChipProps) {
-    const checkedStateClass = `${FILTER_STYLES.accentBg} text-white border-blue-600 font-medium ${FILTER_STYLES.accentRing}`;
-    const uncheckedStateClass = `${FILTER_STYLES.surfaceWhite} text-gray-700 border-gray-200 hover:bg-gray-100`;
+    const checkedStateClass = `${UI.accentBg} text-white border-blue-600 font-medium ${UI.accentRing}`;
+    const uncheckedStateClass = `${UI.surfaceWhite} ${UI.textSecondary} ${UI.borderSubtle} ${UI.hoverLight}`;
 
     return (
         <button
@@ -237,17 +215,17 @@ export default function FilterPanel({
 
     useEffect(() => {
         if (isOpen) {
-            document.body.style.overflow = 'hidden';
+            document.body.style.overflow = "hidden";
         } else {
-            document.body.style.overflow = '';
+            document.body.style.overflow = "";
         }
         return () => {
-            document.body.style.overflow = '';
+            document.body.style.overflow = "";
         };
     }, [isOpen]);
 
     const toggleAccordion = (key: string) => {
-        setOpenAccordions(prev => ({ ...prev, [key]: !prev[key] }));
+        setOpenAccordions((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
     const toggleItem = (
@@ -263,7 +241,7 @@ export default function FilterPanel({
     };
 
     const toggleColumn = (key: keyof ColumnVisibility) => {
-        setVisibleColumns(prev => ({
+        setVisibleColumns((prev) => ({
             ...prev,
             [key]: !prev[key],
         }));
@@ -288,14 +266,14 @@ export default function FilterPanel({
             onClick={onClose}
         >
             <div
-                className={`${FILTER_STYLES.surfaceWhite} w-full max-w-2xl max-h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150`}
+                className={`${UI.surfaceWhite} w-full max-w-2xl max-h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150`}
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className={`flex items-center justify-between px-6 py-4 border-b ${FILTER_STYLES.borderLine} ${FILTER_STYLES.surfaceSubtle} shrink-0`}>
+                <div className={`flex items-center justify-between px-6 py-4 border-b ${UI.borderLine} ${UI.surfaceSubtle} shrink-0`}>
                     <div className="flex items-center gap-2">
-                        <h2 className={`font-bold text-lg ${FILTER_STYLES.textPrimary}`}>表示設定・絞り込みフィルター</h2>
+                        <h2 className={`font-bold text-lg ${UI.textPrimary}`}>表示設定・絞り込みフィルター</h2>
                         {activeFilterCount > 0 && (
-                            <span className={`${FILTER_STYLES.badgeActive} text-xs px-2 py-0.5 rounded-full`}>
+                            <span className={`${UI.badgeActive} text-xs px-2 py-0.5 rounded-full`}>
                                 {activeFilterCount}
                             </span>
                         )}
@@ -303,14 +281,14 @@ export default function FilterPanel({
                     <button
                         type="button"
                         onClick={onClose}
-                        className={`${FILTER_STYLES.textSubtle} hover:text-black p-2 rounded-lg ${FILTER_STYLES.hoverSubtle} transition font-bold`}
+                        className={`${UI.textSubtle} hover:text-black p-2 rounded-lg ${UI.hoverSubtle} transition font-bold`}
                     >
                         ×
                     </button>
                 </div>
 
                 <div className="p-6 overflow-y-auto text-sm flex-1">
-                    <div className={FILTER_STYLES.listContainer}>
+                    <div className={FILTER_LAYOUT.listContainer}>
                         {COLUMN_CONFIGS.map(({ key, label, hasFilter }, index) => {
                             const isVisible = Boolean(visibleColumns[key]);
                             const isOpen = Boolean(openAccordions[key]);
@@ -325,15 +303,15 @@ export default function FilterPanel({
 
                             return (
                                 <div key={`${key}-${index}`} className="transition">
-                                    <div className={FILTER_STYLES.itemHeader}>
+                                    <div className={FILTER_LAYOUT.itemHeader}>
                                         <label className="flex items-center gap-2.5 px-4 py-3 cursor-pointer select-none shrink-0">
                                             <input
                                                 type="checkbox"
                                                 checked={isVisible}
                                                 onChange={() => toggleColumn(key)}
-                                                className={`rounded ${FILTER_STYLES.accentCheckbox} w-4 h-4`}
+                                                className={`rounded ${UI.accentCheckbox} w-4 h-4`}
                                             />
-                                            <span className={`font-bold ${isVisible ? FILTER_STYLES.textPrimary : `${FILTER_STYLES.textSubtle} line-through`}`}>
+                                            <span className={`font-bold ${isVisible ? UI.textPrimary : `${UI.textSubtle} line-through`}`}>
                                                 {label}
                                             </span>
                                         </label>
@@ -350,14 +328,14 @@ export default function FilterPanel({
                                                         toggleAccordion(key);
                                                     }
                                                 }}
-                                                className={`${FILTER_STYLES.accordionTrigger} ${FILTER_STYLES.rowHover}`}
+                                                className={`${FILTER_LAYOUT.accordionTrigger} ${UI.rowHover}`}
                                             >
                                                 {hasActiveSubFilter && (
-                                                    <span className={`${FILTER_STYLES.badgeActive} px-2 py-0.5 rounded-full text-[10px] font-medium`}>
+                                                    <span className={`${UI.badgeActive} px-2 py-0.5 rounded-full text-[10px] font-medium`}>
                                                         設定中
                                                     </span>
                                                 )}
-                                                <span className={`inline-flex items-center gap-1.5 text-xs ${FILTER_STYLES.accentText} ${FILTER_STYLES.accentSoftBg} ${FILTER_STYLES.accentSoftBgHover} px-3 py-1.5 rounded-lg transition font-medium`}>
+                                                <span className={`inline-flex items-center gap-1.5 text-xs ${UI.accentText} ${UI.accentSoftAction} px-3 py-1.5 rounded-lg transition font-medium`}>
                                                     {isOpen ? "閉じる ▲" : "詳細フィルター ▼"}
                                                 </span>
                                             </div>
@@ -365,9 +343,9 @@ export default function FilterPanel({
                                     </div>
 
                                     {hasFilter && isOpen && (
-                                        <div className={`px-4 py-4 ${FILTER_STYLES.surfaceAccordion} border-t ${FILTER_STYLES.borderLine} space-y-3`}>
+                                        <div className={`px-4 py-4 ${UI.surfaceAccordion} border-t ${UI.borderLine} space-y-3`}>
                                             {key === "works" && (
-                                                <div className={FILTER_STYLES.chipGroup}>
+                                                <div className={FILTER_LAYOUT.chipGroup}>
                                                     {workOptions.map((work) => (
                                                         <FilterChip
                                                             key={work}
@@ -380,7 +358,7 @@ export default function FilterPanel({
                                             )}
 
                                             {key === "gender" && (
-                                                <div className={FILTER_STYLES.chipGroup}>
+                                                <div className={FILTER_LAYOUT.chipGroup}>
                                                     {genderOptions.map((gender) => (
                                                         <FilterChip
                                                             key={gender}
@@ -393,7 +371,7 @@ export default function FilterPanel({
                                             )}
 
                                             {key === "themeCategory" && (
-                                                <div className={FILTER_STYLES.chipGroup}>
+                                                <div className={FILTER_LAYOUT.chipGroup}>
                                                     {Object.entries(COLOR_MAP).map(([category, hex]) => {
                                                         const checked = selectedCategories.includes(category);
                                                         return (
@@ -451,7 +429,7 @@ export default function FilterPanel({
                                             )}
 
                                             {key === "birthday" && (
-                                                <div className={FILTER_STYLES.chipGroup}>
+                                                <div className={FILTER_LAYOUT.chipGroup}>
                                                     {months.map((m) => {
                                                         const monthStr = m.toString();
                                                         return (
@@ -473,12 +451,12 @@ export default function FilterPanel({
                     </div>
                 </div>
 
-                <div className={`flex items-center justify-between px-6 py-3 border-t ${FILTER_STYLES.borderLine} ${FILTER_STYLES.surfaceSubtle} shrink-0`}>
+                <div className={`flex items-center justify-between px-6 py-3 border-t ${UI.borderLine} ${UI.surfaceSubtle} shrink-0`}>
                     {activeFilterCount > 0 ? (
                         <button
                             type="button"
                             onClick={onResetFilter}
-                            className={`text-xs ${FILTER_STYLES.textMuted} hover:text-black underline`}
+                            className={`text-xs ${UI.textMuted} hover:text-black underline`}
                         >
                             絞り込み条件をクリア
                         </button>
@@ -488,7 +466,7 @@ export default function FilterPanel({
                     <button
                         type="button"
                         onClick={onClose}
-                        className={`px-6 py-2 ${FILTER_STYLES.accentBg} text-white rounded-lg ${FILTER_STYLES.accentBgHover} transition font-medium text-sm shadow-sm`}
+                        className={`px-6 py-2 ${UI.accentBg} text-white rounded-lg ${UI.accentBgHover} transition font-medium text-sm shadow-sm`}
                     >
                         閉じる
                     </button>

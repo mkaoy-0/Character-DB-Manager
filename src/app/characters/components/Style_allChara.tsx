@@ -48,3 +48,50 @@ export const renderColorBadge = (label: string, bgColor: string, isMono = false)
         </span>
     );
 };
+
+// ツールバーのモーダル系
+export const CHARACTER_UI_COLORS = {
+    // アクセント（blue系）
+    accentBg: "bg-blue-600",
+    accentBgHover: "hover:bg-blue-700",
+    accentText: "text-blue-600",
+    accentTextHover: "hover:text-blue-800",
+    accentRing: "ring-2 ring-blue-600",
+    accentFocusRing: "focus-within:ring-2 focus-within:ring-blue-200",
+    accentCheckbox: "text-blue-600",
+    accentDot: "text-blue-500",
+    badgeActive: "bg-blue-600 text-white",
+
+    // 選択・ハイライト・タグ・ボタン（blue系）
+    selectedCardBorder: "border-blue-500",
+    selectedRowSoft: "bg-blue-50/70 font-semibold text-blue-900",
+    selectedItemSoft: "bg-blue-50/60 text-black font-medium",
+    partialCheckBox: "bg-blue-100 text-blue-700 border border-blue-400",
+    accentSoftBtn: "bg-blue-50 border-blue-400 text-blue-700 hover:bg-blue-100",
+    accentSoftAction: "bg-blue-50 text-blue-600 hover:bg-blue-100",
+    tagAll: "bg-blue-50 text-blue-700 border-blue-200",
+
+    // ニュートラル（gray系）
+    surfaceWhite: "bg-white",
+    surfaceSubtle: "bg-gray-50",
+    surfaceAccordion: "bg-gray-50/70",
+    surfaceSoftHover: "hover:bg-gray-50/70",
+    tagDefault: "bg-gray-100 text-gray-800 border-gray-200",
+    tagOverflow: "bg-gray-200 text-gray-700",
+    textPrimary: "text-gray-800",
+    textSecondary: "text-gray-700",
+    textMuted: "text-gray-500",
+    textSubtle: "text-gray-400",
+    borderLine: "border-gray-300",
+    borderSubtle: "border-gray-200",
+    borderSoft: "border-gray-100",
+    uncheckedBox: "border border-gray-300 bg-white",
+    uncheckedStrongBox: "border border-gray-400 bg-white",
+    hoverSubtle: "hover:bg-gray-200",
+    hoverLight: "hover:bg-gray-100",
+    hoverSoft: "hover:bg-gray-50",
+    rowHover: "hover:bg-gray-50/90",
+
+    // リセットボタン（red系）
+    resetBtn: "border-red-200 bg-red-50 text-red-700 hover:bg-red-100",
+} as const;

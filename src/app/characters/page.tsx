@@ -169,7 +169,7 @@ export default function CharactersPage() {
     }
 
     return (
-        <main className="p-4 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black">
+        <main className="p-4 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
             <h1 className="text-2xl font-bold mb-6">キャラクター一覧 ({filteredCharas.length}人)</h1>
 
             {/* 検索 ＆ 並べ替え ＆ フィルターコントロールエリア */}
