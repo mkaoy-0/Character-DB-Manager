@@ -132,11 +132,11 @@ export default function CharacterToolbar({
 
     const toolbarTags: string[] = searchSelection.isAll
         ? [
-              "すべて",
-              ...searchSelection.targets
-                  .filter(isRelationshipTarget)
-                  .map((t) => getSearchTargetLabel(t)),
-          ]
+            "すべて",
+            ...searchSelection.targets
+                .filter(isRelationshipTarget)
+                .map((t) => getSearchTargetLabel(t)),
+        ]
         : searchSelection.targets.map((t) => getSearchTargetLabel(t));
 
     const visibleTags = toolbarTags.slice(0, MAX_VISIBLE_SEARCH_TAGS);
@@ -206,9 +206,8 @@ export default function CharacterToolbar({
                         {visibleTags.map((tagLabel, idx) => (
                             <span
                                 key={`${tagLabel}-${idx}`}
-                                className={`px-2 py-0.5 rounded-full border font-medium ${
-                                    tagLabel === "すべて" ? UI.tagAll : UI.tagDefault
-                                }`}
+                                className={`px-2 py-0.5 rounded-full border font-medium ${tagLabel === "すべて" ? UI.tagAll : UI.tagDefault
+                                    }`}
                             >
                                 {tagLabel}
                             </span>
@@ -228,24 +227,23 @@ export default function CharacterToolbar({
                         <button
                             type="button"
                             onClick={handleSortActionClick}
-                            className={`px-3 py-2 border-r ${UI.borderSubtle} transition flex items-center justify-center ${
-                                sortField === "random"
+                            className={`px-3 py-2 border-r ${UI.borderSubtle} transition flex items-center justify-center ${sortField === "random"
                                     ? UI.accentSoftAction
                                     : `${UI.textSecondary} ${UI.hoverSoft}`
-                            }`}
+                                }`}
                             title={
                                 sortField === "random"
                                     ? "再シャッフル"
                                     : sortOrder === "asc"
-                                    ? "現在: 昇順（クリックで降順に切り替え）"
-                                    : "現在: 降順（クリックで昇順に切り替え）"
+                                        ? "現在: 昇順（クリックで降順に切り替え）"
+                                        : "現在: 降順（クリックで昇順に切り替え）"
                             }
                             aria-label={
                                 sortField === "random"
                                     ? "再シャッフル"
                                     : sortOrder === "asc"
-                                    ? "昇順・降順切り替え（現在: 昇順）"
-                                    : "昇順・降順切り替え（現在: 降順）"
+                                        ? "昇順・降順切り替え（現在: 昇順）"
+                                        : "昇順・降順切り替え（現在: 降順）"
                             }
                         >
                             {sortField === "random" ? (
@@ -256,9 +254,8 @@ export default function CharacterToolbar({
                             ) : (
                                 /* 昇順／降順アイコン（desc 時に上下反転） */
                                 <svg
-                                    className={`w-4 h-4 transition-transform duration-150 ${
-                                        sortOrder === "desc" ? `rotate-180 ${UI.accentText}` : ""
-                                    }`}
+                                    className={`w-4 h-4 transition-transform duration-150 ${sortOrder === "desc" ? `rotate-180 ${UI.accentText}` : ""
+                                        }`}
                                     viewBox="0 0 20 20"
                                     fill="none"
                                     stroke="currentColor"
@@ -292,11 +289,10 @@ export default function CharacterToolbar({
                         <button
                             type="button"
                             onClick={() => setIsOpenFilterModal(true)}
-                            className={`border px-3 py-2 rounded-lg text-sm transition flex items-center justify-center ${
-                                activeFilterCount > 0
+                            className={`border px-3 py-2 rounded-lg text-sm transition flex items-center justify-center ${activeFilterCount > 0
                                     ? UI.accentSoftBtn
                                     : `${UI.surfaceWhite} ${UI.borderLine} ${UI.textSecondary} ${UI.hoverSoft}`
-                            }`}
+                                }`}
                             title="表示設定・絞り込みフィルター"
                             aria-label="表示設定・絞り込みフィルター"
                         >
@@ -320,8 +316,7 @@ export default function CharacterToolbar({
                         <button
                             type="button"
                             onClick={onResetFilter}
-                            className={`border ${UI.resetBtn} px-2.5 py-2 rounded-lg text-xs font-medium transition shrink-0`}
-                        >
+                            className={`text-xs hover:underline underline-offset-2 ${UI.textMuted} hover:text-black transition shrink-0 cursor-pointer`}                        >
                             絞り込みリセット
                         </button>
                     )}

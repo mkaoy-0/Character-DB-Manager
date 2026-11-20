@@ -63,6 +63,7 @@ type FilterPanelProps = {
 };
 
 const COLUMN_CONFIGS: { key: keyof ColumnVisibility; label: string; hasFilter: boolean }[] = [
+    { key: "works", label: "登場作品", hasFilter: true },
     { key: "gender", label: "性別", hasFilter: true },
     { key: "age", label: "年齢 / 実年齢", hasFilter: true },
     { key: "height", label: "身長", hasFilter: true },
@@ -74,7 +75,6 @@ const COLUMN_CONFIGS: { key: keyof ColumnVisibility; label: string; hasFilter: b
     { key: "skills", label: "特技", hasFilter: false },
     { key: "themeColor", label: "イメージカラー", hasFilter: false },
     { key: "themeCategory", label: "色分類", hasFilter: true },
-    { key: "works", label: "登場作品", hasFilter: true },
     { key: "timestamps", label: "更新 / 作成日時", hasFilter: false },
 ];
 
@@ -117,8 +117,14 @@ function RangeFilterField({
                     type="checkbox"
                     checked={isEnabled}
                     onChange={(e) => setIsEnabled(e.target.checked)}
-                    className={`rounded ${UI.accentCheckbox} w-4 h-4`}
+                    className="sr-only"
                 />
+                <span
+                    className={`w-4 h-4 rounded flex items-center justify-center text-xs shrink-0 transition ${isEnabled ? `${UI.accentBg} text-white` : UI.uncheckedBox
+                        }`}
+                >
+                    {isEnabled ? "✓" : ""}
+                </span>
                 <span>{label}</span>
             </label>
             {isEnabled && (
@@ -154,7 +160,7 @@ type FilterChipProps = {
 };
 
 function FilterChip({ label, checked, onClick, style, className }: FilterChipProps) {
-    const checkedStateClass = `${UI.accentBg} text-white border-blue-600 font-medium ${UI.accentRing}`;
+    const checkedStateClass = `bg-blue-500 text-white border-blue-500 font-medium ${UI.accentRing}`;
     const uncheckedStateClass = `${UI.surfaceWhite} ${UI.textSecondary} ${UI.borderSubtle} ${UI.hoverLight}`;
 
     return (
@@ -280,9 +286,9 @@ export default function FilterPanel({
                     <button
                         type="button"
                         onClick={onClose}
-                        className={`${UI.textSubtle} hover:text-black p-2 rounded-lg ${UI.hoverSubtle} transition font-bold`}
+                        className={`${UI.textMuted} hover:text-black text-sm px-2 py-1 rounded-lg ${UI.hoverLight} transition`}
                     >
-                        ×
+                        ✕
                     </button>
                 </div>
 
@@ -308,9 +314,15 @@ export default function FilterPanel({
                                                 type="checkbox"
                                                 checked={isVisible}
                                                 onChange={() => toggleColumn(key)}
-                                                className={`rounded ${UI.accentCheckbox} w-4 h-4`}
+                                                className="sr-only"
                                             />
-                                            <span className={`font-bold ${isVisible ? UI.textPrimary : `${UI.textSubtle} line-through`}`}>
+                                            <span
+                                                className={`w-4 h-4 rounded flex items-center justify-center text-xs shrink-0 transition ${isVisible ? `${UI.accentBg} text-white` : UI.uncheckedBox
+                                                    }`}
+                                            >
+                                                {isVisible ? "✓" : ""}
+                                            </span>
+                                            <span className={`${isVisible ? UI.textPrimary : `${UI.textSubtle} line-through`}`}>
                                                 {label}
                                             </span>
                                         </label>
@@ -334,7 +346,7 @@ export default function FilterPanel({
                                                         設定中
                                                     </span>
                                                 )}
-                                                <span className={`inline-flex items-center gap-1.5 text-xs ${UI.accentText} ${UI.accentSoftAction} px-3 py-1.5 rounded-lg transition font-medium`}>
+                                                <span className={`inline-flex items-center gap-1 text-xs ${UI.textMuted} hover:text-black px-2 py-1 transition`}>
                                                     {isOpen ? "閉じる ▲" : "詳細フィルター ▼"}
                                                 </span>
                                             </div>
@@ -380,7 +392,7 @@ export default function FilterPanel({
                                                                 checked={checked}
                                                                 onClick={() => toggleItem(category, selectedCategories, setSelectedCategories)}
                                                                 style={{ backgroundColor: hex, color: getContrastTextColor(hex) }}
-                                                                className={checked ? "font-bold border-blue-600" : "opacity-90 hover:opacity-100"}
+                                                                className={checked ? "border-blue-600" : "opacity-90 hover:opacity-100"}
                                                             />
                                                         );
                                                     })}

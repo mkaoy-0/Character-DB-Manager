@@ -185,10 +185,10 @@ export default function SearchTargetModal({
                     <button
                         type="button"
                         onClick={handleSelectAll}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-left transition ${
+                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition ${
                             searchSelection.isAll
-                                ? `${UI.selectedCardBorder} ${UI.selectedRowSoft}`
-                                : `${UI.borderSubtle} ${UI.hoverSoft}`
+                                ? `border ${UI.selectedCardBorder} ${UI.selectedRowSoft}`
+                                : `${UI.hoverSoft}`
                         }`}
                     >
                         <span
@@ -217,7 +217,7 @@ export default function SearchTargetModal({
                                     onClick={() => handleToggleFieldTarget(option.value)}
                                     className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-left transition ${
                                         isDirectSelected
-                                            ? UI.selectedItemSoft
+                                            ? `${UI.textPrimary} ${UI.hoverSoft}`
                                             : isIncludedByAll
                                             ? `${UI.textSecondary} ${UI.hoverSoft}`
                                             : `text-gray-600 ${UI.hoverSoft}`
@@ -268,7 +268,7 @@ export default function SearchTargetModal({
                                 className={`text-xs ${UI.textMuted} hover:text-black px-2 py-1`}
                                 aria-expanded={isRelationshipOpen}
                             >
-                                {isRelationshipOpen ? "▲ 閉じる" : "▼ 開く"}
+                                {isRelationshipOpen ? "閉じる ▲" : "開く ▼"}
                             </button>
                         </div>
 

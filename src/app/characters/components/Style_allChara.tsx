@@ -60,16 +60,20 @@ export const CHARACTER_UI_COLORS = {
     accentFocusRing: "focus-within:ring-2 focus-within:ring-blue-200",
     accentCheckbox: "text-blue-600",
     accentDot: "text-blue-500",
-    badgeActive: "bg-blue-600 text-white",
+    badgeActive: "bg-blue-500 text-white",
 
     // 選択・ハイライト・タグ・ボタン（blue系）
-    selectedCardBorder: "border-blue-500",
+    selectedCardBorder: "border-blue-400",
     selectedRowSoft: "bg-blue-50/70 font-semibold text-blue-900",
     selectedItemSoft: "bg-blue-50/60 text-black font-medium",
-    partialCheckBox: "bg-blue-100 text-blue-700 border border-blue-400",
     accentSoftBtn: "bg-blue-50 border-blue-400 text-blue-700 hover:bg-blue-100",
     accentSoftAction: "bg-blue-50 text-blue-600 hover:bg-blue-100",
     tagAll: "bg-blue-50 text-blue-700 border-blue-200",
+
+    // チェックボックス枠（未選択・一部選択）
+    uncheckedBox: "border border-gray-300 bg-white",
+    uncheckedStrongBox: "border border-gray-400 bg-white",
+    partialCheckBox: "bg-blue-100 text-blue-700 border border-blue-400",
 
     // ニュートラル（gray系）
     surfaceWhite: "bg-white",
@@ -85,8 +89,6 @@ export const CHARACTER_UI_COLORS = {
     borderLine: "border-gray-300",
     borderSubtle: "border-gray-200",
     borderSoft: "border-gray-100",
-    uncheckedBox: "border border-gray-300 bg-white",
-    uncheckedStrongBox: "border border-gray-400 bg-white",
     hoverSubtle: "hover:bg-gray-200",
     hoverLight: "hover:bg-gray-100",
     hoverSoft: "hover:bg-gray-50",
