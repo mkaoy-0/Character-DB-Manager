@@ -10,7 +10,12 @@ import * as Style_allChara from "@/app/characters/components/Style_allChara";
 import FilterPanel, { ColumnVisibility } from "./components/FilterPanel";
 import { applyDetailFilters } from "./utils/filterUtils";
 import { sortCharacters, SortField, SortOrder } from "./utils/sortUtils";
-import { filterCharactersBySearch, SearchTarget } from "./utils/searchUtils";
+import {
+    filterCharactersBySearch,
+    hasRelationshipSearchTarget,
+    INITIAL_SEARCH_SELECTION,
+    SearchSelectionState,
+} from "./utils/searchUtils";
 import CharacterToolbar from "./components/CharacterToolbar";
 import { createCharacterTableColumns } from "./components/characterTableColumns";
 
@@ -28,12 +33,13 @@ export default function CharactersPage() {
 
     // 検索用ステート
     const [searchQuery, setSearchQuery] = useState("");
-    const [searchTarget, setSearchTarget] = useState<SearchTarget>("all");
+    const [searchSelection, setSearchSelection] = useState<SearchSelectionState>(
+        INITIAL_SEARCH_SELECTION
+    );
 
     // 検索条件（関係性検索中かどうか）の判定を定義
     const isRelationshipSearch =
-        searchQuery.trim().length > 0 &&
-        (searchTarget === "relationship_target" || searchTarget === "relationship_name");
+        searchQuery.trim().length > 0 && hasRelationshipSearchTarget(searchSelection);
 
     // 並べ替え用ステート
     const [sortField, setSortField] = useState<SortField>("name");
@@ -101,7 +107,12 @@ export default function CharactersPage() {
 
     const filteredCharas = useMemo(() => {
         // 1. 検索機能の適用（searchUtils）
-        const searched = filterCharactersBySearch(allCharas, searchQuery, searchTarget, charaWorksMap);
+        const searched = filterCharactersBySearch(
+            allCharas,
+            searchQuery,
+            searchSelection,
+            charaWorksMap
+        );
 
         // 2. 各種詳細フィルターの適用（filterUtils）
         const filtered = applyDetailFilters(searched, {
@@ -124,7 +135,7 @@ export default function CharactersPage() {
         // 3. 並べ替えの適用（sortUtils）
         return sortCharacters(filtered, sortField, sortOrder, randomKey);
     }, [
-        allCharas, searchQuery, searchTarget, selectedWorks, selectedGenders, selectedCategories,
+        allCharas, searchQuery, searchSelection, selectedWorks, selectedGenders, selectedCategories,
         isAgeFilterEnabled, minAge, maxAge, isRealAgeFilterEnabled, minRealAge, maxRealAge,
         isHeightFilterEnabled, minHeight, maxHeight, selectedBirthMonths,
         sortField, sortOrder, randomKey, charaWorksMap
@@ -150,7 +161,7 @@ export default function CharactersPage() {
         visibleColumns,
         isRelationshipSearch,
         searchQuery,
-        searchTarget,
+        searchSelection,
     }).filter((col) => col.show);
 
     // ======================================
@@ -166,8 +177,8 @@ export default function CharactersPage() {
             <CharacterToolbar
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}
-                searchTarget={searchTarget}
-                setSearchTarget={setSearchTarget}
+                searchSelection={searchSelection}
+                setSearchSelection={setSearchSelection}
                 sortField={sortField}
                 setSortField={setSortField}
                 sortOrder={sortOrder}

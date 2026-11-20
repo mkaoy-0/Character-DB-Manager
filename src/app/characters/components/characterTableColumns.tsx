@@ -4,7 +4,7 @@ import { Character } from "@/app/types/dataTypes";
 import * as Style_allChara from "@/app/characters/components/Style_allChara";
 import { formatBirthday } from "../utils/birthdayUtils";
 import { COLOR_MAP } from "@/app/types/colorMap";
-import { getMatchedRelationships, SearchTarget } from "../utils/searchUtils";
+import { getMatchedRelationships, SearchSelectionState } from "../utils/searchUtils";
 import { formatDateTime } from "../utils/dateUtils";
 import { ColumnVisibility } from "./FilterPanel";
 
@@ -20,14 +20,14 @@ type CreateCharacterTableColumnsParams = {
     visibleColumns: ColumnVisibility;
     isRelationshipSearch: boolean;
     searchQuery: string;
-    searchTarget: SearchTarget;
+    searchSelection: SearchSelectionState;
 };
 
 export function createCharacterTableColumns({
     visibleColumns,
     isRelationshipSearch,
     searchQuery,
-    searchTarget,
+    searchSelection,
 }: CreateCharacterTableColumnsParams): CharacterTableColumn[] {
     return [
         {
@@ -64,7 +64,7 @@ export function createCharacterTableColumns({
             show: isRelationshipSearch, // 関係性検索中のときだけ表示
             tdClassName: `${Style_allChara.TD_CENTER} bg-blue-50/10 py-2`,
             render: (chara: Character) => {
-                const matchedRels = getMatchedRelationships(chara, searchQuery, searchTarget);
+                const matchedRels = getMatchedRelationships(chara, searchQuery, searchSelection);
                 if (matchedRels.length === 0) {
                     return <span className={Style_allChara.ELEMENT_TEXT(400)}>-</span>;
                 }
