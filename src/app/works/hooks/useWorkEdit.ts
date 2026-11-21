@@ -62,5 +62,6 @@ export function useWorkEdit() {
         handleGlossaryChange: workForm.handleGlossaryChange,
         handleSubmit: (e: React.FormEvent<HTMLFormElement>) => workForm.handleSubmit(e, fetchWork.charasInWork, fetchWork.setIsLoading),
         handleCharacterSubmit: characterSubmit.handleCharacterSubmit,
+        handleSelectExistingCharacter: characterSubmit.handleSelectExistingCharacter,
     };
 }

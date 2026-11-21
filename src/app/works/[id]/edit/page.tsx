@@ -8,6 +8,7 @@ import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { useShortcutSave } from "@/hooks/useShortcutSave";
 import LogoUploader from "../../components/LogoUploader";
 import ImageGallery from "@/app/characters/components/imageGallery";
+import WorkCharacterSection from "../../components/WorkCharacterSection";
 
 import LoadingScreen from "@/app/components/LoadingScreen";
 import * as styleDesign from "@/app/characters/components/styleDesign";
@@ -37,6 +38,7 @@ function CreateWorkForm() {
         handleGlossaryChange,
         handleSubmit,
         handleCharacterSubmit,
+        handleSelectExistingCharacter,
     } = useWorkEdit();
 
     // SSR対策用（Portal用）
@@ -356,6 +358,7 @@ function CreateWorkForm() {
                         {styleDesign.headingStyle('登場キャラクター')}
 
                         <div className="mt-4 ml-4 max-w-2xl">
+                            {/*
                             <div className="flex flex-wrap items-center gap-2 mb-4">
                                 <input
                                     type="text"
@@ -375,7 +378,6 @@ function CreateWorkForm() {
                                     + キャラを追加
                                 </button>
                             </div>
-
                             {charasInWork.length === 0 ? (
                                 <p className={`${styleDesign.profilePStyle} text-sm text-gray-500`}>
                                     登録されているキャラクターはいません
@@ -395,6 +397,16 @@ function CreateWorkForm() {
                                     ))}
                                 </ul>
                             )}
+                            */}
+                            <WorkCharacterSection
+                                newCharaName={newCharaName}
+                                setNewCharaName={setNewCharaName}
+                                handleCharacterSubmit={handleCharacterSubmit}
+                                handleSelectExistingCharacter={handleSelectExistingCharacter}
+                                allCharasIdName={allCharasIdName}
+                                charasInWork={charasInWork}
+                                goToCharaEditPage={GoToCharaEditPage}
+                            />
                         </div>
                     </div>
 
