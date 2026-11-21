@@ -42,7 +42,7 @@ export default function WorkCharacterSection({
     const showDropdown = isFocused && newCharaName.trim() !== '';
 
     return (
-        <fieldset className="m-0 p-0 border-none">
+        <div className="m-0 p-0 border-none">
             <div className="relative mb-4 max-w-[420px]">
                 <div className="flex items-center gap-2">
                     <div className="relative flex-1">
@@ -135,6 +135,6 @@ export default function WorkCharacterSection({
                     })}
                 </div>
             )}
-        </fieldset>
+        </div>
     );
 }
