@@ -209,7 +209,7 @@ function _ShowWorkDetail() {
                     {styleDesign.headingStyle('登場キャラクター', undefined, {
                         backgroundColor: '#94a3b8'
                     })}
-                    <div className="mt-4 ml-4 max-w-2xl">
+                    <div className="mt-4 ml-4">
                         <WorkCharacterSection
                             readonly={true}
                             allCharasIdName={allCharasIdName}

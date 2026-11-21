@@ -27,7 +27,7 @@ export async function fetchCharasByWork(workId: string) {
         .select(`
             *,
             character_works (
-                characters(id, name, custom_fields, image_urls)
+                characters(id, name, kana, custom_fields, image_urls)
             )
         `)
         .eq('id', workId)

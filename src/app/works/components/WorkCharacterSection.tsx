@@ -38,6 +38,15 @@ export default function WorkCharacterSection({
 
     const showDropdown = !readonly && isFocused && newCharaName.trim() !== '';
 
+    // 閲覧時のみ：リンク先（id）があるキャラを先頭、ないキャラを最後尾にする
+    const displayCharas: DraftWorkCharacter[] = readonly
+        ? [...charasInWork].sort((a: DraftWorkCharacter, b: DraftWorkCharacter) => {
+              const aRank = a.id ? 0 : 1;
+              const bRank = b.id ? 0 : 1;
+              return aRank - bRank;
+          })
+        : charasInWork;
+
     const handleAddAction = () => {
         const trimmed = newCharaName.trim();
         if (!trimmed) return;
@@ -66,90 +75,94 @@ export default function WorkCharacterSection({
     };
 
     return (
-        <fieldset className="m-0 p-0 border-none">
-            <legend className="font-bold mb-2 text-slate-800">登場キャラクター</legend>
-
+        <div className="w-full">
             {!readonly && (
-                <div className="relative mb-4 max-w-[420px]">
-                    <div className="flex items-center gap-2">
-                        <div className="relative flex-1">
-                            <input
-                                type="text"
-                                placeholder="キャラクター名・ふりがなで検索、または新規追加"
-                                value={newCharaName}
-                                onChange={(e) => setNewCharaName(e.target.value)}
-                                onFocus={() => setIsFocused(true)}
-                                onBlur={() => setIsFocused(false)}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        e.preventDefault();
-                                        handleAddAction();
-                                    }
-                                }}
-                                className="w-full p-2 box-border rounded-lg border border-slate-300 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
-                            />
+                <>
+                    <p className="font-bold mb-2 text-slate-800">登場キャラクター</p>
 
-                            {showDropdown && (
-                                <ul className="absolute top-full left-0 right-0 bg-white border border-slate-200 rounded-lg max-h-44 overflow-y-auto mt-1 p-0 list-none z-20 shadow-xl">
-                                    {filteredCandidates.length > 0 ? (
-                                        filteredCandidates.map((chara) => (
-                                            <li
-                                                key={chara.id}
-                                                onMouseDown={(e) => e.preventDefault()}
-                                                onClick={() => {
-                                                    onAddExistingCharacter(chara);
-                                                    setNewCharaName('');
-                                                    setIsFocused(false);
-                                                }}
-                                                className="px-3 py-2 cursor-pointer border-b border-slate-100 last:border-b-0 text-sm text-slate-700 hover:bg-indigo-50 transition-colors flex items-center justify-between gap-2"
-                                            >
-                                                <span className="font-medium truncate">{chara.name}</span>
-                                                {chara.kana && (
-                                                    <span className="text-xs text-slate-400 shrink-0">
-                                                        {chara.kana}
-                                                    </span>
-                                                )}
+                    <div className="relative mb-4 max-w-[420px]">
+                        <div className="flex items-center gap-2">
+                            <div className="relative flex-1">
+                                <input
+                                    type="text"
+                                    placeholder="キャラクター名・ふりがなで検索、または新規追加"
+                                    value={newCharaName}
+                                    onChange={(e) => setNewCharaName(e.target.value)}
+                                    onFocus={() => setIsFocused(true)}
+                                    onBlur={() => setIsFocused(false)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            handleAddAction();
+                                        }
+                                    }}
+                                    className="w-full p-2 box-border rounded-lg border border-slate-300 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                                />
+
+                                {showDropdown && (
+                                    <ul className="absolute top-full left-0 right-0 bg-white border border-slate-200 rounded-lg max-h-44 overflow-y-auto mt-1 p-0 list-none z-20 shadow-xl">
+                                        {filteredCandidates.length > 0 ? (
+                                            filteredCandidates.map((chara) => (
+                                                <li
+                                                    key={chara.id}
+                                                    onMouseDown={(e) => e.preventDefault()}
+                                                    onClick={() => {
+                                                        onAddExistingCharacter(chara);
+                                                        setNewCharaName('');
+                                                        setIsFocused(false);
+                                                    }}
+                                                    className="px-3 py-2 cursor-pointer border-b border-slate-100 last:border-b-0 text-sm text-slate-700 hover:bg-indigo-50 transition-colors flex items-center justify-between gap-2"
+                                                >
+                                                    <span className="font-medium truncate">{chara.name}</span>
+                                                    {chara.kana && (
+                                                        <span className="text-xs text-slate-400 shrink-0">
+                                                            {chara.kana}
+                                                        </span>
+                                                    )}
+                                                </li>
+                                            ))
+                                        ) : (
+                                            <li className="px-3 py-2 text-xs text-slate-400">
+                                                一致する既存キャラなし（「+ キャラを追加」で新規作成）
                                             </li>
-                                        ))
-                                    ) : (
-                                        <li className="px-3 py-2 text-xs text-slate-400">
-                                            一致する既存キャラなし（「+ キャラを追加」で新規作成）
-                                        </li>
-                                    )}
-                                </ul>
-                            )}
-                        </div>
+                                        )}
+                                    </ul>
+                                )}
+                            </div>
 
-                        <button
-                            type="button"
-                            onClick={handleAddAction}
-                            className="px-3 py-2 text-sm font-medium rounded-lg bg-slate-800 text-white hover:bg-slate-700 transition-colors shrink-0 cursor-pointer"
-                        >
-                            + キャラを追加
-                        </button>
+                            <button
+                                type="button"
+                                onClick={handleAddAction}
+                                className="px-3 py-2 text-sm font-medium rounded-lg bg-slate-800 text-white hover:bg-slate-700 transition-colors shrink-0 cursor-pointer"
+                            >
+                                + キャラを追加
+                            </button>
+                        </div>
                     </div>
-                </div>
+                </>
             )}
 
-            {charasInWork.length === 0 ? (
+            {displayCharas.length === 0 ? (
                 <p className="text-sm text-slate-400">登録されているキャラクターはいません</p>
             ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                    {charasInWork.map((char, index) => {
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 w-full">
+                    {displayCharas.map((char, index) => {
                         const thumbUrl =
                             Array.isArray(char.image_urls) && char.image_urls.length > 0 && char.image_urls[0]
                                 ? char.image_urls[0]
                                 : '/no-image.png';
 
                         const canNavigate = readonly && Boolean(char.id);
+                        const rawKana = char.kana ?? '';
+                        const shouldShowKana = rawKana !== '' && rawKana !== char.name;
 
                         return (
                             <div
                                 key={char.tempKey || char.id || index}
                                 onClick={() => handleCardClick(char)}
-                                className={`relative rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm transition-all flex items-center gap-3 ${
+                                className={`relative h-20 sm:h-24 rounded-xl border border-slate-200 bg-white p-1 px-2 shadow-sm transition-all flex items-stretch gap-3 overflow-hidden ${
                                     canNavigate
-                                        ? 'hover:border-indigo-400 hover:shadow-md cursor-pointer'
+                                        ? 'hover:border-slate-400 hover:shadow-md cursor-pointer'
                                         : 'cursor-default'
                                 }`}
                             >
@@ -170,13 +183,17 @@ export default function WorkCharacterSection({
                                 <img
                                     src={thumbUrl}
                                     alt={char.name}
-                                    className="w-12 h-12 rounded-lg object-cover bg-slate-100 border border-slate-200 shrink-0"
+                                    className="w-24 sm:w-28 h-full object-cover bg-slate-100 shrink-0"
                                 />
-                                <div className="min-w-0 flex-1 pr-4">
-                                    <p className="text-sm font-bold text-slate-800 truncate">{char.name}</p>
-                                    <p className="text-xs text-slate-400 truncate">
-                                        {char.kana || 'ふりがな未設定'}
+                                <div className="min-w-0 flex-1 flex flex-col justify-center px-2">
+                                    <p className="text-sm sm:text-base font-medium text-slate-800 truncate">
+                                        {char.name}
                                     </p>
+                                    {shouldShowKana && (
+                                        <p className="text-xs text-slate-500 truncate mt-0.5">
+                                            {rawKana}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                         );
@@ -218,6 +235,6 @@ export default function WorkCharacterSection({
                     setPendingNewCharaName(null);
                 }}
             />
-        </fieldset>
+        </div>
     );
 }

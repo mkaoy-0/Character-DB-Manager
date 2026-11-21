@@ -356,7 +356,7 @@ function CreateWorkForm() {
                     <div className="mt-8">
                         {styleDesign.headingStyle('登場キャラクター')}
 
-                        <div className="mt-4 ml-4 max-w-2xl">
+                        <div className="mt-4 ml-4">
                             <WorkCharacterSection
                                 readonly={false}
                                 allCharasIdName={allCharasIdName}
