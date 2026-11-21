@@ -15,6 +15,7 @@ import LogoUploader from "@/app/works/components/LogoUploader";
 import GlossaryAccordion from "@/app/works/components/GlossaryAccordion";
 import { formatReleaseDate } from '@/app/works/utils/releaseDateUtils';
 import { formatDateTime } from "@/app/characters/utils/dateUtils";
+import FloatingActionBar from '@/app/components/FloatingActionBar';
 
 function _ShowWorkDetail() {
     const router = useRouter();
@@ -257,33 +258,32 @@ function _ShowWorkDetail() {
             {/* ============================== */}
             {/* 右下に常時追従するフローティングメニュー */}
             {/* ============================== */}
-            <div className="fixed bottom-6 right-6 z-50 flex items-center gap-1.5 bg-white/90 backdrop-blur-md px-3 py-2 rounded-full shadow-xl border border-slate-200 transition-all hover:shadow-2xl">
-                <button
-                    type="button"
-                    onClick={GoToEditPage}
-                    className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"
-                    title="編集する"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
-                    <span className="hidden sm:inline">編集</span>
-                </button>
-
-                <div className="w-[1px] h-4 bg-slate-200" />
-
-                <button
-                    type="button"
-                    onClick={BackToWorksPage}
-                    className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"
-                    title="作品一覧に戻る"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                    </svg>
-                    <span className="hidden sm:inline">一覧</span>
-                </button>
-            </div>
+            <FloatingActionBar
+                items={[
+                    {
+                        id: 'edit',
+                        label: '編集',
+                        title: '編集する',
+                        onClick: GoToEditPage,
+                        icon: (
+                            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                        ),
+                    },
+                    {
+                        id: 'list',
+                        label: '一覧',
+                        title: '作品一覧に戻る',
+                        onClick: BackToWorksPage,
+                        icon: (
+                            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                            </svg>
+                        ),
+                    },
+                ]}
+            />
         </main>
     );
 }
