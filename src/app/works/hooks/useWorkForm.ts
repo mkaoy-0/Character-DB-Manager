@@ -30,6 +30,9 @@ export function useWorkForm(workId: string | null) {
 
     const [image_urls, setImage_urls] = useState<string[]>([]);
 
+    const [created_at, setCreated_at] = useState<string>();
+    const [updated_at, setUpdated_at] = useState<string>();
+
     /// JSONB (glossary) 
     // 送信直前にオブジェクト形式に組み立てる
     //const glossaryObj = glossaryTerm ? { [glossaryTerm]: glossaryDesc } : {};
@@ -158,6 +161,10 @@ export function useWorkForm(workId: string | null) {
         glossaryList,
         setGlossaryList,
         custom_keysArray,
+        created_at,
+        setCreated_at,
+        updated_at,
+        setUpdated_at,
         handleChange,
         handleChangeCustomKeys,
         handleAddGlossaryRow,

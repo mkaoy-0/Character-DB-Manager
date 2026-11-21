@@ -17,6 +17,8 @@ export function useFetchWork(workId: string | null) {
         setFormData: Function,
         setDefault_custom_keys: Function,
         setImage_urls: Function,
+        setCreated_at: Function,
+        setUpdated_at: Function,
         setGlossaryList: Function
     ) => {
         if (!workId) return;
@@ -41,6 +43,14 @@ export function useFetchWork(workId: string | null) {
 
                 if (data.image_urls) {
                     setImage_urls(data.image_urls);
+                }
+
+                if (data.created_at) {
+                    setCreated_at(data.created_at);
+                }
+
+                if (data.updated_at) {
+                    setUpdated_at(data.updated_at);
                 }
 
                 if (data.glossary) {

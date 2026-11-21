@@ -22,6 +22,8 @@ export function useWorkEdit() {
             workForm.setFormData,
             workForm.setDefault_custom_keys,
             workForm.setImage_urls,
+            workForm.setCreated_at,
+            workForm.setUpdated_at,
             workForm.setGlossaryList
         );
     }, [workId]);
@@ -37,6 +39,8 @@ export function useWorkEdit() {
         glossaryList: workForm.glossaryList,
         image_urls: workForm.image_urls,
         setImage_urls: workForm.setImage_urls,
+        created_at: workForm.created_at,
+        updated_at: workForm.updated_at,
         allCharasIdName: fetchWork.allCharasIdName,
         isLoading: fetchWork.isLoading,
         draftCharas: characterSubmit.draftCharas,

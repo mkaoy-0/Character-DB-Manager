@@ -58,8 +58,9 @@ export function useCharacterSubmit({ initialCharas }: UseCharacterSubmitProps) {
         });
     };
 
-    // 新規キャラをドラフトリストに追加（createPage の有無を指定）
-    const addNewCharacter = (name: string, createPage: boolean) => {
+    // 新規キャラをドラフトリストに追加（createPage は既定で true）
+    // もうcreatePage使ってないから消してもOK
+    const addNewCharacter = (name: string, createPage: boolean = true) => {
         const trimmed = name.trim();
         if (!trimmed) return;
         setDraftCharas((prev) => [

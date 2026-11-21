@@ -13,6 +13,8 @@ import WorkCharacterSection from "@/app/works/components/WorkCharacterSection";
 import ImageGallery from "@/app/characters/components/imageGallery";
 import LogoUploader from "@/app/works/components/LogoUploader";
 import GlossaryAccordion from "@/app/works/components/GlossaryAccordion";
+import { formatReleaseDate } from '@/app/works/utils/releaseDateUtils';
+import { formatDateTime } from "@/app/characters/utils/dateUtils";
 
 function _ShowWorkDetail() {
     const router = useRouter();
@@ -22,6 +24,8 @@ function _ShowWorkDetail() {
         formData,
         glossaryList,
         image_urls,
+        created_at,
+        updated_at,
         allCharasIdName,
         draftCharas,
         isLoading,
@@ -66,9 +70,9 @@ function _ShowWorkDetail() {
                     )}
                 </div>
             </div>
-            <div className="mt-1 ml-6">
-                <p className={`${styleDesign.profilePStyle} text-xs text-gray-500`}>
-                    発足日：{formData.release_date && formData.release_date.trim() !== "" ? formData.release_date : "-"}
+            <div className="mt-3 ml-1">
+                <p className={`${styleDesign.profilePStyle} text-sm text-gray-500 italic`}>
+                    🏳 発足日：{formatReleaseDate(formData.release_date)}
                 </p>
             </div>
         </div>
@@ -214,9 +218,9 @@ function _ShowWorkDetail() {
                             readonly={true}
                             allCharasIdName={allCharasIdName}
                             charasInWork={draftCharas}
-                            onAddExistingCharacter={() => {}}
-                            onAddNewCharacter={() => {}}
-                            onRemoveCharacter={() => {}}
+                            onAddExistingCharacter={() => { }}
+                            onAddNewCharacter={() => { }}
+                            onRemoveCharacter={() => { }}
                             goToCharaEditPage={GoToCharaDetailPage}
                         />
                     </div>
@@ -225,9 +229,9 @@ function _ShowWorkDetail() {
                 {/* ============================== */}
                 {/* サブ画像（空なら見出しごと非表示） */}
                 {/* ============================== */}
-                {image_urls.length > 0 && (
+                {image_urls.length > 1 && (
                     <div className="mt-8">
-                        {styleDesign.headingStyle('画像', undefined, {
+                        {styleDesign.headingStyle('ギャラリー', undefined, {
                             backgroundColor: '#94a3b8'
                         })}
                         <div className="mt-4 ml-6">
@@ -240,6 +244,13 @@ function _ShowWorkDetail() {
                         </div>
                     </div>
                 )}
+
+                {/* 更新作成日時 */}
+                <div className="mt-8 pt-3 border-t border-gray-100 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400">
+                    <span>更新：{formatDateTime(updated_at)}</span>
+                    <span className="text-gray-300">/</span>
+                    <span>作成：{formatDateTime(created_at)}</span>
+                </div>
 
             </div>
 
