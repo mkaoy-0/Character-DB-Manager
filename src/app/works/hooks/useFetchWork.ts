@@ -5,7 +5,11 @@ import * as workService from "@/app/services/workService";
 
 export function useFetchWork(workId: string | null) {
     // 作品に登場するキャラ一覧
-    const [charasInWork, setCharasInWork] = useState<{ id: string; name: string; custom_fields: Record<string, string> }[]>([]);
+    const [charasInWork, setCharasInWork] = useState<{ id: string; name: string; custom_fields: Record<string, string>; image_urls: string[] }[]>([]);
+
+    // 全キャラ
+    const [allCharasIdName, setAllCharasIdName] = useState<any[]>([]);
+
     // LoadingUI設定用
     const [isLoading, setIsLoading] = useState(false);
 
@@ -18,9 +22,10 @@ export function useFetchWork(workId: string | null) {
         if (!workId) return;
         setIsLoading(true);
         try {
-            const [data, workData] = await Promise.all([
+            const [data, workData, summaryData] = await Promise.all([
                 workService.fetchWorkDataById(workId),
-                workService.fetchCharasByWork(workId)
+                workService.fetchCharasByWork(workId),
+                workService.fetchAllCharaOfIdName()
             ]);
             // 作品データが取得できた場合、フォームにセット
             if (data) {
@@ -35,7 +40,7 @@ export function useFetchWork(workId: string | null) {
                 }
 
                 if (data.image_urls) {
-                    setImage_urls(data.image_urls.join(','));
+                    setImage_urls(data.image_urls);
                 }
 
                 if (data.glossary) {
@@ -66,6 +71,13 @@ export function useFetchWork(workId: string | null) {
                
                 setCharasInWork(extractedCharacters);
             }
+
+            // 全キャラ取得
+            if (summaryData) {
+                setAllCharasIdName(summaryData);
+            }
+
+            console.log("data:", data);
         } catch (error) {
             alert("作品情報取得エラー");
         } finally {
@@ -75,6 +87,7 @@ export function useFetchWork(workId: string | null) {
 
     return {
         charasInWork,
+        allCharasIdName,
         isLoading,
         setIsLoading,
         fetchWorkData,

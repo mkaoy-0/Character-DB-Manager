@@ -19,6 +19,7 @@ export function useWorkForm(workId: string | null) {
         synopsis: '',
         details: '',
         overview: '',
+        logo: '',
     });
 
     // 配列
@@ -27,8 +28,7 @@ export function useWorkForm(workId: string | null) {
     const trimArray = splitArray.map(k => k.trim()); // 前後の余計なスペース削除
     const custom_keysArray = trimArray.filter(k => k !== ''); // 空じゃなければ配列に入れる
     
-    const [image_urls, setImage_urls] = useState<string>('');
-    const imageArray = image_urls.split(',').map(k => k.trim()).filter(k => k !== '');
+    const [image_urls, setImage_urls] = useState<string[]>([]);
 
     /// JSONB (glossary) 
     // 送信直前にオブジェクト形式に組み立てる
@@ -89,7 +89,7 @@ export function useWorkForm(workId: string | null) {
         const updateData = {
             ...formData,
             default_custom_keys: custom_keysArray,
-            image_urls: imageArray,
+            image_urls: image_urls,
             glossary: glossaryObj,
         };
         try {
@@ -123,6 +123,7 @@ export function useWorkForm(workId: string | null) {
         setFormData,
         default_custom_keys,
         setDefault_custom_keys,
+        image_urls,
         setImage_urls,
         glossaryList,
         setGlossaryList,

@@ -1,18 +1,22 @@
 'use client';
 
 import { useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useFetchWork } from "./useFetchWork";
 import { useWorkForm } from "./useWorkForm";
 import { useCharacterSubmit } from "./useCharacterSubmit";
 
 export function useWorkEdit() {
-    const searchParams = useSearchParams(); // URL解析用
-    const workId = searchParams.get('id'); // URLから?id=xxxの値を取り出す
+    const params = useParams();
+    const searchParams = useSearchParams();
+
+    const rawParamId = params?.id;
+    const paramId = Array.isArray(rawParamId) ? rawParamId[0] : rawParamId;
+    const workId = paramId ?? searchParams.get('id');
 
     // フォーム関連
     const workForm = useWorkForm(workId);
-    
+
     // データ取得関連
     const fetchWork = useFetchWork(workId);
 
@@ -38,12 +42,17 @@ export function useWorkEdit() {
         ),
     });
 
+    console.log("workId:", workId);
+
     return {
         workId,
         formData: workForm.formData,
         default_custom_keys: workForm.default_custom_keys,
         glossaryList: workForm.glossaryList,
+        image_urls: workForm.image_urls,
+        setImage_urls: workForm.setImage_urls,
         charasInWork: fetchWork.charasInWork,
+        allCharasIdName: fetchWork.allCharasIdName,
         isLoading: fetchWork.isLoading,
         newCharaName: characterSubmit.newCharaName,
         setNewCharaName: characterSubmit.setNewCharaName,

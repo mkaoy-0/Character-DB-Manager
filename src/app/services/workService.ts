@@ -27,7 +27,7 @@ export async function fetchCharasByWork(workId: string) {
         .select(`
             *,
             character_works (
-                characters(id, name, custom_fields)
+                characters(id, name, custom_fields, image_urls)
             )
         `)
         .eq('id', workId)
@@ -38,6 +38,20 @@ export async function fetchCharasByWork(workId: string) {
     }
     return data;
 }
+
+
+// 全キャラ取得（紐づけ時の検索候補表示用）
+export async function fetchAllCharaOfIdName() {
+    const { data, error } = await supabase
+        .from('characters')
+        .select('id, name, kana');
+    if (error) {
+        console.error("全キャラ取得エラー:", error.message);
+        throw error;
+    }
+    return data;
+}
+
 
 // ---------------
 // 全取得
