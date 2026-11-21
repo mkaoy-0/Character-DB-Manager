@@ -11,7 +11,7 @@ import LoadingScreen from "@/app/components/LoadingScreen";
 import * as styleDesign from "@/app/characters/components/styleDesign"
 import { formatBirthday } from "../utils/birthdayUtils";
 import WorkTagPicker from "@/app/characters/components/workTagPicker";
-import ImageUploader from "@/app/characters/components/imageGallery";
+import ImageUploader from "@/app/components/ImageGallery";
 import FullbodyUploader from "@/app/characters/components/fullbodyUploader";
 import RelationshipList from "@/app/characters/components/RelationshipList";
 import ColorPicker from "@/app/characters/components/colorPicker";

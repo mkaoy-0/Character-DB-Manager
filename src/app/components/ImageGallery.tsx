@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useImageUpload } from '@/hooks/useImageUpload';
-import ConfirmModal from '@/app/characters/components/ConfirmModal'; // 共通の確認モーダル
+import ConfirmModal from '@/app/components/ConfirmModal'; // 共通の確認モーダル
 
 interface ImageGalleryProps {
     mode?: 'main' | 'sub';

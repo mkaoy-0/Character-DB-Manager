@@ -10,7 +10,7 @@ import LoadingScreen from "@/app/components/LoadingScreen";
 
 import * as styleDesign from "@/app/characters/components/styleDesign";
 import WorkCharacterSection from "@/app/works/components/WorkCharacterSection";
-import ImageGallery from "@/app/characters/components/imageGallery";
+import ImageGallery from "@/app/components/ImageGallery";
 import LogoUploader from "@/app/works/components/LogoUploader";
 import GlossaryAccordion from "@/app/works/components/GlossaryAccordion";
 import { formatReleaseDate } from '@/app/works/utils/releaseDateUtils';

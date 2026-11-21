@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { RelationshipSet } from '@/app/types/dataTypes';
-import ConfirmModal from './ConfirmModal';
+import ConfirmModal from '../../components/ConfirmModal';
 import { getContrastTextColor } from './colorPicker';
 
 // 追加：キャラクター情報の型（RelationshipAddModalと同じ定義など）

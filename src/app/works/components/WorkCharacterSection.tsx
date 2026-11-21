@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useCharacterSearch } from '@/app/works/hooks/useCharacterSearch';
 import type { CandidateCharacter, DraftWorkCharacter } from '@/app/works/hooks/useCharacterSubmit';
-import ConfirmModal from '@/app/characters/components/ConfirmModal';
+import ConfirmModal from '@/app/components/ConfirmModal';
 
 interface WorkCharacterSectionProps {
     readonly?: boolean;

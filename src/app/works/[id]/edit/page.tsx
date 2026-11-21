@@ -7,7 +7,7 @@ import { useWorkEdit } from "../../hooks/useWorkEdit";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { useShortcutSave } from "@/hooks/useShortcutSave";
 import LogoUploader from "../../components/LogoUploader";
-import ImageGallery from "@/app/characters/components/imageGallery";
+import ImageGallery from "@/app/components/ImageGallery";
 import WorkCharacterSection from "../../components/WorkCharacterSection";
 
 import LoadingScreen from "@/app/components/LoadingScreen";

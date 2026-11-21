@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useImageUpload } from '@/hooks/useImageUpload';
-import ConfirmModal from '@/app/characters/components/ConfirmModal';
+import ConfirmModal from '@/app/components/ConfirmModal';
 
 interface LogoUploaderProps {
     imageUrl?: string | null;

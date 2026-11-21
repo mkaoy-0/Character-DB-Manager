@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import ConfirmModal from './ConfirmModal';
+import ConfirmModal from '../../components/ConfirmModal';
 import { getContrastTextColor } from './colorPicker';
 
 interface Work {
