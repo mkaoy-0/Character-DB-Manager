@@ -11,7 +11,7 @@ import LoadingScreen from "@/app/components/LoadingScreen";
 import * as styleDesign from "@/app/characters/components/styleDesign"
 import { formatBirthday } from "../utils/birthdayUtils";
 import WorkTagPicker from "@/app/characters/components/workTagPicker";
-import ImageUploader from "@/app/components/ImageGallery";
+import ImageGallery from "@/app/components/ImageGallery";
 import FullbodyUploader from "@/app/characters/components/fullbodyUploader";
 import RelationshipList from "@/app/characters/components/RelationshipList";
 import ColorPicker from "@/app/characters/components/colorPicker";
@@ -107,7 +107,7 @@ function _ShowCharaForm() {
                         className={styleDesign.mainImageStyle}
                     />
                 ) : (
-                    <ImageUploader
+                    <ImageGallery
                         mode="main"
                         initialUrls={image_urls}
                         readonly={true}
@@ -334,7 +334,7 @@ function _ShowCharaForm() {
                             backgroundColor: currentBgThemeColor(formData.theme_category)
                         })}
                         <div className="mt-4 ml-6">
-                            <ImageUploader
+                            <ImageGallery
                                 mode="sub"
                                 initialUrls={image_urls}
                                 readonly={true}

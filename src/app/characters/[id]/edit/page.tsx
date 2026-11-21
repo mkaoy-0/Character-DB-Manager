@@ -3,7 +3,6 @@
 'use client';
 
 import { useState, useEffect, useRef, Suspense } from "react";
-import { createPortal } from "react-dom"; // 追加
 import { useRouter } from "next/navigation";
 import { useCharaEdit } from "@/app/characters/hooks/useCharaEdit";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
