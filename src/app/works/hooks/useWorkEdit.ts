@@ -14,13 +14,9 @@ export function useWorkEdit() {
     const paramId = Array.isArray(rawParamId) ? rawParamId[0] : rawParamId;
     const workId = paramId ?? searchParams.get('id');
 
-    // フォーム関連
     const workForm = useWorkForm(workId);
-
-    // データ取得関連
     const fetchWork = useFetchWork(workId);
 
-    // 編集対象の作品を表示 (useEffectをここで一括管理)
     useEffect(() => {
         fetchWork.fetchWorkData(
             workForm.setFormData,
@@ -30,19 +26,9 @@ export function useWorkEdit() {
         );
     }, [workId]);
 
-    // キャラ追加関連
     const characterSubmit = useCharacterSubmit({
-        workId,
-        custom_keysArray: workForm.custom_keysArray,
-        onSuccess: () => fetchWork.fetchWorkData(
-            workForm.setFormData,
-            workForm.setDefault_custom_keys,
-            workForm.setImage_urls,
-            workForm.setGlossaryList
-        ),
+        initialCharas: fetchWork.charasInWork,
     });
-
-    console.log("workId:", workId);
 
     return {
         workId,
@@ -51,17 +37,17 @@ export function useWorkEdit() {
         glossaryList: workForm.glossaryList,
         image_urls: workForm.image_urls,
         setImage_urls: workForm.setImage_urls,
-        charasInWork: fetchWork.charasInWork,
         allCharasIdName: fetchWork.allCharasIdName,
         isLoading: fetchWork.isLoading,
-        newCharaName: characterSubmit.newCharaName,
-        setNewCharaName: characterSubmit.setNewCharaName,
+        draftCharas: characterSubmit.draftCharas,
+        addExistingCharacter: characterSubmit.addExistingCharacter,
+        addNewCharacter: characterSubmit.addNewCharacter,
+        removeDraftCharacter: characterSubmit.removeDraftCharacter,
         handleChange: workForm.handleChange,
         handleChangeCustomKeys: workForm.handleChangeCustomKeys,
         handleAddGlossaryRow: workForm.handleAddGlossaryRow,
         handleGlossaryChange: workForm.handleGlossaryChange,
-        handleSubmit: (e: React.FormEvent<HTMLFormElement>) => workForm.handleSubmit(e, fetchWork.charasInWork, fetchWork.setIsLoading),
-        handleCharacterSubmit: characterSubmit.handleCharacterSubmit,
-        handleSelectExistingCharacter: characterSubmit.handleSelectExistingCharacter,
+        handleSubmit: (e: React.FormEvent<HTMLFormElement>, charasToSave = characterSubmit.draftCharas) =>
+            workForm.handleSubmit(e, charasToSave, fetchWork.setIsLoading),
     };
 }

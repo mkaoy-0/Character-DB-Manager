@@ -1,13 +1,6 @@
 'use client';
 
-import { useState } from "react";
-import * as workService from "@/app/services/workService";
-
-type UseCharacterSubmitProps = {
-    workId: string | null;
-    custom_keysArray: string[];
-    onSuccess: () => void | Promise<void>;
-};
+import { useState, useEffect } from "react";
 
 export type CandidateCharacter = {
     id: string;
@@ -15,66 +8,84 @@ export type CandidateCharacter = {
     kana?: string | null;
 };
 
-export function useCharacterSubmit({ workId, custom_keysArray, onSuccess }: UseCharacterSubmitProps) {
-    const [newCharaName, setNewCharaName] = useState<string>('');
+export type DraftWorkCharacter = {
+    id: string | null;
+    tempKey: string;
+    name: string;
+    kana?: string | null;
+    custom_fields?: Record<string, string>;
+    image_urls?: string[] | null;
+    createPage?: boolean;
+};
 
-    // 候補クリックで既存キャラを紐づける
-    const handleSelectExistingCharacter = async (chara: CandidateCharacter) => {
-        if (!workId) return;
+type UseCharacterSubmitProps = {
+    initialCharas: any[];
+};
 
-        try {
-            const result = await workService.checkExistingCharaByName(chara.name);
-            const targetCharaId = result.existingChara?.id ?? chara.id;
-            const existingCustomFields: Record<string, string> = result.existingChara?.custom_fields || {};
+export function useCharacterSubmit({ initialCharas }: UseCharacterSubmitProps) {
+    const [draftCharas, setDraftCharas] = useState<DraftWorkCharacter[]>([]);
 
-            await workService.updateCharaCustomFieldByWorkPage(
-                targetCharaId,
-                existingCustomFields,
-                custom_keysArray
-            );
-            await workService.insertChara_WorkByworkId(workId, targetCharaId);
+    useEffect(() => {
+        const mapped: DraftWorkCharacter[] = (initialCharas || []).map((c: any, idx: number) => ({
+            id: c.id ?? null,
+            tempKey: c.id ? `existing-${c.id}` : `init-${idx}-${c.name}`,
+            name: c.name,
+            kana: c.kana ?? null,
+            custom_fields: c.custom_fields ?? {},
+            image_urls: c.image_urls ?? null,
+            createPage: Boolean(c.id),
+        }));
+        setDraftCharas(mapped);
+    }, [initialCharas]);
 
-            setNewCharaName('');
-            await onSuccess();
-        } catch (error: any) {
-            console.error("既存キャラ紐づけエラー:", error.message);
-            alert("キャラクターの紐づけに失敗");
-        }
+    // 既存キャラをドラフトリストに追加
+    const addExistingCharacter = (chara: CandidateCharacter) => {
+        setDraftCharas((prev) => {
+            const exists = prev.some((item) => item.id && item.id === chara.id);
+            if (exists) return prev;
+            return [
+                ...prev,
+                {
+                    id: chara.id,
+                    tempKey: `chara-${chara.id}`,
+                    name: chara.name,
+                    kana: chara.kana ?? null,
+                    custom_fields: {},
+                    image_urls: null,
+                    createPage: true,
+                },
+            ];
+        });
     };
 
-    // キャラ追加（既存のまま）
-    const handleCharacterSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!newCharaName.trim() || !workId) return;
+    // 新規キャラをドラフトリストに追加（createPage の有無を指定）
+    const addNewCharacter = (name: string, createPage: boolean) => {
+        const trimmed = name.trim();
+        if (!trimmed) return;
+        setDraftCharas((prev) => [
+            ...prev,
+            {
+                id: null,
+                tempKey: `${createPage ? 'new' : 'temp'}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                name: trimmed,
+                kana: null,
+                custom_fields: {},
+                image_urls: null,
+                createPage,
+            },
+        ]);
+    };
 
-        try {
-            const result = await workService.checkExistingCharaByName(newCharaName);
-            if (!result.success) return;
-
-            let targetCharaId = result.existingChara?.id;
-            let existingCustomFields: Record<string, string> = result.existingChara?.custom_fields || {};
-
-            if (!targetCharaId) {
-                const newChara = await workService.createNewCharaFromWorkPage(newCharaName, custom_keysArray);
-                targetCharaId = newChara.id;
-            } else {
-                await workService.updateCharaCustomFieldByWorkPage(targetCharaId, existingCustomFields, custom_keysArray);
-            }
-
-            await workService.insertChara_WorkByworkId(workId, targetCharaId);
-
-            setNewCharaName('');
-            await onSuccess();
-        } catch (error: any) {
-            console.error("キャラ追加エラー:", error.message);
-            alert("キャラの追加に失敗");
-        }
+    // ドラフトリストから削除
+    const removeDraftCharacter = (index: number) => {
+        setDraftCharas((prev) => prev.filter((_, idx) => idx !== index));
     };
 
     return {
-        newCharaName,
-        setNewCharaName,
-        handleCharacterSubmit,
-        handleSelectExistingCharacter,
+        draftCharas,
+        setDraftCharas,
+        addExistingCharacter,
+        addNewCharacter,
+        removeDraftCharacter,
     };
 }

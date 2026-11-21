@@ -181,3 +181,15 @@ export async function insertChara_WorkByworkId(workId: string, charaId: string) 
     }
     return data;
 }
+
+// 中間テーブル削除
+export async function deleteChara_WorksByWorkId(workId: string) {
+    const { error } = await supabase
+        .from('character_works')
+        .delete()
+        .eq('work_id', workId);
+    if (error) {
+        console.error("作品紐づけ削除エラー:", error.message);
+        throw error;
+    }
+}

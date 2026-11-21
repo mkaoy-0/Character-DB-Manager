@@ -27,7 +27,7 @@ export function useWorkForm(workId: string | null) {
     const splitArray = default_custom_keys.split('、');
     const trimArray = splitArray.map(k => k.trim()); // 前後の余計なスペース削除
     const custom_keysArray = trimArray.filter(k => k !== ''); // 空じゃなければ配列に入れる
-    
+
     const [image_urls, setImage_urls] = useState<string[]>([]);
 
     /// JSONB (glossary) 
@@ -59,7 +59,7 @@ export function useWorkForm(workId: string | null) {
     const handleAddGlossaryRow = () => {
         setGlossaryList([
             ...glossaryList,
-            { term: '', description: ''} // 新しい空っぽの行を1個追加
+            { term: '', description: '' } // 新しい空っぽの行を1個追加
         ]);
     }
     // 行の文字が書き換わったときの処理
@@ -76,46 +76,76 @@ export function useWorkForm(workId: string | null) {
                 acc[item.term] = item.description; // 箱に追加する
             }
             return acc;
-        }, 
+        },
         {} as Record<string, string> // 初期値は空の辞書型オブジェクト
     );
 
     // =============================
     // Submitした（編集完了ボタンが押された）ときの処理
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>, charasInWork: any[], setIsLoading: Function) => {
-        e.preventDefault(); // フォームのデフォルトの送信動作（リロード）をキャンセルする
-
+    const handleSubmit = async (
+        e: React.FormEvent<HTMLFormElement>,
+        charasInWork: any[],
+        setIsLoading: Function
+    ) => {
+        e.preventDefault();
         if (!workId) return;
+
         const updateData = {
             ...formData,
             default_custom_keys: custom_keysArray,
             image_urls: image_urls,
             glossary: glossaryObj,
         };
+
         try {
             setIsLoading(true);
             await workService.updateWork(workId, updateData);
+
+            // 1. ページ作成あり（createPage === true）の新規キャラをDB作成してID確定
+            const resolvedCharas = await Promise.all(
+                (charasInWork || []).map(async (chara: any) => {
+                    if (!chara.id && chara.createPage) {
+                        const created = await workService.createNewCharaFromWorkPage(
+                            chara.name,
+                            custom_keysArray
+                        );
+                        return {
+                            ...chara,
+                            id: created.id,
+                            custom_fields: chara.custom_fields ?? {},
+                        };
+                    }
+                    return chara;
+                })
+            );
+            // 2. IDを持つキャラのカスタム項目を更新（追加のみ）
+            for (const chara of resolvedCharas) {
+                if (!chara.id) continue;
+                const currentFields: Record<string, string> = chara.custom_fields || {};
+                try {
+                    await workService.updateCharaCustomFieldByWorkPage(
+                        chara.id,
+                        currentFields,
+                        custom_keysArray
+                    );
+                } catch (error) {
+                    alert("キャラのカスタム項目更新エラー");
+                }
+            }
+
+            // 3. 中間テーブルを一度全削除してから、IDを持つキャラを再登録
+            await workService.deleteChara_WorksByWorkId(workId);
+            for (const chara of resolvedCharas) {
+                if (!chara.id) continue;
+                await workService.insertChara_WorkByworkId(workId, chara.id);
+            }
+
+            console.log("作品情報・キャラ紐づけの一括保存完了！");
         } catch (error) {
             alert("作品情報の保存エラー");
         } finally {
             setIsLoading(false);
         }
-
-        // ------------
-        // 紐づいているキャラのカスタム項目も更新（追加のみ）
-        if (charasInWork && charasInWork.length > 0) {
-            // 新しいデフォルト項目が足りてなければ追加
-            for (const chara of charasInWork) {
-                const currentFields: Record<string, string> = chara.custom_fields || {};
-                try {
-                    await workService.updateCharaCustomFieldByWorkPage(chara.id, currentFields, custom_keysArray);
-                } catch (error) {
-                    alert("キャラのカスタム項目更新エラー")
-                }
-            }
-        }
-        
-        console.log("作品情報の保存と、紐づくキャラのカスタム項目更新（追加のみ）完了！");
     };
 
     return {

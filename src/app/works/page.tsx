@@ -50,7 +50,7 @@ export default function WorksPage() {
     // 既存の作品をクリックしたとき
     const handleEditWork = (id: string) => {
        // router.push(`/works/create?id=${id}`);
-        router.push(`/works/${id}/edit`);
+        router.push(`/works/${id}`);
     };
 
     // ====================

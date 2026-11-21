@@ -27,18 +27,17 @@ function CreateWorkForm() {
         glossaryList,
         image_urls,
         setImage_urls,
-        charasInWork,
         allCharasIdName,
         isLoading,
-        newCharaName,
-        setNewCharaName,
+        draftCharas,
+        addExistingCharacter,
+        addNewCharacter,
+        removeDraftCharacter,
         handleChange,
         handleChangeCustomKeys,
         handleAddGlossaryRow,
         handleGlossaryChange,
         handleSubmit,
-        handleCharacterSubmit,
-        handleSelectExistingCharacter,
     } = useWorkEdit();
 
     // SSR対策用（Portal用）
@@ -65,7 +64,7 @@ function CreateWorkForm() {
     useEffect(() => {
         if (isInitialMount.current || isLoading) return;
         setIsDirty(true);
-    }, [formData, default_custom_keys, glossaryList, charasInWork]);
+    }, [formData, default_custom_keys, glossaryList, draftCharas]);
 
     const {
         showLeaveConfirmModal,
@@ -214,7 +213,7 @@ function CreateWorkForm() {
         return () => {
             window.removeEventListener('resize', adjustHeights);
         };
-    }, [formData, glossaryList, charasInWork]);
+    }, [formData, glossaryList, draftCharas]);
 
     // ==============================
     // ヘッダーパーツ（タイトル・ふりがな・概要）
@@ -358,53 +357,13 @@ function CreateWorkForm() {
                         {styleDesign.headingStyle('登場キャラクター')}
 
                         <div className="mt-4 ml-4 max-w-2xl">
-                            {/*
-                            <div className="flex flex-wrap items-center gap-2 mb-4">
-                                <input
-                                    type="text"
-                                    placeholder="新しいキャラクター名"
-                                    value={newCharaName}
-                                    onChange={(e) => setNewCharaName(e.target.value)}
-                                    className={styleDesign.profileInputStyle}
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        const syntheticEvent = { preventDefault: () => { } } as React.FormEvent<HTMLFormElement>;
-                                        handleCharacterSubmit(syntheticEvent);
-                                    }}
-                                    className="px-4 py-2 rounded-lg text-xs font-bold bg-slate-800 text-white shadow-sm transition-all hover:opacity-90 cursor-pointer"
-                                >
-                                    + キャラを追加
-                                </button>
-                            </div>
-                            {charasInWork.length === 0 ? (
-                                <p className={`${styleDesign.profilePStyle} text-sm text-gray-500`}>
-                                    登録されているキャラクターはいません
-                                </p>
-                            ) : (
-                                <ul className="flex flex-col gap-2">
-                                    {charasInWork.map((char) => (
-                                        <li key={char.id}>
-                                            <button
-                                                type="button"
-                                                onClick={() => GoToCharaEditPage(char.id)}
-                                                className="text-left text-blue-600 font-medium underline hover:opacity-75 transition-opacity cursor-pointer"
-                                            >
-                                                {char.name}
-                                            </button>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                            */}
                             <WorkCharacterSection
-                                newCharaName={newCharaName}
-                                setNewCharaName={setNewCharaName}
-                                handleCharacterSubmit={handleCharacterSubmit}
-                                handleSelectExistingCharacter={handleSelectExistingCharacter}
+                                readonly={false}
                                 allCharasIdName={allCharasIdName}
-                                charasInWork={charasInWork}
+                                charasInWork={draftCharas}
+                                onAddExistingCharacter={addExistingCharacter}
+                                onAddNewCharacter={addNewCharacter}
+                                onRemoveCharacter={removeDraftCharacter}
                                 goToCharaEditPage={GoToCharaEditPage}
                             />
                         </div>
