@@ -60,16 +60,20 @@ export function useWorkForm(workId: string | null) {
     // JSONB (glossary) 
     // 新たな用語が追加されたとき（追加ボタンが押されたとき）
     const handleAddGlossaryRow = () => {
-        setGlossaryList([
-            ...glossaryList,
-            { term: '', description: '' } // 新しい空っぽの行を1個追加
+        setGlossaryList((prev) => [
+            { term: '', description: '' },
+            ...prev,
         ]);
-    }
+    };
     // 行の文字が書き換わったときの処理
     const handleGlossaryChange = (index: number, field: 'term' | 'description', value: string) => {
         const updatedList = [...glossaryList]; // 今のリストをコピー
         updatedList[index][field] = value; // 指定された行の指定されたフィールドを更新
         setGlossaryList(updatedList); // 更新されたリストをセット
+    };
+    // 行が削除されたときの処理
+    const handleDeleteGlossaryRow = (index: number) => {
+        setGlossaryList((prev) => prev.filter((_, idx) => idx !== index));
     };
 
     // 送信直前に、リストをオブジェクトに変換する処理
@@ -169,6 +173,7 @@ export function useWorkForm(workId: string | null) {
         handleChangeCustomKeys,
         handleAddGlossaryRow,
         handleGlossaryChange,
+        handleDeleteGlossaryRow,
         handleSubmit,
     };
 }

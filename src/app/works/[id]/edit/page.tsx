@@ -13,6 +13,7 @@ import LoadingScreen from "@/app/components/LoadingScreen";
 import * as styleDesign from "@/app/characters/components/styleDesign";
 import FloatingActionBar from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
+import ConfirmModal from "@/app/components/ConfirmModal";
 
 // 保存確認モーダルの「保存して戻る」ボタンのスタイル（後からここだけ変更可能）
 const SAVE_AND_LEAVE_BUTTON_STYLE = "bg-slate-800 text-white";
@@ -39,6 +40,7 @@ function CreateWorkForm() {
         handleChangeCustomKeys,
         handleAddGlossaryRow,
         handleGlossaryChange,
+        handleDeleteGlossaryRow,
         handleSubmit,
     } = useWorkEdit();
 
@@ -96,7 +98,7 @@ function CreateWorkForm() {
         router.push(`/characters/${id}`);
     };
 
-    // 1. 保存処理を行ってからページ遷移するカスタム送信関数
+    // 保存処理を行ってからページ遷移するカスタム送信関数
     const handleFormSubmitWithRedirect = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         try {
@@ -218,6 +220,23 @@ function CreateWorkForm() {
     }, [formData, glossaryList, draftCharas]);
 
     // ==============================
+    // 用語削除用
+    const [deletingGlossaryIndex, setDeletingGlossaryIndex] = useState<number | null>(null);
+
+    const handleConfirmDeleteGlossary = () => {
+        if (deletingGlossaryIndex === null) return;
+        handleDeleteGlossaryRow(deletingGlossaryIndex);
+        setDeletingGlossaryIndex(null);
+    };
+
+    const trimmedTerm =
+        deletingGlossaryIndex !== null
+            ? glossaryList[deletingGlossaryIndex]?.term?.trim()
+            : '';
+
+    const targetGlossaryLabel = trimmedTerm ? `「${trimmedTerm}」` : 'この用語';
+
+    // ==============================
     // ヘッダーパーツ（タイトル・ふりがな・概要）
     // ==============================
     const titlePart = (
@@ -236,11 +255,11 @@ function CreateWorkForm() {
         </div>
     );
 
-    const overviewPart = (
+    const synopsisPart = (
         <div className="ml-2">
-            {styleDesign.headingStyle('概要')}
+            {styleDesign.headingStyle('あらすじ')}
             <div className="mt-2 ml-4">
-                {renderTextArea({ name: 'overview', placeholder: '概要を入力', isLong: true })}
+                {renderTextArea({ name: 'synopsis', placeholder: 'あらすじを入力', isLong: true })}
             </div>
         </div>
     );
@@ -261,6 +280,21 @@ function CreateWorkForm() {
         </div>
     );
 
+    // 作品情報
+    const workInfoPart = (
+        <div>
+            {styleDesign.headingStyle('作品情報')}
+            <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-5 mt-4">
+                <div className={`${styleDesign.profileBlockStyle} max-w-none w-full md:col-span-2`}>
+                    {renderTextArea({ label: 'タイトル', name: 'title', placeholder: 'タイトルを入力' })}
+                    {renderTextArea({ label: 'ふりがな', name: 'kana', placeholder: 'ふりがなを入力' })}
+                    {renderTextArea({ label: '発足日', name: 'release_date', placeholder: '発足日を入力（yyyy-mm-dd）' })}
+                    {renderTextArea({ label: 'カスタム項目', value: default_custom_keys, onChange: handleChangeCustomKeys, placeholder: 'カスタム項目を入力（"、"区切り）' })}
+                </div>
+            </div>
+        </div>
+    );
+
     if (isLoading) {
         return <LoadingScreen message="作品データを読み込み中..." />;
     }
@@ -271,34 +305,39 @@ function CreateWorkForm() {
                 <div className="max-w-5xl mx-auto bg-white backdrop-blur-md rounded-3xl p-6 md:p-12 pb-24">
 
                     {/* ============================== */}
-                    {/* 第一セット：タイトル・概要 */}
+                    {/* スマホ用：タイトル → ロゴ → 作品情報 → 概要 */}
                     {/* ============================== */}
-                    <div className="flex flex-col gap-6 mb-8">
+                    <div className="flex flex-col gap-8 md:hidden mb-8">
                         {titlePart}
-                        {overviewPart}
                         {logoPart}
+                        {workInfoPart}
+                        {synopsisPart}
                     </div>
 
                     {/* ============================== */}
-                    {/* 第二セット：作品情報 */}
+                    {/* PC用 第一セット（今のまま：左タイトル・概要 / 右ロゴ） */}
                     {/* ============================== */}
-                    <div className="mt-8">
-                        {styleDesign.headingStyle('作品情報')}
-                        <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-5 mt-4">
-
-                            <div className={styleDesign.profileBlockStyle}>
-                                {renderTextArea({ label: 'タイトル', name: 'title', placeholder: 'タイトルを入力' })}
-                                {renderTextArea({ label: 'ふりがな', name: 'kana', placeholder: 'ふりがなを入力' })}
-                                {renderTextArea({ label: '発足日', name: 'release_date', placeholder: '発足日を入力（yyyy-mm-dd）' })}
-                                {renderTextArea({ label: 'カスタム項目', value: default_custom_keys, onChange: handleChangeCustomKeys, placeholder: 'カスタム項目を入力（"、"区切り）' })}
-                            </div>
+                    <div className="hidden md:grid grid-cols-2 gap-8 items-center mb-8">
+                        <div className="flex flex-col justify-center gap-6">
+                            {titlePart}
+                            {synopsisPart}
+                        </div>
+                        <div>
+                            {logoPart}
                         </div>
                     </div>
 
+                    {/* ============================== */}
+                    {/* PC用 第二セット：作品情報（スマホは上で表示済みなので非表示） */}
+                    {/* ============================== */}
+                    <div className="hidden md:block mt-8">
+                        {workInfoPart}
+                    </div>
+
                     <div className="mt-8">
-                        {styleDesign.headingStyle('あらすじ')}
+                        {styleDesign.headingStyle('概要')}
                         <div className="mt-4 ml-6">
-                            {renderTextArea({ name: 'synopsis', placeholder: 'あらすじを入力', isLong: true })}
+                            {renderTextArea({ name: 'overview', placeholder: '概要を入力', isLong: true })}
                         </div>
                     </div>
 
@@ -315,6 +354,9 @@ function CreateWorkForm() {
                     {/* ============================== */}
                     {/* 第四セット：Glossary（用語集） */}
                     {/* ============================== */}
+                    {/* ============================== */}
+                    {/* 第四セット：Glossary（用語集） */}
+                    {/* ============================== */}
                     <div className="mt-8">
                         <div className="flex items-center gap-6 mb-2">
                             {styleDesign.headingStyle('Glossary（用語）')}
@@ -328,28 +370,61 @@ function CreateWorkForm() {
                         </div>
 
                         <div className="mt-4 flex flex-col gap-4 max-w-4xl">
-                            {glossaryList.map((item, index) => (
-                                <div key={index} className={`${styleDesign.profileRowStyle} items-start`}>
-                                    <div className="w-40 shrink-0">
-                                        {renderTextArea({
-                                            value: item.term,
-                                            onChange: (e) => handleGlossaryChange(index, 'term', e.target.value),
-                                            placeholder: '用語名',
-                                            customClassName: `${styleDesign.profileLabelStyle} resize-none overflow-hidden focus:outline-none leading-tight`,
-                                        })}
-                                    </div>
+                            {glossaryList.length === 0 ? (
+                                <p className="ml-2 text-sm text-gray-400">
+                                    用語が登録されていません
+                                </p>
+                            ) : (
+                                glossaryList.map((item, index) => (
+                                    <div
+                                        key={index}
+                                        className="relative bg-slate-50/80 border border-slate-200 rounded-2xl p-5 flex flex-col gap-4"
+                                    >
+                                        <button
+                                            type="button"
+                                            onClick={() => setDeletingGlossaryIndex(index)}
+                                            aria-label="用語を削除"
+                                            title="削除する"
+                                            className="absolute top-3 right-3 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                        >
+                                            ✕
+                                        </button>
 
-                                    <div className="flex-1 min-w-0">
-                                        {renderTextArea({
-                                            value: item.description,
-                                            onChange: (e) => handleGlossaryChange(index, 'description', e.target.value),
-                                            placeholder: `${item.term || '用語'}の説明を入力`,
-                                            isLong: false,
-                                        })}
+                                        <div className="flex items-center gap-3 pr-8">
+                                            {styleDesign.squareDecoration('w-1.5 h-6 bg-slate-800')}
+                                            <div className="flex-1 min-w-0">
+                                                {renderTextArea({
+                                                    value: item.term,
+                                                    onChange: (e) => handleGlossaryChange(index, 'term', e.target.value),
+                                                    placeholder: '用語名',
+                                                    customClassName: `${styleDesign.profilePStyle} text-lg font-bold text-slate-800 pt-2 pb-1 resize-none overflow-hidden focus:outline-none leading-normal`,
+                                                })}
+                                            </div>
+                                        </div>
+
+                                        <div className="ml-4 mt-1">
+                                            {renderTextArea({
+                                                value: item.description,
+                                                onChange: (e) => handleGlossaryChange(index, 'description', e.target.value),
+                                                placeholder: `${item.term || '用語'}の説明を入力`,
+                                                isLong: true,
+                                            })}
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                ))
+                            )}
                         </div>
+
+                        <ConfirmModal
+                            isOpen={deletingGlossaryIndex !== null}
+                            title="用語の削除"
+                            message={`${targetGlossaryLabel}を削除しますか？`}
+                            confirmText="削除する"
+                            cancelText="キャンセル"
+                            onConfirm={handleConfirmDeleteGlossary}
+                            onCancel={() => setDeletingGlossaryIndex(null)}
+                            onClose={() => setDeletingGlossaryIndex(null)}
+                        />
                     </div>
 
                     {/* ============================== */}
@@ -382,8 +457,6 @@ function CreateWorkForm() {
                             />
                         </div>
                     </div>
-
-
 
                 </div>
             </form>
