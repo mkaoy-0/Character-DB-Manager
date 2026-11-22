@@ -26,7 +26,7 @@ export async function fetchCharacterById(charaId: string) {
 export async function fetchAllWorksOfDefaultCustomFields() {
     const { data, error } = await supabase
         .from('works')
-        .select('id, title, default_custom_keys');
+        .select('id, title, kana, default_custom_keys');
             
     if (error) {
         console.error("作品取得エラー:", error.message);
@@ -55,7 +55,7 @@ export async function fetchWorkIdByCharaId(charaId: string) {
 export async function fetchAllCharaOfIdNameImage() {
     const { data, error } = await supabase
         .from('characters')
-        .select('id, name, image_urls');
+        .select('id, name, kana, image_urls');
     if (error) {
         console.error("全キャラ取得エラー:", error.message);
         throw error;

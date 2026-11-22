@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import type { CandidateCharacter } from "./useCharacterSubmit";
+import { normalizeText } from "@/app/utils/normalizeTextUtils";
 
 type WorkCharaRef = {
     id: string;
@@ -26,13 +27,13 @@ export function useCharacterSearch({
     );
 
     const filteredCandidates = useMemo(() => {
-        const trimmed = searchTerm.trim().toLowerCase();
-        if (!trimmed) return [];
+        const normalizedQuery = normalizeText(searchTerm.trim());
+        if (!normalizedQuery) return [];
 
         return allCharasIdName.filter((chara) => {
             if (linkedIds.has(chara.id)) return false;
-            const nameMatch = (chara.name || '').toLowerCase().includes(trimmed);
-            const kanaMatch = (chara.kana || '').toLowerCase().includes(trimmed);
+            const nameMatch = normalizeText(chara.name || '').includes(normalizedQuery);
+            const kanaMatch = normalizeText(chara.kana || '').includes(normalizedQuery);
             return nameMatch || kanaMatch;
         });
     }, [searchTerm, allCharasIdName, linkedIds]);

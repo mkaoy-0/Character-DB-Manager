@@ -5,10 +5,12 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { RelationshipSet } from "@/app/types/dataTypes";
 import { getContrastTextColor } from "./colorPicker";
+import { normalizeText } from "@/app/utils/normalizeTextUtils";
 
 type CharaIdNameImg = {
     id: string;
     name: string;
+    kana?: string | null;
     image_urls: string[] | string;
 };
 
@@ -105,11 +107,19 @@ export default function RelationshipAddModal({
     }, [isActiveLinkedCharaEditing, matchedInitialChara, initialData?.targetCharaId, initialData?.imageUrl]);
 
     // キャラ名検索（自分を除外）
-    const filteredCharas = charactersList.filter(
-        (c) =>
-            c.id !== currentCharacterId &&
-            c.name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const normalizedQuery = normalizeText(searchTerm.trim());
+
+    const filteredCharas = charactersList.filter((c) => {
+        if (c.id === currentCharacterId) return false;
+
+        const normalizedName = normalizeText(c.name);
+        const normalizedKana = normalizeText(c.kana ?? '');
+
+        return (
+            normalizedName.includes(normalizedQuery) ||
+            normalizedKana.includes(normalizedQuery)
+        );
+    });
 
     // キャラが選択されたときの処理（新規追加時のみ利用）
     const handleSelectCharacter = (chara: CharaIdNameImg) => {

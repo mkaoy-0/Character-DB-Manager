@@ -1,5 +1,6 @@
 // src/app/characters/components/searchUtils.ts
 import { Character } from "@/app/types/dataTypes";
+import { normalizeText } from "@/app/utils/normalizeTextUtils";
 
 export type FieldSearchTarget =
     | "name"
@@ -55,9 +56,9 @@ export const RELATIONSHIP_SEARCH_TARGET_OPTIONS: {
     value: RelationshipSearchTarget;
     label: string;
 }[] = [
-        { value: "relationship_target", label: "相手名" },
-        { value: "relationship_name", label: "関係性名" },
-    ];
+    { value: "relationship_target", label: "相手名" },
+    { value: "relationship_name", label: "関係性名" },
+];
 
 const SEARCH_TARGET_LABEL_MAP: Record<SearchTarget, string> = {
     name: "名前",
@@ -110,48 +111,51 @@ export function hasRelationshipSearchTarget(selection: SearchSelectionState): bo
     );
 }
 
+function includesNormalized(source: unknown, normalizedQuery: string): boolean {
+    return typeof source === "string" && normalizeText(source).includes(normalizedQuery);
+}
+
 function matchesSingleTarget(
     chara: Character,
-    lowerQuery: string,
+    normalizedQuery: string,
     target: SearchTarget,
     charaWorksMap: Map<string, string[]>
 ): boolean {
     switch (target) {
         case "name":
-            return Boolean(
-                chara.name?.toLowerCase().includes(lowerQuery) ||
-                chara.kana?.toLowerCase().includes(lowerQuery)
+            return (
+                includesNormalized(chara.name, normalizedQuery) ||
+                includesNormalized(chara.kana, normalizedQuery)
             );
         case "real_name":
-            return Boolean(
-                chara.real_name?.toLowerCase().includes(lowerQuery) ||
-                chara.real_name_kana?.toLowerCase().includes(lowerQuery)
+            return (
+                includesNormalized(chara.real_name, normalizedQuery) ||
+                includesNormalized(chara.real_name_kana, normalizedQuery)
             );
         case "likes":
-            return Array.isArray(chara.likes) && chara.likes.some((item) => item.toLowerCase().includes(lowerQuery));
+            return Array.isArray(chara.likes) && chara.likes.some((item) => includesNormalized(item, normalizedQuery));
         case "dislikes":
-            return Array.isArray(chara.dislikes) && chara.dislikes.some((item) => item.toLowerCase().includes(lowerQuery));
+            return Array.isArray(chara.dislikes) && chara.dislikes.some((item) => includesNormalized(item, normalizedQuery));
         case "skills":
-            return Array.isArray(chara.skills) && chara.skills.some((item) => item.toLowerCase().includes(lowerQuery));
+            return Array.isArray(chara.skills) && chara.skills.some((item) => includesNormalized(item, normalizedQuery));
         case "first_person":
-            return Boolean(chara.first_person?.toLowerCase().includes(lowerQuery));
+            return includesNormalized(chara.first_person, normalizedQuery);
         case "second_person":
-            return Boolean(chara.second_person?.toLowerCase().includes(lowerQuery));
+            return includesNormalized(chara.second_person, normalizedQuery);
         case "work": {
             const titles = charaWorksMap.get(chara.id) || [];
-            return titles.some((title) => title.toLowerCase().includes(lowerQuery));
+            return titles.some((title) => includesNormalized(title, normalizedQuery));
         }
         case "theme_color":
-            return Boolean(chara.theme_color?.toLowerCase().includes(lowerQuery));
+            return includesNormalized(chara.theme_color, normalizedQuery);
         case "gender":
-            return Boolean(chara.gender?.toLowerCase().includes(lowerQuery));
+            return includesNormalized(chara.gender, normalizedQuery);
         case "relationship_target":
             return (
                 Array.isArray(chara.relationships) &&
                 chara.relationships.some((rel: any) => {
                     if (!rel || typeof rel !== "object") return false;
-                    const charaName = rel?.charaName;
-                    return typeof charaName === "string" && charaName.toLowerCase().includes(lowerQuery);
+                    return includesNormalized(rel?.charaName, normalizedQuery);
                 })
             );
         case "relationship_name":
@@ -161,9 +165,9 @@ function matchesSingleTarget(
                     if (!rel || typeof rel !== "object") return false;
                     const relationType = rel?.relationType;
                     if (Array.isArray(relationType)) {
-                        return relationType.some((t: any) => typeof t === "string" && t.toLowerCase().includes(lowerQuery));
+                        return relationType.some((t: any) => includesNormalized(t, normalizedQuery));
                     }
-                    return typeof relationType === "string" && relationType.toLowerCase().includes(lowerQuery);
+                    return includesNormalized(relationType, normalizedQuery);
                 })
             );
         default:
@@ -181,12 +185,12 @@ export function filterCharactersBySearch(
     charaWorksMap: Map<string, string[]>
 ): Character[] {
     if (!query.trim()) return charas;
-    const lowerQuery = query.toLowerCase().trim();
+    const normalizedQuery = normalizeText(query.trim());
     const effectiveTargets = resolveEffectiveSearchTargets(selection);
 
     return charas.filter((chara) =>
         effectiveTargets.some((target) =>
-            matchesSingleTarget(chara, lowerQuery, target, charaWorksMap)
+            matchesSingleTarget(chara, normalizedQuery, target, charaWorksMap)
         )
     );
 }
@@ -200,7 +204,7 @@ export function getMatchedRelationships(
     selection: SearchSelectionState
 ): any[] {
     if (!query.trim() || !Array.isArray(chara.relationships)) return [];
-    const lowerQuery = query.toLowerCase().trim();
+    const normalizedQuery = normalizeText(query.trim());
 
     const includeTarget = selection.targets.includes("relationship_target");
     const includeName = selection.targets.includes("relationship_name");
@@ -212,12 +216,13 @@ export function getMatchedRelationships(
         const relationType = rel?.relationType;
 
         const matchTarget =
-            includeTarget && typeof charaName === "string" && charaName.toLowerCase().includes(lowerQuery);
+            includeTarget && includesNormalized(charaName, normalizedQuery);
+
         const matchType =
             includeName &&
             (Array.isArray(relationType)
-                ? relationType.some((t: any) => typeof t === "string" && t.toLowerCase().includes(lowerQuery))
-                : typeof relationType === "string" && relationType.toLowerCase().includes(lowerQuery));
+                ? relationType.some((t: any) => includesNormalized(t, normalizedQuery))
+                : includesNormalized(relationType, normalizedQuery));
 
         return matchTarget || matchType;
     });

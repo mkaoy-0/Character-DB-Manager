@@ -2,12 +2,16 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import ConfirmModal from '../../components/ConfirmModal';
 import { getContrastTextColor } from './colorPicker';
+import { normalizeText } from '@/app/utils/normalizeTextUtils';
+
 
 interface Work {
     id: string;
     title: string;
+    kana?: string | null;
 }
 
 interface WorkTagPickerProps {
@@ -18,16 +22,31 @@ interface WorkTagPickerProps {
     themeColor?: string; // テーマカラー
 }
 
-export default function WorkTagPicker({ allWorks, selectedWorkIds, readonly = false, handleWorkChange, themeColor = '#cbd5e1' }: WorkTagPickerProps) {
+export default function WorkTagPicker({
+    allWorks,
+    selectedWorkIds,
+    readonly = false,
+    handleWorkChange,
+    themeColor = '#cbd5e1',
+}: WorkTagPickerProps) {
+    const router = useRouter();
     const [searchTerm, setSearchTerm] = useState<string>('');
     const [isFocused, setIsFocused] = useState<boolean>(false);
     const [deleteWorkId, setDeleteWorkId] = useState<string | null>(null);
 
-    const filteredWorks = allWorks.filter(
-        (work) =>
-            work.title.toLowerCase().includes(searchTerm.toLowerCase()) &&
-            !selectedWorkIds.includes(work.id)
-    );
+    const normalizedQuery = normalizeText(searchTerm.trim());
+
+    const filteredWorks = allWorks.filter((work) => {
+        if (selectedWorkIds.includes(work.id)) return false;
+
+        const normalizedTitle = normalizeText(work.title);
+        const normalizedKana = normalizeText(work.kana ?? '');
+
+        return (
+            normalizedTitle.includes(normalizedQuery) ||
+            normalizedKana.includes(normalizedQuery)
+        );
+    });
 
     const handleSelect = (workId: string) => {
         if (readonly || !handleWorkChange) return;
@@ -35,25 +54,33 @@ export default function WorkTagPicker({ allWorks, selectedWorkIds, readonly = fa
         setSearchTerm('');
     };
 
+    const handleTagClick = (workId: string) => {
+        if (!readonly || !workId) return;
+        router.push(`/works/${workId}`);
+    };
+
     const tagBgColor = themeColor;
     const tagTextColor = getContrastTextColor(tagBgColor);
 
     return (
-        <fieldset 
-            className="m-0 p-0 border-none"
+        <div
+            className="w-full"
             style={{ '--theme-color': themeColor } as React.CSSProperties}
         >
-            <legend className="font-bold mb-2 text-slate-800">登場作品</legend>
-
             {/* 選択済みタグ一覧 */}
             <div className="flex flex-wrap gap-1.5 mb-2">
                 {selectedWorkIds.map((id) => {
                     const work = allWorks.find((w) => w.id === id);
                     if (!work) return null;
+
                     return (
                         <span
                             key={work.id}
-                            className="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium shadow-sm border border-black/10 transition-colors"
+                            onClick={() => handleTagClick(work.id)}
+                            className={`inline-flex items-center px-3 py-1 rounded-md text-sm font-medium shadow-sm border border-black/10 transition-all ${readonly
+                                ? 'cursor-pointer hover:opacity-85'
+                                : 'cursor-default'
+                                }`}
                             style={{
                                 backgroundColor: tagBgColor,
                                 color: tagTextColor,
@@ -63,7 +90,10 @@ export default function WorkTagPicker({ allWorks, selectedWorkIds, readonly = fa
                             {!readonly && handleWorkChange && (
                                 <button
                                     type="button"
-                                    onClick={() => setDeleteWorkId(work.id)}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setDeleteWorkId(work.id);
+                                    }}
                                     className="ml-1.5 w-4 h-4 rounded-full hover:bg-red-400 hover:text-white flex items-center justify-center text-xs font-bold transition-colors"
                                     style={{ color: tagTextColor }}
                                     title="削除"
@@ -124,6 +154,6 @@ export default function WorkTagPicker({ allWorks, selectedWorkIds, readonly = fa
                 }}
                 onCancel={() => setDeleteWorkId(null)}
             />
-        </fieldset>
+        </div>
     );
 }
