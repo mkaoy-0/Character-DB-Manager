@@ -1,4 +1,4 @@
-// 型定義
+// src/app/types/dataTypes.ts
 
 export type CustomItem = {
     term: string; // 項目
@@ -73,7 +73,16 @@ export type CharacterWorks = {
 export type Work = {
     id: string;
     title: string;
-    kana: string;
-    release_date: string;
-    image_urls: string[];
+    kana?: string;
+    release_date?: string;
+    glossary?: Record<string, string>;
+    image_urls?: string[];
+    logo?: string;
+    created_at?: string;
+    updated_at?: string;
+};
+
+export type GlossaryItem = {
+    term: string;
+    description: string;
 };

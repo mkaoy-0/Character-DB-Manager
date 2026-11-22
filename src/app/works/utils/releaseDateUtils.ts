@@ -1,3 +1,5 @@
+// src/app/works/utils/releaseDateUtils.ts
+
 // 発足日・リリース日フォーマット（YYYY / YYYY-MM / YYYY-MM-DD 対応）
 export const formatReleaseDate = (val?: string | null): string => {
     if (!val) return '-';

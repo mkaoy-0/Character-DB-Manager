@@ -18,7 +18,7 @@ export function useFetchAllChara() {
             const [charaData, charaWorksData, workData] = await Promise.all([
                 characterService.fetchAllChara(),
                 characterService.fetchAllCharaWorks(),
-                workService.fetchALlWorks()
+                workService.fetchAllWorks()
             ]);
 
             if (charaData) {

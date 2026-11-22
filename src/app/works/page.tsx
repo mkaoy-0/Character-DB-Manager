@@ -1,91 +1,63 @@
+// src/app/works/page.tsx
 'use client';
 
-import { useState, useEffect } from "react"; 
-import { supabase } from "@/lib/supabase";
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useFetchAllWorks } from "./hooks/useFetchAllWorks";
+import LoadingScreen from "../components/LoadingScreen";
+import * as Style_allChara from "@/app/characters/components/Style_allChara";
+import { sortWorksByReleaseDateAsc } from "./utils/sortWorksUtils";
+import { createWorkTableColumns } from "./components/workTableColumns";
 
-// 作品一覧ページ
 export default function WorksPage() {
-    const router = useRouter(); // ページ遷移用
-    const [worksList, setWorksList] = useState<any[]>([]); // 作品一覧を保持するState
+    const router = useRouter();
+    const { allWorks, isLoading } = useFetchAllWorks();
 
-    // 画面を開いたときに作品一覧を取得
-    // useEffect:画面が表示された瞬間に一回だけ実行（void Start()と同じ）
-    useEffect(() => {
-        const fetchWorks = async() => {
-            const { data, error } = await supabase
-                .from('works')
-                .select('*');
+    const sortedWorks = useMemo(() => {
+        return sortWorksByReleaseDateAsc(allWorks);
+    }, [allWorks]);
 
-            if (error) {
-                console.error("works取得エラー:", error);
-            } else {
-                setWorksList(data || []);
-            }
-        };
-        fetchWorks();
+    const visibleTableColumns = useMemo(() => {
+        return createWorkTableColumns().filter((col) => col.show);
     }, []);
 
-    // 作品追加ボタンを押したときの処理
-    const handleAddWorks = async() => {
-        const { data, error } = await supabase
-            .from('works')
-            .insert([
-                { title: "無題" }
-            ])
-            .select(); // データを返す
-        
-        if (error) {
-            console.error("新規作品保存エラー:", error);
-            return;
-        }
-
-        // 追加したデータのIDを取り出す
-        const newId = data[0].id;
-
-        // IDを持たせた状態で編集画面へジャンプ
-        router.push(`/works/create?id=${newId}`);
-    };
-
-    // 既存の作品をクリックしたとき
-    const handleEditWork = (id: string) => {
-       // router.push(`/works/create?id=${id}`);
-        router.push(`/works/${id}`);
-    };
-
-    // ====================
-    // トップへ
-    // ====================
-    const BackToTopPage = () => {
-        router.push(`/`);
+    if (isLoading) {
+        return <LoadingScreen message="作品データを読み込み中..." />;
     }
 
-    return(
-        <main style={{ padding: '20px' }}>
-            <h1>作品一覧</h1>
-            <ul>
-                {/* 作品を表示 */}
-                {worksList.map((k) => (
-                    <li key={k.id} style={{ marginBottom: '8px'}}>
-                        {/* クリックで作品IDを渡す */}
-                        <span
-                            onClick={() => handleEditWork(k.id) /* ()=>:押されたときだけ実行する */}
-                            style={{cursor: 'pointer', color: 'blue', textDecoration: 'underline'}}
-                        >
-                            {k.title}
-                        </span>
-                    </li>
-                ))}
-            </ul>
+    return (
+        <main className="p-4 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
+            <h1 className="text-2xl font-bold mb-6">作品一覧 ({sortedWorks.length}作品)</h1>
 
-            {/* 追加ボタン */}
-            <button type="button" onClick={handleAddWorks}>
-                作品を追加
-            </button>
-
-            <button type="button" onClick={BackToTopPage}>
-                トップへ戻る
-            </button>
+            {/* テーブル表示 */}
+            <div className="border rounded-xl shadow-sm bg-white w-full overflow-x-auto">
+                <table className="w-full border-collapse min-w-[800px]">
+                    <thead>
+                        <tr className="border-b bg-gray-50 text-gray-700 text-sm">
+                            {visibleTableColumns.map((col) => (
+                                <th key={col.key} className={`${Style_allChara.TH_CENTER}`}>
+                                    {col.label}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 text-sm text-black">
+                        {sortedWorks.map((item) => (
+                            <tr
+                                key={item.id}
+                                onClick={() => router.push(`/works/${item.id}`)}
+                                className="hover:bg-gray-50 cursor-pointer transition"
+                            >
+                                {visibleTableColumns.map((col) => (
+                                    <td key={col.key} className={col.tdClassName || Style_allChara.TD_CENTER}>
+                                        {col.render(item)}
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
         </main>
     );
 }

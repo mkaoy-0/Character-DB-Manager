@@ -55,7 +55,7 @@ export async function fetchAllCharaOfIdName() {
 
 // ---------------
 // 全取得
-export async function fetchALlWorks() {
+export async function fetchAllWorks() {
     const { data, error } = await supabase
         .from('works')
         .select('*');

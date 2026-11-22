@@ -4,11 +4,7 @@
 
 import { useState } from "react";
 import * as styleDesign from "@/app/characters/components/styleDesign";
-
-export type GlossaryItem = {
-    term: string;
-    description: string;
-};
+import { GlossaryItem } from "@/app/types/dataTypes";
 
 type GlossaryAccordionProps = {
     glossaryList: GlossaryItem[];
