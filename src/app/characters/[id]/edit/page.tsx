@@ -25,6 +25,8 @@ import { currentBgThemeColor } from "@/app/types/colorMap"; // カラーマッ�
 import FloatingActionBar from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 
+import { useDeleteEntity } from "@/hooks/useDeleteEntity";
+
 // キャラ編集ページ
 function CreateCharaForm() {
     const router = useRouter(); // ページ遷移用
@@ -93,9 +95,11 @@ function CreateCharaForm() {
         }
     }, [isLoading]);
 
+    const isDeletingOrLeavingRef = useRef(false);
+
     // フォームの値が変わったら isDirty を true にする
     useEffect(() => {
-        if (isInitialMount.current || isLoading) return; // ロード中や初期マウント時は無視
+        if (isInitialMount.current || isLoading || isDeletingOrLeavingRef.current) return; // ロード中や初期マウント時は無視
         setIsDirty(true);
     }, [formData, likes, dislikes, skills, image_urls, customFields, relationships, selectedWorkIds, theme_color]);
 
@@ -106,6 +110,7 @@ function CreateCharaForm() {
         handleConfirmSave,
         handleConfirmDiscard,
         handleCancelLeave,
+        bypassUnsavedGuard,
     } = useUnsavedChanges({
         isDirty,
         destinationUrl: `/characters/${charaId}`, // 常にここに戻る
@@ -116,6 +121,33 @@ function CreateCharaForm() {
             setIsDirty(false); // 保存成功したら変更フラグをオフにする
         },
     });
+
+    // ==============================
+    // 削除処理
+    const { deleteEntity, isDeleting } = useDeleteEntity();
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+    const handleConfirmDeleteChara = async () => {
+        if (!charaId || isDeleting) return;
+
+        try {
+            isDeletingOrLeavingRef.current = true;
+            await deleteEntity({
+                type: 'character',
+                id: charaId,
+                image_url_fullbody: formData.image_url_fullbody, // ※手元のキャラデータの変数名に合わせてね
+                image_urls: image_urls,
+            });
+
+            bypassUnsavedGuard();
+            setIsDirty(false);
+            setIsDeleteModalOpen(false);
+            router.push(`/characters`);
+        } catch (error) {
+            isDeletingOrLeavingRef.current = false;
+            console.error('キャラ削除エラー:', error);
+        }
+    };
 
     // ==============================
     // キャラ表示画面に戻る
@@ -610,6 +642,7 @@ function CreateCharaForm() {
                         title: '保存する',
                         type: 'submit',
                         form: 'chara-form',
+                        disabled: isDeleting,
                         className: 'text-indigo-600 hover:bg-indigo-50',
                         icon: (
                             <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -618,9 +651,23 @@ function CreateCharaForm() {
                         ),
                     },
                     {
+                        id: 'delete',
+                        label: '削除',
+                        title: 'キャラを削除する',
+                        variant: 'danger',
+                        disabled: isDeleting,
+                        onClick: () => setIsDeleteModalOpen(true),
+                        icon: (
+                            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        ),
+                    },
+                    {
                         id: 'back',
                         label: '戻る',
                         title: 'キャラ表示へ戻る',
+                        disabled: isDeleting,
                         onClick: BackToCharasPage,
                         icon: (
                             <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -629,6 +676,21 @@ function CreateCharaForm() {
                         ),
                     },
                 ]}
+            />
+
+            <ConfirmModal
+                isOpen={isDeleteModalOpen}
+                title="キャラクターの削除"
+                message={`「${formData.name || 'このキャラ'}」を削除しますか？紐づく画像や作品との関連データも削除されます。`}
+                confirmText={isDeleting ? '削除中...' : '削除する'}
+                cancelText="キャンセル"
+                onConfirm={handleConfirmDeleteChara}
+                onCancel={() => {
+                    if (!isDeleting) setIsDeleteModalOpen(false);
+                }}
+                onClose={() => {
+                    if (!isDeleting) setIsDeleteModalOpen(false);
+                }}
             />
 
             {/* ============================== */}

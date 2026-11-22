@@ -44,7 +44,7 @@ export async function fetchCharasByWork(workId: string) {
 export async function fetchAllCharaOfIdName() {
     const { data, error } = await supabase
         .from('characters')
-        .select('id, name, kana');
+        .select('id, name, kana, image_urls');
     if (error) {
         console.error("全キャラ取得エラー:", error.message);
         throw error;
@@ -66,7 +66,19 @@ export async function fetchALlWorks() {
     return data;
 }
 
+// -------------------
+// 全削除
+export async function deleteWork(workId: string) {
+    const { error } = await supabase
+        .from('works')
+        .delete()
+        .eq('id', workId);
 
+    if (error) {
+        console.error("作品削除エラー:", error.message);
+        throw error;
+    }
+}
 
 // ========================
 // 更新処理

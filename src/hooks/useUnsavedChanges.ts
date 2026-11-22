@@ -1,7 +1,7 @@
 // src/hooks/useUnsavedChanges.ts
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 
 interface UseUnsavedChangesProps {
@@ -13,11 +13,18 @@ interface UseUnsavedChangesProps {
 export function useUnsavedChanges({ isDirty, destinationUrl, onSave }: UseUnsavedChangesProps) {
     const router = useRouter();
     const [showLeaveConfirmModal, setShowLeaveConfirmModal] = useState(false);
+    const isBypassedRef = useRef(false);
+
+    // 削除完了後など、未保存ガードを意図的に無効化したいときに呼ぶ
+    const bypassUnsavedGuard = useCallback(() => {
+        isBypassedRef.current = true;
+        setShowLeaveConfirmModal(false);
+    }, []);
 
     // 1. ブラウザのリロード・タブ閉じ対策
     useEffect(() => {
         const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-            if (!isDirty) return;
+            if (!isDirty || isBypassedRef.current) return;
             e.preventDefault();
             e.returnValue = '';
         };
@@ -25,19 +32,16 @@ export function useUnsavedChanges({ isDirty, destinationUrl, onSave }: UseUnsave
         return () => window.removeEventListener('beforeunload', handleBeforeUnload);
     }, [isDirty]);
 
-    // 2. ★ブラウザの「戻る」ボタン対策（History API によるインターセプト）
+    // 2. ブラウザの「戻る」ボタン対策（History API によるインターセプト）
     useEffect(() => {
-        if (!isDirty) return;
+        if (!isDirty || isBypassedRef.current) return;
 
-        // 履歴を1つ進めておき、「戻る」が押されたときにイベントをキャッチできるようにする
         window.history.pushState(null, '', window.location.href);
 
         const handlePopState = (e: PopStateEvent) => {
+            if (isBypassedRef.current) return;
             e.preventDefault();
-            // ブラウザバックの動きを相殺するために、もう一度履歴をプッシュしてその場にとどまる
             window.history.pushState(null, '', window.location.href);
-
-            // 自前の確認モーダルを開く
             setShowLeaveConfirmModal(true);
         };
 
@@ -49,29 +53,29 @@ export function useUnsavedChanges({ isDirty, destinationUrl, onSave }: UseUnsave
 
     // 3. アプリ内の「戻る」ボタンなどが押されたときのガード関数
     const guardNavigate = () => {
-        if (isDirty) {
-            setShowLeaveConfirmModal(true); // 変更があればモーダルを開く
+        if (isDirty && !isBypassedRef.current) {
+            setShowLeaveConfirmModal(true);
         } else {
-            router.push(destinationUrl); // 変更がなければそのまま遷移
+            router.push(destinationUrl);
         }
     };
 
     // 4. モーダル内の「保存して戻る」
     const handleConfirmSave = async () => {
         try {
-            await onSave(); // 保存を実行
-            setShowLeaveConfirmModal(false); // モーダルを閉じる
-            router.push(destinationUrl);     // 定められた宛先へ遷移
+            await onSave();
+            setShowLeaveConfirmModal(false);
+            router.push(destinationUrl);
         } catch (error) {
-            console.error("保存に失敗しました:", error);
-            alert("保存失敗");
+            console.error('保存に失敗しました:', error);
+            alert('保存失敗');
         }
     };
 
     // 5. モーダル内の「破棄して戻る」
     const handleConfirmDiscard = () => {
-        setShowLeaveConfirmModal(false); // モーダルを閉じる
-        router.push(destinationUrl);     // そのまま定められた宛先へ遷移
+        setShowLeaveConfirmModal(false);
+        router.push(destinationUrl);
     };
 
     // 6. キャンセル（モーダルを閉じる）
@@ -85,5 +89,6 @@ export function useUnsavedChanges({ isDirty, destinationUrl, onSave }: UseUnsave
         handleConfirmSave,
         handleConfirmDiscard,
         handleCancelLeave,
+        bypassUnsavedGuard,
     };
 }

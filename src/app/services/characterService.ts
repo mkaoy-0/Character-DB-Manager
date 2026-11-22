@@ -116,6 +116,7 @@ export async function updateChara(charaId: string, updateData: CharacterUpdateDa
 // =======================
 export async function insertChara_WorkByCharaId(charaId: string, workIds: string[]) {
     // まず全削除してから再登録
+    /*/
     const { error: deleteError } = await supabase
         .from('character_works')
         .delete()
@@ -124,6 +125,8 @@ export async function insertChara_WorkByCharaId(charaId: string, workIds: string
         console.error("中間テーブル削除エラー:", deleteError.message);
         throw deleteError;
     }
+    /**/
+    deleteChara_WorksByCharaId(charaId);
     // 紐づいている作品が一つ以上あったら登録
     if (workIds.length > 0) {
         const relations = workIds.map(w => ({
@@ -137,5 +140,31 @@ export async function insertChara_WorkByCharaId(charaId: string, workIds: string
             console.error("中間テーブル一括登録エラー:", insertError.message);
             throw insertError;
         }
+    }
+}
+
+// ============================
+// キャラ削除
+export async function deleteChara(charaId: string) {
+    const { error } = await supabase
+        .from('characters')
+        .delete()
+        .eq('id', charaId);
+
+    if (error) {
+        console.error("作品削除エラー:", error.message);
+        throw error;
+    }
+}
+
+// 中間テーブル削除
+export async function deleteChara_WorksByCharaId(charaId: string) {
+    const { error } = await supabase
+        .from('character_works')
+        .delete()
+        .eq('character_id', charaId);
+    if (error) {
+        console.error("キャラ紐づけ削除エラー:", error.message);
+        throw error;
     }
 }

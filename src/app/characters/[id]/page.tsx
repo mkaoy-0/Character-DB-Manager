@@ -328,7 +328,7 @@ function _ShowCharaForm() {
                 )}
 
                 {/* サブ画像 */}
-                {image_urls.length > 0 && (
+                {image_urls.length > 1 && (
                     <div className="mt-8">
                         {styleDesign.headingStyle('ギャラリー', undefined, {
                             backgroundColor: currentBgThemeColor(formData.theme_category)

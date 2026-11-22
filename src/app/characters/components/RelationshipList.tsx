@@ -7,16 +7,15 @@ import { RelationshipSet } from '@/app/types/dataTypes';
 import ConfirmModal from '../../components/ConfirmModal';
 import { getContrastTextColor } from './colorPicker';
 
-// 追加：キャラクター情報の型（RelationshipAddModalと同じ定義など）
 type CharaIdNameImg = {
     id: string;
     name: string;
-    image_urls: string[] | string; // 修正に合わせて配列や文字列に対応
-}
+    image_urls: string[] | string;
+};
 
 interface RelationshipListProps {
     relationships: RelationshipSet[];
-    charactersList?: CharaIdNameImg[]; // 最新のキャラクター一覧
+    charactersList?: CharaIdNameImg[];
     readonly?: boolean;
     onDelete?: (index: number) => void;
     onEdit?: (relationship: RelationshipSet, index: number) => void;
@@ -25,11 +24,11 @@ interface RelationshipListProps {
 
 export default function RelationshipList({
     relationships,
-    charactersList = [], // 初期値
+    charactersList = [],
     readonly = false,
     onDelete,
     onEdit,
-    themeColor = '#4f46e5'
+    themeColor = '#4f46e5',
 }: RelationshipListProps) {
     const router = useRouter();
     const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
@@ -37,36 +36,47 @@ export default function RelationshipList({
     const GoToCharaPage = (id: string) => {
         if (!id) return;
         router.push(`/characters/${id}`);
-    }
+    };
+
+    const canNavigateToChara = (rel: RelationshipSet) => {
+        if (!readonly) return false;
+        if (!rel.targetCharaId) return false;
+        return charactersList.some((c) => c.id === rel.targetCharaId);
+    };
 
     const handleCardClick = (rel: RelationshipSet, index: number) => {
         if (readonly) {
+            if (!canNavigateToChara(rel)) return;
             GoToCharaPage(rel.targetCharaId);
         } else {
             if (onEdit) {
                 onEdit(rel, index);
             }
         }
-    }
+    };
 
-    const validRelationships = relationships.filter(rel => rel && (rel.charaName || rel.targetCharaId));
+    const validRelationships = relationships.filter(
+        (rel) => rel && (rel.charaName || rel.targetCharaId)
+    );
 
     if (validRelationships.length === 0) {
         return <p className="text-sm text-slate-400 py-4">登録されている関係性はまだありません。</p>;
     }
 
     return (
-        <div 
+        <div
             className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full"
             style={{ '--theme-color': themeColor } as React.CSSProperties}
         >
             {validRelationships.map((rel, index) => {
-                // IDを元に最新のキャラクター情報を検索する
-                const matchedChara = charactersList.find(c => c.id === rel.targetCharaId);
+                const matchedChara = rel.targetCharaId
+                    ? charactersList.find((c) => c.id === rel.targetCharaId)
+                    : undefined;
 
-                // 最新のデータがあればそれを優先し、なければ保存時のデータ、どちらもなければフォールバック
+                const isInteractive = readonly ? canNavigateToChara(rel) : Boolean(onEdit);
+
                 const displayName = matchedChara ? matchedChara.name : rel.charaName;
-                
+
                 let displayImage = rel.imageUrl || '/no-image.png';
                 if (matchedChara) {
                     if (Array.isArray(matchedChara.image_urls) && matchedChara.image_urls.length > 0) {
@@ -80,13 +90,16 @@ export default function RelationshipList({
                     <div
                         key={`${rel.targetCharaId || 'no-id'}-${index}`}
                         onClick={() => handleCardClick(rel, index)}
-                        className="relative bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-row items-stretch w-full p-3 gap-3 cursor-pointer hover:border-[var(--theme-color)] transition-colors"
+                        className={`relative bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-row items-stretch w-full p-3 gap-3 transition-colors ${
+                            isInteractive
+                                ? 'cursor-pointer hover:border-[var(--theme-color)]'
+                                : 'cursor-default'
+                        }`}
                     >
                         {/* 左 */}
                         <div className="w-40 md:w-36 flex flex-col gap-2 shrink-0">
                             <div className="flex flex-col justify-between gap-1">
                                 <div>
-                                    {/* 表示名を動的に解決した displayName に変更 */}
                                     <span className="text-sm font-bold text-slate-800 break-words">
                                         {displayName}
                                     </span>
@@ -120,8 +133,8 @@ export default function RelationshipList({
                             </div>
                         </div>
 
-                        {/* 右側（説明や心情など・省略せずそのまま） */}
-                        <div className="flex-1 flex flex-col justify-center gap-6 mt-3 ml-3 mr-5 min-w-0 ">
+                        {/* 右側（説明や心情など） */}
+                        <div className="flex-1 flex flex-col justify-center gap-6 mt-3 ml-3 mr-5 min-w-0">
                             <div className="text-xs text-slate-600 flex flex-col">
                                 <p className="whitespace-pre-wrap break-words leading-relaxed">
                                     {rel.description || ''}

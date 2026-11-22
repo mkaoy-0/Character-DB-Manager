@@ -6,12 +6,11 @@ import { createPortal } from "react-dom";
 import { RelationshipSet } from "@/app/types/dataTypes";
 import { getContrastTextColor } from "./colorPicker";
 
-
 type CharaIdNameImg = {
     id: string;
     name: string;
-    image_urls: string;
-}
+    image_urls: string[] | string;
+};
 
 interface RelationshipAddModalProps {
     charactersList: CharaIdNameImg[];
@@ -22,15 +21,35 @@ interface RelationshipAddModalProps {
     themeColor?: string;
 }
 
+function resolveFirstImageUrl(imageUrls: string[] | string | undefined, fallback = ''): string {
+    if (Array.isArray(imageUrls) && imageUrls.length > 0) {
+        return imageUrls[0];
+    }
+    if (typeof imageUrls === 'string' && imageUrls) {
+        return imageUrls;
+    }
+    return fallback;
+}
+
 export default function RelationshipAddModal({
     charactersList,
     currentCharacterId,
     initialData,
     onClose,
     onSave,
-    themeColor = '#4f46e5'
+    themeColor = '#4f46e5',
 }: RelationshipAddModalProps) {
     const [mounted, setMounted] = useState(false);
+
+    const isEditing = Boolean(initialData);
+
+    // 編集時かつ targetCharaId がある場合、現在 charactersList に存在するか確認
+    const matchedInitialChara = initialData?.targetCharaId
+        ? charactersList.find((c) => c.id === initialData.targetCharaId)
+        : undefined;
+
+    // 生存中の紐づけキャラを編集中か？（このときだけ変更不可の固定表示にする）
+    const isActiveLinkedCharaEditing = isEditing && Boolean(initialData?.targetCharaId) && Boolean(matchedInitialChara);
 
     useEffect(() => {
         setMounted(true);
@@ -59,27 +78,44 @@ export default function RelationshipAddModal({
         }
     );
 
-    // 検索UI用State
+    // 検索・名前入力用State
     const [searchTerm, setSearchTerm] = useState(initialData?.charaName || '');
     const [isFocused, setIsFocused] = useState(false);
-    
+
     const [relationTypeName, setRelationTypeName] = useState(
         initialData?.relationType ? initialData.relationType.join('、') : ''
     );
 
+    // 生存中の紐づけキャラ編集中なら、最新キャラの名前・画像を反映する
+    useEffect(() => {
+        if (!isActiveLinkedCharaEditing || !matchedInitialChara) return;
+
+        const latestImageUrl = resolveFirstImageUrl(
+            matchedInitialChara.image_urls,
+            initialData?.imageUrl || ''
+        );
+
+        setModalInput((prev) => ({
+            ...prev,
+            targetCharaId: initialData?.targetCharaId || '',
+            charaName: matchedInitialChara.name,
+            imageUrl: latestImageUrl,
+        }));
+        setSearchTerm(matchedInitialChara.name);
+    }, [isActiveLinkedCharaEditing, matchedInitialChara, initialData?.targetCharaId, initialData?.imageUrl]);
+
     // キャラ名検索（自分を除外）
-    const filteredCharas = charactersList.filter(c =>
-        c.id !== currentCharacterId &&
-        c.name.toLowerCase().includes(searchTerm.toLowerCase())
+    const filteredCharas = charactersList.filter(
+        (c) =>
+            c.id !== currentCharacterId &&
+            c.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    // キャラが選択されたときの処理
+    // キャラが選択されたときの処理（新規追加時のみ利用）
     const handleSelectCharacter = (chara: CharaIdNameImg) => {
-        const firstImageUrl = Array.isArray(chara.image_urls) && chara.image_urls.length > 0
-            ? chara.image_urls[0]
-            : '';
+        const firstImageUrl = resolveFirstImageUrl(chara.image_urls, '');
 
-        setModalInput(prev => ({
+        setModalInput((prev) => ({
             ...prev,
             targetCharaId: chara.id,
             charaName: chara.name,
@@ -87,6 +123,17 @@ export default function RelationshipAddModal({
         }));
         setSearchTerm(chara.name);
         setIsFocused(false);
+    };
+
+    // 名前欄の変更処理（新規追加、手入力の編集、削除済みキャラの編集で利用）
+    const handleNameChange = (value: string) => {
+        if (isActiveLinkedCharaEditing) return;
+
+        setSearchTerm(value);
+        setModalInput((prev) => ({
+            ...prev,
+            charaName: value,
+        }));
     };
 
     // 保存ボタンが押されたときの処理
@@ -98,17 +145,22 @@ export default function RelationshipAddModal({
         }
 
         const typesArray = relationTypeName
-            ? relationTypeName.split(/[、,]/).map(s => s.trim()).filter(Boolean)
+            ? relationTypeName
+                .split(/[、,]/)
+                .map((s) => s.trim())
+                .filter(Boolean)
             : [];
 
-        const finalCharaName = modalInput.charaName || enteredName;
+        const finalCharaName = isActiveLinkedCharaEditing
+            ? modalInput.charaName || enteredName
+            : enteredName || modalInput.charaName;
 
         onSave({
             ...modalInput,
             charaName: finalCharaName,
             targetCharaId: modalInput.targetCharaId || '',
             imageUrl: modalInput.imageUrl || '',
-            relationType: typesArray
+            relationType: typesArray,
         });
     };
 
@@ -117,52 +169,68 @@ export default function RelationshipAddModal({
     if (!mounted) return null;
 
     return createPortal(
-        <div 
+        <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
             style={{ '--theme-color': themeColor } as React.CSSProperties}
         >
             <div className="bg-white rounded-2xl p-6 w-[850px] max-w-full shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
-
-                <h3 className="text-base font-bold text-slate-800">関係性の追加</h3>
+                <h3 className="text-base font-bold text-slate-800">
+                    {isEditing ? '関係性の編集' : '関係性の追加'}
+                </h3>
 
                 {/* メインの左右2カラムコンテナ */}
                 <div className="flex flex-col md:flex-row gap-6 items-stretch">
-
                     {/* 左側カラム */}
                     <div className="flex flex-row md:flex-col gap-3 md:gap-3 items-stretch w-full md:w-64 shrink-0">
-                        
                         {/* 名前 ＆ 関係性名 */}
                         <div className="flex-1 md:flex-none md:w-full flex flex-col justify-between gap-3">
-                            {/* 1. キャラ名検索欄 */}
+                            {/* 1. キャラ名表示・検索・入力欄 */}
                             <div className="relative">
-                                <label className="block text-xs font-bold text-slate-600 mb-1">キャラクター名検索</label>
-                                <textarea
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                    onFocus={() => setIsFocused(true)}
-                                    onBlur={() => setTimeout(() => setIsFocused(false), 200)}
-                                    placeholder="キャラクター名を検索..."
-                                    className="w-full h-16 p-2.5 text-sm border border-slate-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] bg-slate-50 text-slate-800"
-                                />
+                                <label className="block text-xs font-bold text-slate-600 mb-1">
+                                    {isActiveLinkedCharaEditing
+                                        ? 'キャラクター名'
+                                        : isEditing
+                                            ? 'キャラクター名'
+                                            : 'キャラクター名検索'}
+                                </label>
 
-                                {/* 候補ドロップダウン */}
-                                {isFocused && searchTerm.trim() !== '' && (
-                                    <ul className="absolute top-full left-0 right-0 bg-white border border-slate-200 rounded-lg max-h-36 overflow-y-auto mt-1 z-10 shadow-lg">
-                                        {filteredCharas.length > 0 ? (
-                                            filteredCharas.map((chara) => (
-                                                <li
-                                                    key={chara.id}
-                                                    onClick={() => handleSelectCharacter(chara)}
-                                                    onMouseDown={(e) => e.preventDefault()}
-                                                    className="p-2.5 hover:bg-slate-100 cursor-pointer border-b border-slate-100 flex items-center gap-2 text-sm text-slate-700"
-                                                >
-                                                    <span className="truncate">{chara.name}</span>
-                                                </li>
-                                            ))
-                                        ) : (
-                                            <li className="p-2.5 text-xs text-slate-400">該当するキャラクターがいません</li>
+                                {isActiveLinkedCharaEditing ? (
+                                    <p className="text-sm font-bold text-slate-800 break-words py-1 pl-3">
+                                        {modalInput.charaName || searchTerm}
+                                    </p>
+                                ) : (
+                                    <>
+                                        <textarea
+                                            value={searchTerm}
+                                            onChange={(e) => handleNameChange(e.target.value)}
+                                            onFocus={() => setIsFocused(true)}
+                                            onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+                                            placeholder="キャラクター名を検索..."
+                                            className="w-full h-16 p-2.5 text-sm border border-slate-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] bg-slate-50 text-slate-800"
+                                        />
+
+                                        {/* 候補ドロップダウン（新規追加時のみ表示） */}
+                                        {!isEditing && isFocused && searchTerm.trim() !== '' && (
+                                            <ul className="absolute top-full left-0 right-0 bg-white border border-slate-200 rounded-lg max-h-36 overflow-y-auto mt-1 z-10 shadow-lg">
+                                                {filteredCharas.length > 0 ? (
+                                                    filteredCharas.map((chara) => (
+                                                        <li
+                                                            key={chara.id}
+                                                            onClick={() => handleSelectCharacter(chara)}
+                                                            onMouseDown={(e) => e.preventDefault()}
+                                                            className="p-2.5 hover:bg-slate-100 cursor-pointer border-b border-slate-100 flex items-center gap-2 text-sm text-slate-700"
+                                                        >
+                                                            <span className="truncate">{chara.name}</span>
+                                                        </li>
+                                                    ))
+                                                ) : (
+                                                    <li className="p-2.5 text-xs text-slate-400">
+                                                        該当するキャラクターがいません
+                                                    </li>
+                                                )}
+                                            </ul>
                                         )}
-                                    </ul>
+                                    </>
                                 )}
                             </div>
 
@@ -188,7 +256,6 @@ export default function RelationshipAddModal({
                                 />
                             </div>
                         </div>
-
                     </div>
 
                     {/* 右側カラム：説明 ＆ 心情 ＋ PC時ボタン */}
@@ -197,17 +264,23 @@ export default function RelationshipAddModal({
                             <label className="block text-xs font-bold text-slate-600 mb-1">説明</label>
                             <textarea
                                 value={modalInput.description}
-                                onChange={(e) => setModalInput(prev => ({ ...prev, description: e.target.value }))}
+                                onChange={(e) =>
+                                    setModalInput((prev) => ({ ...prev, description: e.target.value }))
+                                }
                                 placeholder="関係性の詳細な説明..."
                                 className="w-full h-44 md:h-full min-h-[140px] p-2.5 text-sm border border-slate-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] bg-slate-50 text-slate-800"
                             />
                         </div>
 
                         <div className="flex-1 flex flex-col">
-                            <label className="block text-xs font-bold text-slate-600 mb-1">どう思ってるか（心情）</label>
+                            <label className="block text-xs font-bold text-slate-600 mb-1">
+                                どう思ってるか（心情）
+                            </label>
                             <textarea
                                 value={modalInput.thoughts}
-                                onChange={(e) => setModalInput(prev => ({ ...prev, thoughts: e.target.value }))}
+                                onChange={(e) =>
+                                    setModalInput((prev) => ({ ...prev, thoughts: e.target.value }))
+                                }
                                 placeholder="相手に対してどう思っているか..."
                                 className="w-full h-28 md:h-32 p-2.5 text-sm border border-slate-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] bg-slate-50 text-slate-800"
                             />
@@ -235,7 +308,6 @@ export default function RelationshipAddModal({
                             </button>
                         </div>
                     </div>
-
                 </div>
 
                 {/* スマホ用ボタン群（大きさを w-24 で統一） */}
@@ -259,7 +331,6 @@ export default function RelationshipAddModal({
                         保存
                     </button>
                 </div>
-
             </div>
         </div>,
         document.body

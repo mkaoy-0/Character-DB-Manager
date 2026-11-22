@@ -15,6 +15,8 @@ import FloatingActionBar from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 import ConfirmModal from "@/app/components/ConfirmModal";
 
+import { useDeleteEntity } from "@/hooks/useDeleteEntity";
+
 // 保存確認モーダルの「保存して戻る」ボタンのスタイル（後からここだけ変更可能）
 const SAVE_AND_LEAVE_BUTTON_STYLE = "bg-slate-800 text-white";
 
@@ -65,8 +67,10 @@ function CreateWorkForm() {
         }
     }, [isLoading]);
 
+    const isDeletingOrLeavingRef = useRef(false);
+
     useEffect(() => {
-        if (isInitialMount.current || isLoading) return;
+        if (isInitialMount.current || isLoading || isDeletingOrLeavingRef.current) return;
         setIsDirty(true);
     }, [formData, default_custom_keys, glossaryList, draftCharas]);
 
@@ -76,6 +80,7 @@ function CreateWorkForm() {
         handleConfirmSave,
         handleConfirmDiscard,
         handleCancelLeave,
+        bypassUnsavedGuard,
     } = useUnsavedChanges({
         isDirty,
         destinationUrl: `/works/${workId}`,
@@ -87,11 +92,39 @@ function CreateWorkForm() {
     });
 
     // ==============================
+    // 削除処理
+    const { deleteEntity, isDeleting } = useDeleteEntity();
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+    const handleConfirmDelete = async () => {
+        if (!workId || isDeleting) return;
+        try {
+            isDeletingOrLeavingRef.current = true;
+            await deleteEntity({
+                type: 'work',
+                id: workId,
+                logo: formData.logo,
+                image_urls: image_urls,
+            });
+
+            bypassUnsavedGuard();
+            setIsDirty(false); // 未保存フラグを解除
+            setIsDeleteModalOpen(false);
+            router.push(`/works`); // 作品一覧へ戻る処理
+        } catch (error) {
+            isDeletingOrLeavingRef.current = false;
+            console.error('作品削除エラー:', error);
+            alert("作品削除に失敗しました");
+        }
+    };
+
+    // ==============================
     // 作品一覧に戻る
     // ==============================
     const BackToWorksPage = () => {
         guardNavigate();
     };
+    
 
     // 各キャラページへ
     const GoToCharaEditPage = (id: string) => {
@@ -354,9 +387,6 @@ function CreateWorkForm() {
                     {/* ============================== */}
                     {/* 第四セット：Glossary（用語集） */}
                     {/* ============================== */}
-                    {/* ============================== */}
-                    {/* 第四セット：Glossary（用語集） */}
-                    {/* ============================== */}
                     <div className="mt-8">
                         <div className="flex items-center gap-6 mb-2">
                             {styleDesign.headingStyle('Glossary（用語）')}
@@ -471,6 +501,7 @@ function CreateWorkForm() {
                         title: '保存する',
                         type: 'submit',
                         form: 'work-form',
+                        disabled: isDeleting,
                         className: 'text-indigo-600 hover:bg-indigo-50',
                         icon: (
                             <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -479,9 +510,23 @@ function CreateWorkForm() {
                         ),
                     },
                     {
+                        id: 'delete',
+                        label: '削除',
+                        title: '作品を削除する',
+                        variant: 'danger',
+                        disabled: isDeleting,
+                        onClick: () => setIsDeleteModalOpen(true),
+                        icon: (
+                            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        ),
+                    },
+                    {
                         id: 'back',
                         label: '戻る',
-                        title: 'キャラ表示へ戻る',
+                        title: '作品一覧へ戻る',
+                        disabled: isDeleting,
                         onClick: BackToWorksPage,
                         icon: (
                             <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -490,6 +535,21 @@ function CreateWorkForm() {
                         ),
                     },
                 ]}
+            />
+
+            <ConfirmModal
+                isOpen={isDeleteModalOpen}
+                title="作品の削除"
+                message={`「${formData.title || 'この作品'}」を削除しますか？紐づく画像や関連データも削除されます。`}
+                confirmText={isDeleting ? '削除中...' : '削除する'}
+                cancelText="キャンセル"
+                onConfirm={handleConfirmDelete}
+                onCancel={() => {
+                    if (!isDeleting) setIsDeleteModalOpen(false);
+                }}
+                onClose={() => {
+                    if (!isDeleting) setIsDeleteModalOpen(false);
+                }}
             />
 
             <LeaveConfirmModal

@@ -71,3 +71,44 @@ export function useImageUpload(onSuccess: (url: string) => void) {
         dragHandlers,
     };
 }
+
+// 公開URL（またはファイルパス）から 'images' バケット内のパスを取り出す
+function extractStoragePathFromUrl(urlOrPath: string, bucketName = 'images'): string | null {
+    if (!urlOrPath) return null;
+
+    // すでにファイル名／パス形式ならそのまま返す
+    if (!urlOrPath.startsWith('http://') && !urlOrPath.startsWith('https://')) {
+        return urlOrPath.replace(/^\/+/, '');
+    }
+
+    try {
+        const parsed = new URL(urlOrPath);
+        const marker = `/storage/v1/object/public/${bucketName}/`;
+        const idx = parsed.pathname.indexOf(marker);
+        if (idx !== -1) {
+            return decodeURIComponent(parsed.pathname.slice(idx + marker.length));
+        }
+        return null;
+    } catch {
+        return null;
+    }
+}
+
+// Supabase Storage から画像を削除する本体（単一URL・複数URLどちらにも対応）
+export async function deleteImagesFromSupabase(urlsOrPaths: string | string[]): Promise<void> {
+    const list = Array.isArray(urlsOrPaths) ? urlsOrPaths : [urlsOrPaths];
+    const paths = list
+        .map((item) => extractStoragePathFromUrl(item, 'images'))
+        .filter((p): p is string => Boolean(p));
+
+    if (paths.length === 0) return;
+
+    const { error } = await supabase.storage
+        .from('images')
+        .remove(paths);
+
+    if (error) {
+        console.error('画像削除エラー:', error.message);
+        throw error;
+    }
+}

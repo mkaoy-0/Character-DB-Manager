@@ -6,6 +6,7 @@ export type CandidateCharacter = {
     id: string;
     name: string;
     kana?: string | null;
+    image_urls?: string[] | null;
 };
 
 export type DraftWorkCharacter = {
@@ -51,7 +52,7 @@ export function useCharacterSubmit({ initialCharas }: UseCharacterSubmitProps) {
                     name: chara.name,
                     kana: chara.kana ?? null,
                     custom_fields: {},
-                    image_urls: null,
+                    image_urls: chara.image_urls ?? null,
                     createPage: true,
                 },
             ];
