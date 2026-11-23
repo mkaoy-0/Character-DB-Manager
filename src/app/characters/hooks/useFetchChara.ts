@@ -1,3 +1,5 @@
+// src/app/characters/hooks/useFetchChara.ts
+
 'use client';
 
 import { useState } from "react";

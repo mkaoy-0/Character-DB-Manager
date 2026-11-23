@@ -2,7 +2,7 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { useImageUpload } from '@/hooks/useImageUpload';
+import { useImageUpload } from '@/app/hooks/useImageUpload';
 import ConfirmModal from '../../components/ConfirmModal';
 
 interface FullbodyUploaderProps {

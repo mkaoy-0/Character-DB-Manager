@@ -5,8 +5,8 @@
 import { useState, useEffect, useRef, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useCharaEdit } from "@/app/characters/hooks/useCharaEdit";
-import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
-import { useShortcutSave } from "@/hooks/useShortcutSave";
+import { useUnsavedChanges } from "@/app/hooks/useUnsavedChanges";
+import { useShortcutSave } from "@/app/hooks/useShortcutSave";
 
 import LoadingScreen from "@/app/components/LoadingScreen";
 
@@ -25,7 +25,7 @@ import { currentBgThemeColor } from "@/app/types/colorMap"; // カラーマッ�
 import FloatingActionBar from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 
-import { useDeleteEntity } from "@/hooks/useDeleteEntity";
+import { useDeleteEntity } from "@/app/hooks/useDeleteEntity";
 
 // キャラ編集ページ
 function CreateCharaForm() {

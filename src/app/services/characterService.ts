@@ -1,3 +1,4 @@
+// src/app/services/characterService.ts
 // supabaseとの通信
 // キャラ関連で呼び出す処理
 

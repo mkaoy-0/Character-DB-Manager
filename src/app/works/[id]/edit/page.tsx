@@ -3,8 +3,8 @@
 import { useState, useEffect, useRef, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useWorkEdit } from "../../hooks/useWorkEdit";
-import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
-import { useShortcutSave } from "@/hooks/useShortcutSave";
+import { useUnsavedChanges } from "@/app/hooks/useUnsavedChanges";
+import { useShortcutSave } from "@/app/hooks/useShortcutSave";
 import LogoUploader from "../../components/LogoUploader";
 import ImageGallery from "@/app/components/ImageGallery";
 import WorkCharacterSection from "../../components/WorkCharacterSection";
@@ -15,7 +15,7 @@ import FloatingActionBar from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 import ConfirmModal from "@/app/components/ConfirmModal";
 
-import { useDeleteEntity } from "@/hooks/useDeleteEntity";
+import { useDeleteEntity } from "@/app/hooks/useDeleteEntity";
 
 // 保存確認モーダルの「保存して戻る」ボタンのスタイル（後からここだけ変更可能）
 const SAVE_AND_LEAVE_BUTTON_STYLE = "bg-slate-800 text-white";
