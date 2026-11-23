@@ -4,6 +4,10 @@
 
 import { supabase } from "@/lib/supabase";
 import { CharacterUpdateData } from "@/app/types/dataTypes";
+import {
+    invalidateCharactersCache,
+    invalidateWorkCharactersCache,
+} from "@/app/hooks/dataCache";
 
 // ========================
 // 取得処理
@@ -14,12 +18,12 @@ export async function fetchCharacterById(charaId: string) {
         .from('characters')
         .select('*')
         .eq('id', charaId)
-        .single(); // 1件だけ取得
+        .single();
 
     if (error) {
         console.error("キャラ取得エラー:", error.message);
         return null;
-    } 
+    }
     return data;
 }
 
@@ -28,7 +32,7 @@ export async function fetchAllWorksOfDefaultCustomFields() {
     const { data, error } = await supabase
         .from('works')
         .select('id, title, kana, default_custom_keys');
-            
+
     if (error) {
         console.error("作品取得エラー:", error.message);
         return null;
@@ -75,6 +79,7 @@ export async function fetchAllChara() {
     }
     return data;
 }
+
 // 中間テーブル全取得
 export async function fetchAllCharaWorks() {
     const { data, error } = await supabase
@@ -92,7 +97,6 @@ export async function fetchAllCharaWorks() {
 // ========================
 // 指定IDのキャラデータを更新
 export async function updateChara(charaId: string, updateData: CharacterUpdateData) {
-    // real_age が空文字なら age の値を使う
     const realAge = updateData.real_age === "" ? updateData.age : updateData.real_age;
 
     const { data, error } = await supabase
@@ -108,27 +112,17 @@ export async function updateChara(charaId: string, updateData: CharacterUpdateDa
         throw error;
     }
 
+    invalidateCharactersCache();
+    invalidateWorkCharactersCache();
     return data;
 }
-
 
 // =======================
 // 指定IDのキャラとそれに紐づく作品全てのIDを中間テーブルに登録
 // =======================
 export async function insertChara_WorkByCharaId(charaId: string, workIds: string[]) {
-    // まず全削除してから再登録
-    /*/
-    const { error: deleteError } = await supabase
-        .from('character_works')
-        .delete()
-        .eq('character_id', charaId);
-    if (deleteError) {
-        console.error("中間テーブル削除エラー:", deleteError.message);
-        throw deleteError;
-    }
-    /**/
-    deleteChara_WorksByCharaId(charaId);
-    // 紐づいている作品が一つ以上あったら登録
+    await deleteChara_WorksByCharaId(charaId);
+
     if (workIds.length > 0) {
         const relations = workIds.map(w => ({
             character_id: charaId,
@@ -142,6 +136,9 @@ export async function insertChara_WorkByCharaId(charaId: string, workIds: string
             throw insertError;
         }
     }
+
+    invalidateCharactersCache();
+    invalidateWorkCharactersCache();
 }
 
 // ============================
@@ -153,9 +150,12 @@ export async function deleteChara(charaId: string) {
         .eq('id', charaId);
 
     if (error) {
-        console.error("作品削除エラー:", error.message);
+        console.error("キャラ削除エラー:", error.message);
         throw error;
     }
+
+    invalidateCharactersCache();
+    invalidateWorkCharactersCache();
 }
 
 // 中間テーブル削除
@@ -168,4 +168,7 @@ export async function deleteChara_WorksByCharaId(charaId: string) {
         console.error("キャラ紐づけ削除エラー:", error.message);
         throw error;
     }
+
+    invalidateCharactersCache();
+    invalidateWorkCharactersCache();
 }

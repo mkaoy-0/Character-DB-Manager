@@ -3,6 +3,11 @@
 // 作品関連で呼び出す処理
 
 import { supabase } from "@/lib/supabase";
+import {
+    invalidateCharactersCache,
+    invalidateWorkCharactersCache,
+    invalidateWorksCache,
+} from "@/app/hooks/dataCache";
 
 // ========================
 // 取得処理
@@ -40,7 +45,6 @@ export async function fetchCharasByWork(workId: string) {
     return data;
 }
 
-
 // 全キャラ取得（紐づけ時の検索候補表示用）
 export async function fetchAllCharaOfIdName() {
     const { data, error } = await supabase
@@ -52,7 +56,6 @@ export async function fetchAllCharaOfIdName() {
     }
     return data;
 }
-
 
 // ---------------
 // 全取得
@@ -68,7 +71,7 @@ export async function fetchAllWorks() {
 }
 
 // -------------------
-// 全削除
+// 削除
 export async function deleteWork(workId: string) {
     const { error } = await supabase
         .from('works')
@@ -79,6 +82,9 @@ export async function deleteWork(workId: string) {
         console.error("作品削除エラー:", error.message);
         throw error;
     }
+
+    invalidateWorksCache();
+    invalidateWorkCharactersCache();
 }
 
 // ========================
@@ -105,6 +111,7 @@ export async function updateWork(workId: string, updateData: {
         throw error;
     }
 
+    invalidateWorksCache();
     return data;
 }
 
@@ -115,29 +122,28 @@ export async function checkExistingCharaByName(newCharaName: string) {
         .from('characters')
         .select('id, custom_fields')
         .eq('name', newCharaName.trim())
-        .maybeSingle();    
+        .maybeSingle();
     if (error) {
         console.error("同じキャラがDBに存在するかチェックエラー:", error.message);
         return { success: false, error: error.message };
     }
     return { success: true, existingChara };
 }
+
 // 作品側の操作によるキャラ追加
 export async function createNewCharaFromWorkPage(
-    newCharaName: string, 
+    newCharaName: string,
     custom_keysArray: string[],
 ) {
-    // 作品のデフォルトカスタム項目をキャラに設定
     const initialCustomFields: Record<string, string> = {};
     custom_keysArray.forEach(key => {
         initialCustomFields[key] = '';
     });
-    
-    // DBに送るオブジェクト
+
     const rawData = {
         name: newCharaName.trim(),
         custom_fields: initialCustomFields,
-    }
+    };
     const { data, error } = await supabase
         .from('characters')
         .insert(rawData)
@@ -145,18 +151,18 @@ export async function createNewCharaFromWorkPage(
         .single();
     if (error) {
         console.error("キャラ新規作成エラー:", error.message);
-        throw error;                
+        throw error;
     }
-    return data;    
+
+    invalidateCharactersCache();
+    return data;
 }
 
 // 作品側の操作の際、キャラのカスタム項目を更新
-//// 作品ページでデフォルト項目変更
-//// 作品ページからキャラ追加
 export async function updateCharaCustomFieldByWorkPage(
-    charaId: string, 
+    charaId: string,
     customFields: Record<string, string>,
-    custom_keysArray: string[] 
+    custom_keysArray: string[]
 ) {
     let hasChanges = false;
     const updatedFields = { ...customFields };
@@ -175,9 +181,9 @@ export async function updateCharaCustomFieldByWorkPage(
             console.error("キャラカスタム項目更新エラー:", error.message);
             throw error;
         }
-    } 
+        invalidateCharactersCache();
+    }
 }
-
 
 // ==========================
 // 中間テーブルに紐づけ
@@ -187,11 +193,14 @@ export async function insertChara_WorkByworkId(workId: string, charaId: string) 
         .upsert({
             work_id: workId,
             character_id: charaId,
-        }, { onConflict: 'character_id, work_id'});
+        }, { onConflict: 'character_id, work_id' });
     if (error) {
         console.log("紐づけエラー:", error.message);
         throw error;
     }
+
+    invalidateCharactersCache();
+    invalidateWorkCharactersCache();
     return data;
 }
 
@@ -205,4 +214,7 @@ export async function deleteChara_WorksByWorkId(workId: string) {
         console.error("作品紐づけ削除エラー:", error.message);
         throw error;
     }
+
+    invalidateCharactersCache();
+    invalidateWorkCharactersCache();
 }

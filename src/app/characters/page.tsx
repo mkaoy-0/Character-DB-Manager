@@ -10,6 +10,7 @@ import * as Style_allChara from "@/app/characters/components/Style_allChara";
 import { ColumnVisibility } from "./components/FilterPanel";
 import { applyDetailFilters } from "./utils/filterUtils";
 import { sortCharacters, SortField, SortOrder } from "./utils/sortUtils";
+import FloatingActionBar from "../components/FloatingActionBar";
 import {
     filterCharactersBySearch,
     hasRelationshipSearchTarget,
@@ -169,7 +170,7 @@ export default function CharactersPage() {
     }
 
     return (
-        <main className="p-4 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
+        <main className="p-4 pb-20 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
             <h1 className="text-2xl font-bold mb-6">キャラクター一覧 ({filteredCharas.length}人)</h1>
 
             {/* 検索 ＆ 並べ替え ＆ フィルターコントロールエリア */}
@@ -249,6 +250,26 @@ export default function CharactersPage() {
                     </tbody>
                 </table>
             </div>
+
+            {/* ============================== */}
+            {/* 右下に常時追従するフローティングメニュー */}
+            {/* ============================== */}
+            <FloatingActionBar
+                items={[
+                    {
+                        id: "go-to-works",
+                        label: "作品一覧",
+                        title: "作品一覧へ移動",
+                        variant: "default",
+                        icon: (
+                            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M13 4l3 3-3 3M16 7H7M7 16l-3-3 3-3M4 13h9" />
+                            </svg>
+                        ),
+                        onClick: () => router.push("/works"),
+                    },
+                ]}
+            />
         </main>
     );
 }
