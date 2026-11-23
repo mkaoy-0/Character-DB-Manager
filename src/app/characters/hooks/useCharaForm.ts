@@ -1,8 +1,53 @@
 'use client';
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CustomItem, RelationshipSet } from "@/app/types/dataTypes";
 import * as characterService from "@/app/services/characterService";
+import { GenderCategory } from "@/app/types/dataTypes";
+
+const GENDER_OPTIONS: Exclude<GenderCategory, ''>[] = ['男', '女', '不明', 'その他'];
+function parseGenderValue(genderValue: string): {
+    category: GenderCategory;
+    detail: string;
+} {
+    if (!genderValue) {
+        return { category: '', detail: '' };
+    }
+    if (genderValue === '男') {
+        return { category: '男', detail: '' };
+    }
+    if (genderValue === '女') {
+        return { category: '女', detail: '' };
+    }
+    if (genderValue.startsWith('不明')) {
+        if (genderValue === '不明') {
+            return { category: '不明', detail: '' };
+        }
+        const match = genderValue.match(/^不明（([\s\S]*)）$/);
+        if (match) {
+            return { category: '不明', detail: match[1] };
+        }
+        return { category: '不明', detail: genderValue.slice(2) };
+    }
+    if (genderValue === 'その他') {
+        return { category: 'その他', detail: '' };
+    }
+    return { category: 'その他', detail: genderValue };
+}
+
+function buildGenderValue(category: GenderCategory, detail: string): string {
+    if (category === '') {
+        return '';
+    }
+    if (category === '男' || category === '女') {
+        return category;
+    }
+    if (category === 'その他') {
+        return detail !== '' ? detail : 'その他';
+    }
+    // category === '不明'
+    return detail !== '' ? `不明（${detail}）` : '不明';
+}
 
 export function useCharaForm(charaId: string | null) {
     // 入力フォームのState
@@ -70,6 +115,21 @@ export function useCharaForm(charaId: string | null) {
         {} as Record<string, string> // 初期値は空の辞書型オブジェクト
     );
 
+    // 性別
+    const [genderCategory, setGenderCategory] = useState<GenderCategory>('');
+    const [genderDetail, setGenderDetail] = useState<string>('');
+    const isInternalGenderUpdateRef = useRef<boolean>(false);
+
+    useEffect(() => {
+        if (isInternalGenderUpdateRef.current) {
+            isInternalGenderUpdateRef.current = false;
+            return;
+        }
+        const parsed = parseGenderValue(formData.gender);
+        setGenderCategory(parsed.category);
+        setGenderDetail(parsed.detail);
+    }, [formData.gender]);
+
     // =============================
     // 入力フォームの値が変更されるたびに呼び出される処理
     // 通常テキスト
@@ -122,6 +182,38 @@ export function useCharaForm(charaId: string | null) {
 
     const handleRemoveRelationship = (index: number) => {
         setRelationships(relationships.filter((_, i) => i !== index));
+    };
+
+    // 性別
+    const handleGenderSelect = (option: Exclude<GenderCategory, ''>) => {
+        isInternalGenderUpdateRef.current = true;
+        if (genderCategory === option) {
+            setGenderCategory('');
+            setFormData((prev) => ({
+                ...prev,
+                gender: '',
+            }));
+            return;
+        }
+        setGenderCategory(option);
+        const nextGender = buildGenderValue(option, genderDetail);
+        setFormData((prev) => ({
+            ...prev,
+            gender: nextGender,
+        }));
+    };
+
+    const handleGenderDetailChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        const nextDetail = e.target.value;
+        setGenderDetail(nextDetail);
+        if (genderCategory === 'その他' || genderCategory === '不明') {
+            isInternalGenderUpdateRef.current = true;
+            const nextGender = buildGenderValue(genderCategory, nextDetail);
+            setFormData((prev) => ({
+                ...prev,
+                gender: nextGender,
+            }));
+        }
     };
 
     // =============================
@@ -215,5 +307,10 @@ export function useCharaForm(charaId: string | null) {
         handleRelationshipChange,
         handleRemoveRelationship,
         handleSubmit,
+        GENDER_OPTIONS,
+        genderCategory,
+        genderDetail,
+        handleGenderSelect,
+        handleGenderDetailChange,
     };
 }

@@ -59,6 +59,11 @@ function CreateCharaForm() {
         handleRemoveRelationship,
         handleWorkChange,
         handleSubmit,
+        GENDER_OPTIONS,
+        genderCategory,
+        genderDetail,
+        handleGenderSelect,
+        handleGenderDetailChange,
     } = useCharaEdit();
 
     // 削除確認モーダルの状態（どのカスタムフィールドのindexを削除するか）
@@ -434,20 +439,53 @@ function CreateCharaForm() {
 
                                     <div className={styleDesign.profileRowStyle}>
                                         <span className={styleDesign.profileLabelStyle}>性別</span>
-                                        <select
-                                            name="gender"
-                                            value={formData.gender}
-                                            onChange={(e) => handleChange(e as unknown as React.ChangeEvent<HTMLInputElement>)}
-                                            className={styleDesign.profileInputStyle}
-                                        >
-                                            <option value="" className="text-gray-400 text-sm">
-                                                性別を選択
-                                            </option>
-                                            <option value="男">男</option>
-                                            <option value="女">女</option>
-                                            <option value="その他">その他</option>
-                                            <option value="不明">不明</option>
-                                        </select>
+                                        <div className="w-full flex flex-col gap-2">
+                                            <div className="w-full flex flex-wrap gap-0.5">
+                                                {GENDER_OPTIONS.map((option) => {
+                                                    const isSelected = genderCategory === option;
+                                                    return (
+                                                        <button
+                                                            key={option}
+                                                            type="button"
+                                                            aria-pressed={isSelected}
+                                                            onClick={() => handleGenderSelect(option)}
+                                                            style={
+                                                                isSelected
+                                                                    ? {
+                                                                        backgroundColor: currentBgThemeColor(formData.theme_category),
+                                                                        color: getContrastTextColor(
+                                                                            currentBgThemeColor(formData.theme_category)
+                                                                        ),
+                                                                    }
+                                                                    : undefined
+                                                            }
+                                                            className={`flex-1 min-w-0 px-1 py-2 rounded-lg border transition-all leading-tight text-[0.8rem] font-medium cursor-pointer focus:outline-none ${isSelected
+                                                                    ? 'border-transparent'
+                                                                    : 'bg-transparent border-gray-300 text-gray-600 hover:border-[var(--theme-color)]'
+                                                                }`}
+                                                        >
+                                                            {option}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+
+                                            {(genderCategory === 'その他' || genderCategory === '不明') && (
+                                                <textarea
+                                                    name="gender_detail"
+                                                    value={genderDetail}
+                                                    onChange={(e) => {
+                                                        handleGenderDetailChange(e);
+                                                        e.target.style.height = 'auto';
+                                                        e.target.style.height = `${e.target.scrollHeight}px`;
+                                                    }}
+                                                    rows={1}
+                                                    className={`${styleDesign.profileInputStyle} text-xs`}
+                                                    placeholder="詳細を入力"
+                                                    ref={autoResizeRef}
+                                                />
+                                            )}
+                                        </div>
                                     </div>
 
                                     {renderTextArea({ label: '年齢', name: 'age', placeholder: '年齢を入力' })}

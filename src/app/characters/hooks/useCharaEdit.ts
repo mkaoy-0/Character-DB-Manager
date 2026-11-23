@@ -65,5 +65,10 @@ export function useCharaEdit() {
         handleRemoveRelationship: charaForm.handleRemoveRelationship,
         handleWorkChange: charaWork.handleWorkChange,
         handleSubmit: (e: React.FormEvent<HTMLFormElement>) => charaForm.handleSubmit(e, charaWork.selectedWorkIds, fetchChara.setIsLoading),
+        GENDER_OPTIONS: charaForm.GENDER_OPTIONS,
+        genderCategory: charaForm.genderCategory,
+        genderDetail: charaForm.genderDetail,
+        handleGenderSelect: charaForm.handleGenderSelect,
+        handleGenderDetailChange: charaForm.handleGenderDetailChange,
     };
 }

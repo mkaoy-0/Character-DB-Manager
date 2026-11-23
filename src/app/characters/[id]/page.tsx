@@ -18,6 +18,7 @@ import ColorPicker from "@/app/characters/components/colorPicker";
 import { currentBgThemeColor } from "@/app/types/colorMap";
 import { formatDateTime } from "../utils/dateUtils";
 import FloatingActionBar from '@/app/components/FloatingActionBar';
+import { RenderGenderDisplay } from "../components/RenderGenderDisplay";
 
 // キャラ編集ページ
 function _ShowCharaForm() {
@@ -206,7 +207,7 @@ function _ShowCharaForm() {
                                 {/* 性別 */}
                                 <div className={styleDesign.profileRowStyle}>
                                     <span className={styleDesign.profileLabelStyle}>性別</span>
-                                    <p className={styleDesign.profilePStyle}>{styleDesign.textStyle(formData.gender)}</p>
+                                    <p className={styleDesign.profilePStyle}>{RenderGenderDisplay(formData.gender)}</p>
                                 </div>
 
                                 {/* 年齢 */}

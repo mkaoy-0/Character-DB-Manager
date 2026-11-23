@@ -29,10 +29,17 @@ function matchesGenderFilter(gender: string | null | undefined, selectedGenders:
 
     return selectedGenders.some((selected) => {
         if (selected === OTHER_GENDER_LABEL) {
-            // 「男」「女」「不明」以外（「男（見た目は女）」や未設定・空文字含む）にヒット
-            return !STANDARD_GENDERS.includes(normalizedGender);
+            // 「男」「女」「不明」および「不明（...）」以外（「その他」の自由記述や未設定・空文字など）にヒット
+            const isUnknown =
+                normalizedGender === "不明" || normalizedGender.startsWith("不明（");
+            return !STANDARD_GENDERS.includes(normalizedGender) && !isUnknown;
         }
-        // 「男」「女」「不明」は完全一致
+
+        if (selected === "不明") {
+            return normalizedGender === "不明" || normalizedGender.startsWith("不明（");
+        }
+
+        // 「男」「女」などその他の固定選択肢は完全一致
         return normalizedGender === selected;
     });
 }

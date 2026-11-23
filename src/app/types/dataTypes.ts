@@ -14,6 +14,8 @@ export type RelationshipSet = {
     thoughts: string;
 };
 
+export type GenderCategory = '男' | '女' | '不明' | 'その他' | '';
+
 export type CharacterUpdateData = {
     name: string;
     kana: string;

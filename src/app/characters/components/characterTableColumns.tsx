@@ -7,6 +7,7 @@ import { COLOR_MAP } from "@/app/types/colorMap";
 import { getMatchedRelationships, SearchSelectionState } from "../utils/searchUtils";
 import { formatDateTime } from "../utils/dateUtils";
 import { ColumnVisibility } from "./FilterPanel";
+import { RenderGenderDisplay } from "./RenderGenderDisplay";
 
 export type CharacterTableColumn = {
     key: string;
@@ -99,7 +100,7 @@ export function createCharacterTableColumns({
             label: "性別",
             show: visibleColumns.gender,
             tdClassName: Style_allChara.TD_CENTER,
-            render: (chara: Character) => <span className="text-gray-700">{chara.gender || "-"}</span>,
+            render: (chara: Character) => <span className="text-gray-700">{RenderGenderDisplay(chara.gender)}</span>,
         },
         {
             key: "age",
