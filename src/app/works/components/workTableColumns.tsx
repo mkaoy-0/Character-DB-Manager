@@ -4,6 +4,12 @@ import { Work } from "@/app/types/dataTypes";
 import * as Style_allChara from "@/app/characters/components/Style_allChara";
 import { formatReleaseDate } from "@/app/works/utils/releaseDateUtils";
 import { formatDateTime } from "@/app/characters/utils/dateUtils";
+import {
+    getMatchedGlossaryKeys,
+    getMatchedWorkCharacters,
+    WorkSearchTarget,
+} from "../utils/workSearchUtils";
+import { WorkCharacterSummary } from "../hooks/useFetchWorkCharacters";
 
 export type WorkTableColumn = {
     key: string;
@@ -13,7 +19,21 @@ export type WorkTableColumn = {
     render: (work: Work) => ReactNode;
 };
 
-export function createWorkTableColumns(): WorkTableColumn[] {
+type CreateWorkTableColumnsParams = {
+    isCharacterColumnVisible: boolean;
+    isGlossaryColumnVisible: boolean;
+    searchQuery: string;
+    selectedTargets: WorkSearchTarget[];
+    workCharactersMap: Map<string, WorkCharacterSummary[]>;
+};
+
+export function createWorkTableColumns({
+    isCharacterColumnVisible,
+    isGlossaryColumnVisible,
+    searchQuery,
+    selectedTargets,
+    workCharactersMap,
+}: CreateWorkTableColumnsParams): WorkTableColumn[] {
     return [
         {
             key: "logo",
@@ -47,6 +67,63 @@ export function createWorkTableColumns(): WorkTableColumn[] {
                     )}
                 </>
             ),
+        },
+        {
+            key: "characters",
+            label: "登場キャラ",
+            show: isCharacterColumnVisible,
+            tdClassName: Style_allChara.TD_LEFT,
+            render: (work: Work) => {
+                const matchedChars = getMatchedWorkCharacters(
+                    work.id,
+                    searchQuery,
+                    selectedTargets,
+                    workCharactersMap
+                );
+                if (matchedChars.length === 0) {
+                    return <span className={Style_allChara.ELEMENT_TEXT(400)}>-</span>;
+                }
+                return (
+                    <div className="flex flex-col gap-1">
+                        {matchedChars.map((chara) => {
+                            const iconSrc =
+                                chara.imageUrl && chara.imageUrl.trim() !== ""
+                                    ? chara.imageUrl
+                                    : "/no-image.png";
+
+                            return (
+                                <div
+                                    key={chara.id}
+                                    className="w-56 py-[2px] pl-1.5 rounded-md bg-white border border-gray-200 flex items-center gap-3"
+                                >
+                                    <img
+                                        src={iconSrc}
+                                        alt={chara.name}
+                                        className="w-12 h-12 rounded-none object-cover shrink-0 bg-gray-100"
+                                        loading="lazy"
+                                    />
+                                    <span className="text-xs font-medium text-gray-800 break-words leading-snug">
+                                        {chara.name}
+                                    </span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                );
+            },
+        },
+        {
+            key: "glossary",
+            label: "用語",
+            show: isGlossaryColumnVisible,
+            tdClassName: Style_allChara.TD_CENTER,
+            render: (work: Work) => {
+                const matchedKeys = getMatchedGlossaryKeys(work, searchQuery, selectedTargets);
+                if (matchedKeys.length === 0) {
+                    return <span className={Style_allChara.ELEMENT_TEXT(400)}>-</span>;
+                }
+                return Style_allChara.renderTagList(matchedKeys);
+            },
         },
         {
             key: "releaseDate",

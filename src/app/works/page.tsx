@@ -1,25 +1,62 @@
 // src/app/works/page.tsx
 'use client';
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFetchAllWorks } from "./hooks/useFetchAllWorks";
+import { useFetchWorkCharacters } from "./hooks/useFetchWorkCharacters";
 import LoadingScreen from "../components/LoadingScreen";
 import * as Style_allChara from "@/app/characters/components/Style_allChara";
 import { sortWorksByReleaseDateAsc } from "./utils/sortWorksUtils";
 import { createWorkTableColumns } from "./components/workTableColumns";
+import WorkToolbar from "./components/WorkToolbar";
+import {
+    DEFAULT_WORK_SEARCH_TARGETS,
+    filterWorksBySearch,
+    hasCharacterSearchTarget,
+    hasGlossarySearchTarget,
+    WorkSearchTarget,
+} from "./utils/workSearchUtils";
 
 export default function WorksPage() {
     const router = useRouter();
     const { allWorks, isLoading } = useFetchAllWorks();
+    const { workCharactersMap } = useFetchWorkCharacters();
 
-    const sortedWorks = useMemo(() => {
-        return sortWorksByReleaseDateAsc(allWorks);
-    }, [allWorks]);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [selectedTargets, setSelectedTargets] = useState<WorkSearchTarget[]>(
+        DEFAULT_WORK_SEARCH_TARGETS
+    );
+
+    const hasQuery = searchQuery.trim().length > 0;
+    const isCharacterColumnVisible = hasQuery && hasCharacterSearchTarget(selectedTargets);
+    const isGlossaryColumnVisible = hasQuery && hasGlossarySearchTarget(selectedTargets);
+
+    const displayedWorks = useMemo(() => {
+        const searched = filterWorksBySearch(
+            allWorks,
+            searchQuery,
+            selectedTargets,
+            workCharactersMap
+        );
+        return sortWorksByReleaseDateAsc(searched);
+    }, [allWorks, searchQuery, selectedTargets, workCharactersMap]);
 
     const visibleTableColumns = useMemo(() => {
-        return createWorkTableColumns().filter((col) => col.show);
-    }, []);
+        return createWorkTableColumns({
+            isCharacterColumnVisible,
+            isGlossaryColumnVisible,
+            searchQuery,
+            selectedTargets,
+            workCharactersMap,
+        }).filter((col) => col.show);
+    }, [
+        isCharacterColumnVisible,
+        isGlossaryColumnVisible,
+        searchQuery,
+        selectedTargets,
+        workCharactersMap,
+    ]);
 
     if (isLoading) {
         return <LoadingScreen message="作品データを読み込み中..." />;
@@ -27,7 +64,14 @@ export default function WorksPage() {
 
     return (
         <main className="p-4 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
-            <h1 className="text-2xl font-bold mb-6">作品一覧 ({sortedWorks.length}作品)</h1>
+            <h1 className="text-2xl font-bold mb-6">作品一覧 ({displayedWorks.length}作品)</h1>
+
+            <WorkToolbar
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                selectedTargets={selectedTargets}
+                setSelectedTargets={setSelectedTargets}
+            />
 
             {/* テーブル表示 */}
             <div className="border rounded-xl shadow-sm bg-white w-full overflow-x-auto">
@@ -42,7 +86,7 @@ export default function WorksPage() {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 text-sm text-black">
-                        {sortedWorks.map((item) => (
+                        {displayedWorks.map((item) => (
                             <tr
                                 key={item.id}
                                 onClick={() => router.push(`/works/${item.id}`)}
