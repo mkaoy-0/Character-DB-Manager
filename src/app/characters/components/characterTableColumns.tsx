@@ -197,12 +197,14 @@ export function createCharacterTableColumns({
             show: visibleColumns.timestamps,
             tdClassName: Style_allChara.TD_CENTER,
             render: (chara: Character) => (
-                <div className={`${Style_allChara.ELEMENT_TEXT(400)} space-y-0.5 text-left`}>
-                    <div>
+                <div
+                    className={`${Style_allChara.ELEMENT_TEXT(400)} flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center`}
+                >
+                    <div className="whitespace-nowrap">
                         <span className="text-[10px] mr-1">更新:</span>
                         {formatDateTime(chara.updated_at)}
                     </div>
-                    <div>
+                    <div className="whitespace-nowrap">
                         <span className="text-[10px] mr-1">作成:</span>
                         {formatDateTime(chara.created_at)}
                     </div>

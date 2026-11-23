@@ -7,7 +7,7 @@ import { useFetchAllWorks } from "./hooks/useFetchAllWorks";
 import { useFetchWorkCharacters } from "./hooks/useFetchWorkCharacters";
 import LoadingScreen from "../components/LoadingScreen";
 import * as Style_allChara from "@/app/characters/components/Style_allChara";
-import { sortWorksByReleaseDateAsc } from "./utils/sortWorksUtils";
+import { sortWorks, SortOrder, WorkSortField } from "./utils/sortWorksUtils";
 import { createWorkTableColumns } from "./components/workTableColumns";
 import WorkToolbar from "./components/WorkToolbar";
 import {
@@ -27,6 +27,9 @@ export default function WorksPage() {
     const [selectedTargets, setSelectedTargets] = useState<WorkSearchTarget[]>(
         DEFAULT_WORK_SEARCH_TARGETS
     );
+    const [sortField, setSortField] = useState<WorkSortField>("release_date");
+    const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
+    const [randomKey, setRandomKey] = useState(0);
 
     const hasQuery = searchQuery.trim().length > 0;
     const isCharacterColumnVisible = hasQuery && hasCharacterSearchTarget(selectedTargets);
@@ -39,8 +42,8 @@ export default function WorksPage() {
             selectedTargets,
             workCharactersMap
         );
-        return sortWorksByReleaseDateAsc(searched);
-    }, [allWorks, searchQuery, selectedTargets, workCharactersMap]);
+        return sortWorks(searched, sortField, sortOrder, randomKey);
+    }, [allWorks, searchQuery, selectedTargets, workCharactersMap, sortField, sortOrder, randomKey]);
 
     const visibleTableColumns = useMemo(() => {
         return createWorkTableColumns({
@@ -71,6 +74,11 @@ export default function WorksPage() {
                 setSearchQuery={setSearchQuery}
                 selectedTargets={selectedTargets}
                 setSelectedTargets={setSelectedTargets}
+                sortField={sortField}
+                setSortField={setSortField}
+                sortOrder={sortOrder}
+                setSortOrder={setSortOrder}
+                setRandomKey={setRandomKey}
             />
 
             {/* テーブル表示 */}

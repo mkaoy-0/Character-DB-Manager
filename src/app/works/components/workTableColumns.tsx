@@ -140,12 +140,14 @@ export function createWorkTableColumns({
             show: true,
             tdClassName: Style_allChara.TD_CENTER,
             render: (work: Work) => (
-                <div className={`${Style_allChara.ELEMENT_TEXT(400)} space-y-0.5 text-left`}>
-                    <div>
+                <div
+                    className={`${Style_allChara.ELEMENT_TEXT(400)} flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center`}
+                >
+                    <div className="whitespace-nowrap">
                         <span className="text-[10px] mr-1">更新:</span>
                         {formatDateTime(work.updated_at)}
                     </div>
-                    <div>
+                    <div className="whitespace-nowrap">
                         <span className="text-[10px] mr-1">作成:</span>
                         {formatDateTime(work.created_at)}
                     </div>
