@@ -124,7 +124,7 @@ function CreateWorkForm() {
     const BackToWorksPage = () => {
         guardNavigate();
     };
-    
+
 
     // 各キャラページへ
     const GoToCharaEditPage = (id: string) => {
@@ -274,13 +274,15 @@ function CreateWorkForm() {
     // ==============================
     const titlePart = (
         <div className="flex items-stretch gap-3 ml-2">
-            {styleDesign.squareDecoration('w-3.5')}
+            {styleDesign.squareDecoration('w-3.5', {
+                backgroundColor: '#303338'
+            })}
             <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
-                <p className={`${styleDesign.profilePStyle} font-medium text-2xl`}>
+                <p className={`${styleDesign.profilePStyle} font-medium text-2xl text-slate-800`}>
                     {formData.title || "無題の作品"}
                 </p>
                 {formData.kana && formData.kana !== formData.title && (
-                    <p className={`${styleDesign.profilePStyle} text-xs text-gray-500 ml-1`}>
+                    <p className={`${styleDesign.profilePStyle} text-xs text-gray-700 ml-1`}>
                         {formData.kana}
                     </p>
                 )}

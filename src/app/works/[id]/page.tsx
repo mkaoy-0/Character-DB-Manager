@@ -58,14 +58,14 @@ function _ShowWorkDetail() {
         <div className="flex flex-col gap-2.5 ml-2">
             <div className="flex items-stretch gap-3">
                 {styleDesign.squareDecoration('w-3.5', {
-                    backgroundColor: '#94a3b8'
+                    backgroundColor: '#303338'
                 })}
                 <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
-                    <p className={`${styleDesign.profilePStyle} font-medium text-2xl`}>
+                    <p className={`${styleDesign.profilePStyle} font-medium text-2xl text-slate-800`}>
                         {formData.title || "無題の作品"}
                     </p>
                     {formData.kana && formData.kana !== formData.title && (
-                        <p className={`${styleDesign.profilePStyle} text-xs text-gray-500 ml-1`}>
+                        <p className={`${styleDesign.profilePStyle} text-xs text-gray-700 ml-1`}>
                             {formData.kana}
                         </p>
                     )}
@@ -87,7 +87,7 @@ function _ShowWorkDetail() {
     const synopsisPart = (
         <div className="ml-2">
             {styleDesign.headingStyle('あらすじ', undefined, {
-                backgroundColor: '#94a3b8'
+                backgroundColor: '#303338'
             })}
             <div className="mt-2 ml-4">
                 <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
@@ -169,7 +169,7 @@ function _ShowWorkDetail() {
                 {formData.overview && formData.overview.trim() !== "" && (
                     <div className="mt-8">
                         {styleDesign.headingStyle('概要', undefined, {
-                            backgroundColor: '#94a3b8'
+                            backgroundColor: '#303338'
                         })}
                         <div className="mt-4 ml-6">
                             <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
@@ -185,7 +185,7 @@ function _ShowWorkDetail() {
                 {formData.details && formData.details.trim() !== "" && (
                     <div className="mt-8">
                         {styleDesign.headingStyle('詳細', undefined, {
-                            backgroundColor: '#94a3b8'
+                            backgroundColor: '#303338'
                         })}
                         <div className="mt-4 ml-6">
                             <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
@@ -201,7 +201,7 @@ function _ShowWorkDetail() {
                 {hasValidGlossary && (
                     <div className="mt-8">
                         {styleDesign.headingStyle('Glossary（用語）', undefined, {
-                            backgroundColor: '#94a3b8'
+                            backgroundColor: '#303338'
                         })}
                         <GlossaryAccordion glossaryList={glossaryList} />
                     </div>
@@ -212,7 +212,7 @@ function _ShowWorkDetail() {
                 {/* ============================== */}
                 <div className="mt-8">
                     {styleDesign.headingStyle('登場キャラクター', undefined, {
-                        backgroundColor: '#94a3b8'
+                        backgroundColor: '#303338'
                     })}
                     <div className="mt-4 ml-4">
                         <WorkCharacterSection
@@ -233,7 +233,7 @@ function _ShowWorkDetail() {
                 {image_urls.length > 1 && (
                     <div className="mt-8">
                         {styleDesign.headingStyle('ギャラリー', undefined, {
-                            backgroundColor: '#94a3b8'
+                            backgroundColor: '#303338'
                         })}
                         <div className="mt-4 ml-6">
                             <ImageGallery
@@ -265,6 +265,7 @@ function _ShowWorkDetail() {
                         label: '編集',
                         title: '編集する',
                         onClick: GoToEditPage,
+                        className: 'text-indigo-600 hover:bg-indigo-50',
                         icon: (
                             <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
