@@ -1,3 +1,5 @@
+// src/app/work/components/WorkCharacterSection.tsx
+
 'use client';
 
 import React, { useState } from 'react';

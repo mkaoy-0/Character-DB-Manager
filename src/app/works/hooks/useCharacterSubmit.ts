@@ -25,9 +25,11 @@ type UseCharacterSubmitProps = {
 
 export function useCharacterSubmit({ initialCharas }: UseCharacterSubmitProps) {
     const [draftCharas, setDraftCharas] = useState<DraftWorkCharacter[]>([]);
+    const serializedInitial = JSON.stringify(initialCharas ?? []);
 
     useEffect(() => {
-        const mapped: DraftWorkCharacter[] = (initialCharas || []).map((c: any, idx: number) => ({
+        const parsed: any[] = JSON.parse(serializedInitial);
+        const mapped: DraftWorkCharacter[] = parsed.map((c: any, idx: number) => ({
             id: c.id ?? null,
             tempKey: c.id ? `existing-${c.id}` : `init-${idx}-${c.name}`,
             name: c.name,
@@ -37,8 +39,8 @@ export function useCharacterSubmit({ initialCharas }: UseCharacterSubmitProps) {
             createPage: Boolean(c.id),
         }));
         setDraftCharas(mapped);
-    }, [initialCharas]);
-
+    }, [serializedInitial]);
+    
     // 既存キャラをドラフトリストに追加
     const addExistingCharacter = (chara: CandidateCharacter) => {
         setDraftCharas((prev) => {

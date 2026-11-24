@@ -88,16 +88,15 @@ export function useWorkForm(workId: string | null) {
     );
 
     // =============================
-    // Submitした（編集完了ボタンが押された）ときの処理
+    // Submitしたときの処理（新規作成 / 更新 共用）
     const handleSubmit = async (
         e: React.FormEvent<HTMLFormElement>,
         charasInWork: any[],
         setIsLoading: Function
-    ) => {
+    ): Promise<string | undefined> => {
         e.preventDefault();
-        if (!workId) return;
 
-        const updateData = {
+        const payload = {
             ...formData,
             default_custom_keys: custom_keysArray,
             image_urls: image_urls,
@@ -106,9 +105,20 @@ export function useWorkForm(workId: string | null) {
 
         try {
             setIsLoading(true);
-            await workService.updateWork(workId, updateData);
 
-            // 1. ページ作成あり（createPage === true）の新規キャラをDB作成してID確定
+            // workId があれば更新、なければ新規作成して ID を取得
+            let targetWorkId = workId;
+            if (targetWorkId) {
+                await workService.updateWork(targetWorkId, payload);
+            } else {
+                targetWorkId = await workService.createWork(payload);
+            }
+
+            if (!targetWorkId) {
+                throw new Error("作品IDが確定できませんでした");
+            }
+
+            // 新規キャラをDB作成してID確定
             const resolvedCharas = await Promise.all(
                 (charasInWork || []).map(async (chara: any) => {
                     if (!chara.id && chara.createPage) {
@@ -125,7 +135,8 @@ export function useWorkForm(workId: string | null) {
                     return chara;
                 })
             );
-            // 2. IDを持つキャラのカスタム項目を更新（追加のみ）
+
+            // IDを持つキャラのカスタム項目を更新（追加のみ）
             for (const chara of resolvedCharas) {
                 if (!chara.id) continue;
                 const currentFields: Record<string, string> = chara.custom_fields || {};
@@ -140,16 +151,20 @@ export function useWorkForm(workId: string | null) {
                 }
             }
 
-            // 3. 中間テーブルを一度全削除してから、IDを持つキャラを再登録
-            await workService.deleteChara_WorksByWorkId(workId);
+            // 中間テーブルを一度全削除してから、IDを持つキャラを再登録
+            if (workId) {
+                await workService.deleteChara_WorksByWorkId(targetWorkId);
+            }
             for (const chara of resolvedCharas) {
                 if (!chara.id) continue;
-                await workService.insertChara_WorkByworkId(workId, chara.id);
+                await workService.insertChara_WorkByworkId(targetWorkId, chara.id);
             }
 
             console.log("作品情報・キャラ紐づけの一括保存完了！");
+            return targetWorkId;
         } catch (error) {
             alert("作品情報の保存エラー");
+            throw error;
         } finally {
             setIsLoading(false);
         }

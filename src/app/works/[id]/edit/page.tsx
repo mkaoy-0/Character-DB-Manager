@@ -527,7 +527,7 @@ function CreateWorkForm() {
                     {
                         id: 'back',
                         label: '戻る',
-                        title: '作品一覧へ戻る',
+                        title: '作品表示ページへ戻る',
                         disabled: isDeleting,
                         onClick: BackToWorksPage,
                         icon: (

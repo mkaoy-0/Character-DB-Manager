@@ -84,6 +84,19 @@ export type Work = {
     updated_at?: string;
 };
 
+export type WorkWritePayload = {
+    title: string;
+    kana: string;
+    release_date: string;
+    synopsis: string;
+    details: string;
+    overview: string;
+    logo?: string | null;
+    image_urls?: string[];
+    default_custom_keys: string[];
+    glossary: Record<string, string>;
+};
+
 export type GlossaryItem = {
     term: string;
     description: string;

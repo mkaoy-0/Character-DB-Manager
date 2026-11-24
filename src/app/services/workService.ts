@@ -8,6 +8,7 @@ import {
     invalidateWorkCharactersCache,
     invalidateWorksCache,
 } from "@/app/hooks/dataCache";
+import { WorkWritePayload } from "../types/dataTypes";
 
 // ========================
 // 取得処理
@@ -91,16 +92,7 @@ export async function deleteWork(workId: string) {
 // 更新処理
 // ========================
 // 指定IDの作品データを更新
-export async function updateWork(workId: string, updateData: {
-    title: string;
-    kana: string;
-    release_date: string;
-    synopsis: string;
-    details: string;
-    overview: string;
-    default_custom_keys: string[];
-    glossary: Record<string, string>;
-}) {
+export async function updateWork(workId: string, updateData: WorkWritePayload) {
     const { data, error } = await supabase
         .from('works')
         .update(updateData)
@@ -217,4 +209,27 @@ export async function deleteChara_WorksByWorkId(workId: string) {
 
     invalidateCharactersCache();
     invalidateWorkCharactersCache();
+}
+
+// ========================
+// 新規作成処理
+// ========================
+export async function createWork(createData: WorkWritePayload): Promise<string> {
+    const { data, error } = await supabase
+        .from('works')
+        .insert(createData)
+        .select('id')
+        .single();
+
+    if (error) {
+        console.error("新規作成エラー:", error.message);
+        throw error;
+    }
+
+    if (!data?.id) {
+        throw new Error("作成された作品のIDを取得できませんでした");
+    }
+
+    invalidateWorksCache();
+    return String(data.id);
 }
