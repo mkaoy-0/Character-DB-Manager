@@ -83,8 +83,8 @@ function _ShowWorkDetail() {
         ? formData.synopsis
         : "-";
 
-    // あらすじ（空でも常に表示、未入力時は「-」）
-    const synopsisPart = (
+    // あらすじ（未入力時は「-」）
+    const synopsisPart = Boolean(formData.show_synopsis) ? (
         <div className="ml-2">
             {styleDesign.headingStyle('あらすじ', undefined, {
                 backgroundColor: '#303338'
@@ -95,7 +95,7 @@ function _ShowWorkDetail() {
                 </p>
             </div>
         </div>
-    );
+    ) : null;
 
     // ロゴ・メイン画像（常時表示＋切り替えボタン）
     const imagePart = (
@@ -166,7 +166,7 @@ function _ShowWorkDetail() {
                 {/* ============================== */}
                 {/* 概要（空なら見出しごと非表示） */}
                 {/* ============================== */}
-                {formData.overview && formData.overview.trim() !== "" && (
+                {formData.overview && formData.overview.trim() !== "" && Boolean(formData.show_overview) && (
                     <div className="mt-8">
                         {styleDesign.headingStyle('概要', undefined, {
                             backgroundColor: '#303338'
@@ -182,7 +182,7 @@ function _ShowWorkDetail() {
                 {/* ============================== */}
                 {/* 詳細（空なら見出しごと非表示） */}
                 {/* ============================== */}
-                {formData.details && formData.details.trim() !== "" && (
+                {formData.details && formData.details.trim() !== "" && Boolean(formData.show_details) && (
                     <div className="mt-8">
                         {styleDesign.headingStyle('詳細', undefined, {
                             backgroundColor: '#303338'

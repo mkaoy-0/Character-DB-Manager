@@ -44,6 +44,10 @@ export function useFetchWork(workId: string | null) {
                     details: data.details ?? '',
                     overview: data.overview ?? '',
                     logo: data.logo ?? '',
+
+                    show_details: data.show_details ?? '',
+                    show_synopsis: data.show_synopsis ?? '',
+                    show_overview: data.show_overview ?? '',
                 }));
 
                 if (data.default_custom_keys) {

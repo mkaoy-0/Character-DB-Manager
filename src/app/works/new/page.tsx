@@ -16,6 +16,7 @@ import * as styleDesign from "@/app/characters/components/styleDesign";
 import FloatingActionBar from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 import ConfirmModal from "@/app/components/ConfirmModal";
+import { renderDisplaySwitch } from "@/app/components/RenderDisplaySwitch";
 
 const SAVE_AND_LEAVE_BUTTON_STYLE = "bg-slate-800 text-white";
 
@@ -84,7 +85,7 @@ function CreateWorkForm() {
     }, [formData, default_custom_keys, glossaryList, draftCharas, image_urls]);
 
     const executeSave = async (): Promise<string | undefined> => {
-        const syntheticEvent = { preventDefault: () => {} } as React.FormEvent<HTMLFormElement>;
+        const syntheticEvent = { preventDefault: () => { } } as React.FormEvent<HTMLFormElement>;
         const savedId = await handleSubmit(syntheticEvent, draftCharas, setIsSaving);
         if (savedId) {
             setCreatedWorkId(savedId);
@@ -275,7 +276,14 @@ function CreateWorkForm() {
 
     const synopsisPart = (
         <div className="ml-2">
-            {styleDesign.headingStyle('あらすじ')}
+            <div className="flex flex-wrap items-center gap-2">
+                {styleDesign.headingStyle('あらすじ')}
+                {renderDisplaySwitch({
+                    name: "show_synopsis",
+                    checked: formData.show_synopsis,
+                    onChange: handleToggleChange,
+                })}
+            </div>
             <div className="mt-2 ml-4">
                 {renderTextArea({ name: 'synopsis', placeholder: 'あらすじを入力', isLong: true })}
             </div>
@@ -346,7 +354,14 @@ function CreateWorkForm() {
                     </div>
 
                     <div className="mt-8">
-                        {styleDesign.headingStyle('概要')}
+                        <div className="flex flex-wrap items-center gap-2">
+                            {styleDesign.headingStyle('概要')}
+                            {renderDisplaySwitch({
+                                name: "show_overview",
+                                checked: formData.show_overview,
+                                onChange: handleToggleChange,
+                            })}
+                        </div>
                         <div className="mt-4 ml-6">
                             {renderTextArea({ name: 'overview', placeholder: '概要を入力', isLong: true })}
                         </div>
@@ -354,7 +369,14 @@ function CreateWorkForm() {
 
                     {/* 第三セット：詳細 */}
                     <div className="mt-8">
-                        {styleDesign.headingStyle('詳細')}
+                        <div className="flex flex-wrap items-center gap-2">
+                            {styleDesign.headingStyle('詳細')}
+                            {renderDisplaySwitch({
+                                name: "show_details",
+                                checked: formData.show_details,
+                                onChange: handleToggleChange,
+                            })}
+                        </div>
                         <div className="mt-4 ml-6">
                             {renderTextArea({ name: 'details', placeholder: '詳細を入力', isLong: true })}
                         </div>
