@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import * as styleDesign from "@/app/characters/components/styleDesign"
+import { profileRowStyle, profileLabelStyle, profileInputStyle } from "@/app/components/StyleDesign"
 
 interface RealNameEditorProps {
     initialRealName: string;
@@ -86,9 +86,9 @@ export default function RealNameEditor({
     return (
         <div className="space-y-4">
             {/* --- メイン項目（本名 or 表示名など） --- */}
-            <div className={styleDesign.profileRowStyle}>
+            <div className={profileRowStyle}>
                 <div className="flex flex-col justify-between">
-                    <span className={styleDesign.profileLabelStyle}>{label}</span>
+                    <span className={profileLabelStyle}>{label}</span>
                     <button
                         type="button"
                         onClick={handleToggle}
@@ -104,7 +104,7 @@ export default function RealNameEditor({
                             value={familyName}
                             onChange={(e) => handleResizeChange(e, setFamilyName, (val) => onRealNameChange(buildName(true, val, givenName, '')))}
                             rows={1}
-                            className={`${styleDesign.profileInputStyle} overflow-hidden resize-none`}
+                            className={`${profileInputStyle} overflow-hidden resize-none`}
                             placeholder="姓"
                             ref={autoResizeRef}
                         />
@@ -112,7 +112,7 @@ export default function RealNameEditor({
                             value={givenName}
                             onChange={(e) => handleResizeChange(e, setGivenName, (val) => onRealNameChange(buildName(true, familyName, val, '')))}
                             rows={1}
-                            className={`${styleDesign.profileInputStyle} overflow-hidden resize-none`}
+                            className={`${profileInputStyle} overflow-hidden resize-none`}
                             placeholder="名"
                             ref={autoResizeRef}
                         />
@@ -122,7 +122,7 @@ export default function RealNameEditor({
                         value={singleName}
                         onChange={(e) => handleResizeChange(e, setSingleName, onRealNameChange)}
                         rows={1}
-                        className={`${styleDesign.profileInputStyle} mt-2 overflow-hidden resize-none`}
+                        className={`${profileInputStyle} mt-2 overflow-hidden resize-none`}
                         placeholder={`${label}を入力`}
                         ref={autoResizeRef}
                     />
@@ -130,15 +130,15 @@ export default function RealNameEditor({
             </div>
 
             {/* --- フリガナ --- */}
-            <div className={styleDesign.profileRowStyle}>
-                <span className={styleDesign.profileLabelStyle}>ふりがな</span>
+            <div className={profileRowStyle}>
+                <span className={profileLabelStyle}>ふりがな</span>
                 {isJapaneseName ? (
                     <div className="grid grid-cols-2 gap-2 mt-2">
                         <textarea
                             value={familyNameKana}
                             onChange={(e) => handleResizeChange(e, setFamilyNameKana, (val) => onRealNameKanaChange(buildName(true, val, givenNameKana, '')))}
                             rows={1}
-                            className={`${styleDesign.profileInputStyle} text-xs text-gray-500 overflow-hidden resize-none`}
+                            className={`${profileInputStyle} text-xs text-gray-500 overflow-hidden resize-none`}
                             placeholder="せい"
                             ref={autoResizeRef}
                         />
@@ -146,7 +146,7 @@ export default function RealNameEditor({
                             value={givenNameKana}
                             onChange={(e) => handleResizeChange(e, setGivenNameKana, (val) => onRealNameKanaChange(buildName(true, familyNameKana, val, '')))}
                             rows={1}
-                            className={`${styleDesign.profileInputStyle} text-xs text-gray-500 overflow-hidden resize-none`}
+                            className={`${profileInputStyle} text-xs text-gray-500 overflow-hidden resize-none`}
                             placeholder="めい"
                             ref={autoResizeRef}
                         />
@@ -156,7 +156,7 @@ export default function RealNameEditor({
                         value={singleKana}
                         onChange={(e) => handleResizeChange(e, setSingleKana, onRealNameKanaChange)}
                         rows={1}
-                        className={`${styleDesign.profileInputStyle} text-xs text-gray-500 mt-2 overflow-hidden resize-none`}
+                        className={`${profileInputStyle} text-xs text-gray-500 mt-2 overflow-hidden resize-none`}
                         placeholder="ふりがなを入力"
                         ref={autoResizeRef}
                     />

@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { RelationshipSet } from "@/app/types/dataTypes";
-import { getContrastTextColor } from "./colorPicker";
+import { getContrastTextColor } from "./ColorPicker";
 import { normalizeText } from "@/app/utils/normalizeTextUtils";
 import { CharaIdNameImg } from "@/app/types/dataTypes";
 

@@ -8,7 +8,7 @@ import {
     WORK_SEARCH_TARGET_OPTIONS,
     WorkSearchTarget,
 } from "../utils/workSearchUtils";
-import { CHARACTER_UI_COLORS as UI } from "@/app/characters/components/Style_allChara";
+import { CHARACTER_UI_COLORS as UI } from "@/app/components/StyleDesign";
 
 type WorkSearchTargetModalProps = {
     isOpen: boolean;

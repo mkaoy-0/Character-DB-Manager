@@ -10,13 +10,22 @@ import { useShortcutSave } from "@/app/hooks/useShortcutSave";
 
 import LoadingScreen from "@/app/components/LoadingScreen";
 
-import * as styleDesign from "@/app/characters/components/styleDesign"
-import WorkTagPicker from "@/app/characters/components/workTagPicker";
+import { 
+    squareDecoration,
+    profilePStyle,
+    headingStyle,
+    profileBlockStyle,
+    profileRowStyle,
+    profileLabelStyle,
+    profileInputStyle,
+    profileInputStyle_long
+} from "@/app/components/StyleDesign"
+import WorkTagPicker from "@/app/characters/components/WorkTagPicker";
 import ImageUploader from "@/app/components/ImageGallery";
-import FullbodyUploader from "@/app/characters/components/fullbodyUploader";
-import ColorPicker from "@/app/characters/components/colorPicker";
-import { getContrastTextColor } from "@/app/characters/components/colorPicker";
-import RelationshipAddModal from "@/app/characters/components/relationshipAddModal";
+import FullbodyUploader from "@/app/characters/components/FullbodyUploader";
+import ColorPicker from "@/app/characters/components/ColorPicker";
+import { getContrastTextColor } from "@/app/characters/components/ColorPicker";
+import RelationshipAddModal from "@/app/characters/components/RelationshipAddModal";
 import RelationshipList from "@/app/characters/components/RelationshipList";
 import { RelationshipSet } from "@/app/types/dataTypes";
 import RealNameEditor from '@/app/characters/components/realNameEditor';
@@ -244,7 +253,7 @@ function CreateCharaForm() {
 
         const defaultStyle = customClassName
             ? ""
-            : (isLong ? styleDesign.profileInputStyle_long : styleDesign.profileInputStyle);
+            : (isLong ? profileInputStyle_long : profileInputStyle);
 
         // 共通のtextarea要素
         const textareaElement = (
@@ -262,8 +271,8 @@ function CreateCharaForm() {
         // label がある場合は行用のスタイル（profileRowStyle）で包んで返す
         if (label) {
             return (
-                <div className={styleDesign.profileRowStyle}>
-                    <span className={styleDesign.profileLabelStyle}>{label}</span>
+                <div className={profileRowStyle}>
+                    <span className={profileLabelStyle}>{label}</span>
                     {textareaElement}
                 </div>
             );
@@ -301,15 +310,15 @@ function CreateCharaForm() {
 
     const namePart = (
         <div className="flex items-stretch gap-3 ml-2">
-            {styleDesign.squareDecoration('w-3.5', {
+            {squareDecoration('w-3.5', {
                 backgroundColor: themeBgColor
             })}
             <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
-                <p className={`${styleDesign.profilePStyle} font-medium text-2xl`}>
+                <p className={`${profilePStyle} font-medium text-2xl`}>
                     {formData.name}
                 </p>
                 {formData.kana && formData.kana !== formData.name && (
-                    <p className={`${styleDesign.profilePStyle} text-xs text-gray-500 ml-1`}>
+                    <p className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
                         {formData.kana}
                     </p>
                 )}
@@ -347,7 +356,7 @@ function CreateCharaForm() {
     const introPart = (
         <div className="ml-2">
             <div className="flex flex-wrap items-center gap-2">
-                {styleDesign.headingStyle('紹介文', undefined, {
+                {headingStyle('紹介文', undefined, {
                     backgroundColor: themeBgColor
                 })}
                 {renderDisplaySwitch({
@@ -442,14 +451,14 @@ function CreateCharaForm() {
                     {/* 第二セット：プロフィール */}
                     {/* ============================== */}
                     <div className="mt-8">
-                        {styleDesign.headingStyle('プロフィール', undefined, {
+                        {headingStyle('プロフィール', undefined, {
                             backgroundColor: themeBgColor
                         })}
                         <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-5 mt-4">
 
                             {/* --- 左列：基本情報 --- */}
                             <div className="flex flex-col gap-6">
-                                <div className={styleDesign.profileBlockStyle}>
+                                <div className={profileBlockStyle}>
                                     <RealNameEditor
                                         initialRealName={formData.name}
                                         initialRealNameKana={formData.kana}
@@ -483,8 +492,8 @@ function CreateCharaForm() {
                                         autoResizeRef={autoResizeRef}
                                     />
 
-                                    <div className={styleDesign.profileRowStyle}>
-                                        <span className={styleDesign.profileLabelStyle}>性別</span>
+                                    <div className={profileRowStyle}>
+                                        <span className={profileLabelStyle}>性別</span>
                                         <div className="w-full flex flex-col gap-2">
                                             <div className="w-full flex flex-wrap gap-0.5">
                                                 {GENDER_OPTIONS.map((option) => {
@@ -526,7 +535,7 @@ function CreateCharaForm() {
                                                         e.target.style.height = `${e.target.scrollHeight}px`;
                                                     }}
                                                     rows={1}
-                                                    className={`${styleDesign.profileInputStyle} text-xs`}
+                                                    className={`${profileInputStyle} text-xs`}
                                                     placeholder="詳細を入力"
                                                     ref={autoResizeRef}
                                                 />
@@ -541,12 +550,12 @@ function CreateCharaForm() {
 
                                     {/* カスタム項目 */}
                                     {customFields.map((item, index) => (
-                                        <div key={index} className={styleDesign.profileRowStyle}>
+                                        <div key={index} className={profileRowStyle}>
                                             {renderTextArea({
                                                 value: item.term,
                                                 onChange: (e) => handleCustomFieldChange(index, 'term', e.target.value),
                                                 placeholder: '項目名',
-                                                customClassName: `${styleDesign.profileLabelStyle} resize-none overflow-hidden focus:outline-none leading-tight`
+                                                customClassName: `${profileLabelStyle} resize-none overflow-hidden focus:outline-none leading-tight`
                                             })}
 
                                             <div className="flex-1 flex items-center gap-2 min-w-0">
@@ -587,15 +596,15 @@ function CreateCharaForm() {
 
                             {/* --- 右列：口調 ＆ 好き嫌い ＆ カラー --- */}
                             <div className="flex flex-col gap-6 md:border-l md:border-slate-200/80 md:pl-8 mt-6 md:mt-0">
-                                <div className={styleDesign.profileBlockStyle}>
+                                <div className={profileBlockStyle}>
                                     {renderTextArea({ label: '一人称', name: 'first_person', placeholder: '一人称を入力' })}
                                     {renderTextArea({ label: '二人称', name: 'second_person', placeholder: '二人称を入力' })}
                                     {renderTextArea({ label: '好きなもの', value: likes, onChange: (e) => handleInputResize(e, 'likes'), placeholder: '好きなものを入力（"、"区切り）' })}
                                     {renderTextArea({ label: '嫌いなもの', value: dislikes, onChange: (e) => handleInputResize(e, 'dislikes'), placeholder: '嫌いなものを入力（"、"区切り）' })}
                                     {renderTextArea({ label: '特技', value: skills, onChange: (e) => handleInputResize(e, 'skills'), placeholder: '特技を入力（"、"区切り）' })}
 
-                                    <div className={styleDesign.profileRowStyle}>
-                                        <span className={styleDesign.profileLabelStyle}>色</span>
+                                    <div className={profileRowStyle}>
+                                        <span className={profileLabelStyle}>色</span>
                                         <ColorPicker
                                             initialColor={theme_color}
                                             initialCategory={formData.theme_category}
@@ -620,7 +629,7 @@ function CreateCharaForm() {
                     {/* 詳細 */}
                     <div className="mt-8">
                         <div className="flex flex-wrap items-center gap-2">
-                            {styleDesign.headingStyle('詳細', undefined, {
+                            {headingStyle('詳細', undefined, {
                                 backgroundColor: themeBgColor
                             })}
                             {renderDisplaySwitch({
@@ -639,7 +648,7 @@ function CreateCharaForm() {
                     {/* 人間関係 */}
                     <div className="mt-8">
                         <div className="flex items-center gap-10 mb-2">
-                            {styleDesign.headingStyle('関係性', undefined, {
+                            {headingStyle('関係性', undefined, {
                                 backgroundColor: themeBgColor
                             })}
                             <button
@@ -696,7 +705,7 @@ function CreateCharaForm() {
 
                     {/* サブ画像 */}
                     <div className="mt-8">
-                        {styleDesign.headingStyle('画像', undefined, {
+                        {headingStyle('画像', undefined, {
                             backgroundColor: themeBgColor
                         })}
                         <div className="mt-4 ml-6">

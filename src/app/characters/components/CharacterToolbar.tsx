@@ -10,7 +10,7 @@ import {
 import { SortField, SortOrder } from "../utils/sortUtils";
 import FilterPanel, { ColumnVisibility } from "./FilterPanel";
 import SearchTargetModal from "./SearchTargetModal";
-import { CHARACTER_UI_COLORS as UI } from "./Style_allChara";
+import { CHARACTER_UI_COLORS as UI } from "../../components/StyleDesign";
 
 // モーダルを閉じたときに並べる検索対象タグの最大数（超えた分は "+N" で省略）
 export const MAX_VISIBLE_SEARCH_TAGS = 3;

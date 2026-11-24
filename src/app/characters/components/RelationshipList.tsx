@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { RelationshipSet } from '@/app/types/dataTypes';
 import ConfirmModal from '../../components/ConfirmModal';
-import { getContrastTextColor } from './colorPicker';
+import { getContrastTextColor } from './ColorPicker';
 import { CharaIdNameImg } from '@/app/types/dataTypes';
 
 

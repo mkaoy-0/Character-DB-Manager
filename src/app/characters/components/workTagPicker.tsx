@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ConfirmModal from '../../components/ConfirmModal';
-import { getContrastTextColor } from './colorPicker';
+import { getContrastTextColor } from './ColorPicker';
 import { normalizeText } from '@/app/utils/normalizeTextUtils';
 
 

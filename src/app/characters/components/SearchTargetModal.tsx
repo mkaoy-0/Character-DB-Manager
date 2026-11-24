@@ -10,7 +10,7 @@ import {
     SearchSelectionState,
     SearchTarget,
 } from "../utils/searchUtils";
-import { CHARACTER_UI_COLORS as UI } from "./Style_allChara";
+import { CHARACTER_UI_COLORS as UI } from "../../components/StyleDesign";
 
 const RELATIONSHIP_TARGETS: SearchTarget[] = [
     "relationship_target",

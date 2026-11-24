@@ -10,7 +10,15 @@ import ImageGallery from "@/app/components/ImageGallery";
 import WorkCharacterSection from "../../components/WorkCharacterSection";
 
 import LoadingScreen from "@/app/components/LoadingScreen";
-import * as styleDesign from "@/app/characters/components/styleDesign";
+import { 
+    squareDecoration, 
+    profilePStyle, 
+    headingStyle, 
+    profileBlockStyle, 
+    profileInputStyle_long, 
+    profileInputStyle, 
+    profileRowStyle,
+    profileLabelStyle } from "@/app/components/StyleDesign";
 import FloatingActionBar from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 import ConfirmModal from "@/app/components/ConfirmModal";
@@ -208,7 +216,7 @@ function CreateWorkForm() {
 
         const defaultStyle = customClassName
             ? ""
-            : (isLong ? styleDesign.profileInputStyle_long : styleDesign.profileInputStyle);
+            : (isLong ? profileInputStyle_long : profileInputStyle);
 
         const textareaElement = (
             <textarea
@@ -224,8 +232,8 @@ function CreateWorkForm() {
 
         if (label) {
             return (
-                <div className={styleDesign.profileRowStyle}>
-                    <span className={styleDesign.profileLabelStyle}>{label}</span>
+                <div className={profileRowStyle}>
+                    <span className={profileLabelStyle}>{label}</span>
                     {textareaElement}
                 </div>
             );
@@ -276,15 +284,15 @@ function CreateWorkForm() {
     // ==============================
     const titlePart = (
         <div className="flex items-stretch gap-3 ml-2">
-            {styleDesign.squareDecoration('w-3.5', {
+            {squareDecoration('w-3.5', {
                 backgroundColor: '#303338'
             })}
             <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
-                <p className={`${styleDesign.profilePStyle} font-medium text-2xl text-slate-800`}>
+                <p className={`${profilePStyle} font-medium text-2xl text-slate-800`}>
                     {formData.title || "無題の作品"}
                 </p>
                 {formData.kana && formData.kana !== formData.title && (
-                    <p className={`${styleDesign.profilePStyle} text-xs text-gray-700 ml-1`}>
+                    <p className={`${profilePStyle} text-xs text-gray-700 ml-1`}>
                         {formData.kana}
                     </p>
                 )}
@@ -295,7 +303,7 @@ function CreateWorkForm() {
     const synopsisPart = (
         <div className="ml-2">
             <div className="flex flex-wrap items-center gap-2">
-                {styleDesign.headingStyle('あらすじ')}
+                {headingStyle('あらすじ')}
                 {renderDisplaySwitch({
                     name: "show_synopsis",
                     checked: formData.show_synopsis,
@@ -327,9 +335,9 @@ function CreateWorkForm() {
     // 作品情報
     const workInfoPart = (
         <div>
-            {styleDesign.headingStyle('作品情報')}
+            {headingStyle('作品情報')}
             <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-5 mt-4">
-                <div className={`${styleDesign.profileBlockStyle} max-w-none w-full md:col-span-2`}>
+                <div className={`${profileBlockStyle} max-w-none w-full md:col-span-2`}>
                     {renderTextArea({ label: 'タイトル', name: 'title', placeholder: 'タイトルを入力' })}
                     {renderTextArea({ label: 'ふりがな', name: 'kana', placeholder: 'ふりがなを入力' })}
                     {renderTextArea({ label: '発足日', name: 'release_date', placeholder: '発足日を入力（yyyy-mm-dd）' })}
@@ -380,7 +388,7 @@ function CreateWorkForm() {
 
                     <div className="mt-8">
                         <div className="flex flex-wrap items-center gap-2">
-                            {styleDesign.headingStyle('概要')}
+                            {headingStyle('概要')}
                             {renderDisplaySwitch({
                                 name: "show_overview",
                                 checked: formData.show_overview,
@@ -397,7 +405,7 @@ function CreateWorkForm() {
                     {/* ============================== */}
                     <div className="mt-8">
                         <div className="flex flex-wrap items-center gap-2">
-                            {styleDesign.headingStyle('詳細')}
+                            {headingStyle('詳細')}
                             {renderDisplaySwitch({
                                 name: "show_details",
                                 checked: formData.show_details,
@@ -414,7 +422,7 @@ function CreateWorkForm() {
                     {/* ============================== */}
                     <div className="mt-8">
                         <div className="flex items-center gap-6 mb-2">
-                            {styleDesign.headingStyle('Glossary（用語）')}
+                            {headingStyle('Glossary（用語）')}
                             <button
                                 type="button"
                                 onClick={handleAddGlossaryRow}
@@ -446,13 +454,13 @@ function CreateWorkForm() {
                                         </button>
 
                                         <div className="flex items-center gap-3 pr-8">
-                                            {styleDesign.squareDecoration('w-1.5 h-6 bg-slate-800')}
+                                            {squareDecoration('w-1.5 h-6 bg-slate-800')}
                                             <div className="flex-1 min-w-0">
                                                 {renderTextArea({
                                                     value: item.term,
                                                     onChange: (e) => handleGlossaryChange(index, 'term', e.target.value),
                                                     placeholder: '用語名',
-                                                    customClassName: `${styleDesign.profilePStyle} text-lg font-bold text-slate-800 pt-2 pb-1 resize-none overflow-hidden focus:outline-none leading-normal`,
+                                                    customClassName: `${profilePStyle} text-lg font-bold text-slate-800 pt-2 pb-1 resize-none overflow-hidden focus:outline-none leading-normal`,
                                                 })}
                                             </div>
                                         </div>
@@ -486,7 +494,7 @@ function CreateWorkForm() {
                     {/* 第五セット：登場キャラクター */}
                     {/* ============================== */}
                     <div className="mt-8">
-                        {styleDesign.headingStyle('登場キャラクター')}
+                        {headingStyle('登場キャラクター')}
 
                         <div className="mt-4 ml-4">
                             <WorkCharacterSection
@@ -503,7 +511,7 @@ function CreateWorkForm() {
 
                     {/* 画像 */}
                     <div className="mt-8">
-                        {styleDesign.headingStyle('画像')}
+                        {headingStyle('画像')}
                         <div className="mt-4 ml-6">
                             <ImageGallery
                                 initialUrls={image_urls}

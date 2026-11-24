@@ -4,8 +4,8 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { COLOR_MAP } from "@/app/types/colorMap";
-import { getContrastTextColor } from "./colorPicker";
-import { CHARACTER_UI_COLORS as UI } from "./Style_allChara";
+import { getContrastTextColor } from "./ColorPicker";
+import { CHARACTER_UI_COLORS as UI } from "../../components/StyleDesign";
 
 export type ColumnVisibility = {
     works: boolean;

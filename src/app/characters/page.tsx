@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useFetchAllChara } from "./hooks/useFetchAllChara";
 import LoadingScreen from "../components/LoadingScreen";
 import { Character, CharacterWorks, Work } from "../types/dataTypes";
-import * as Style_allChara from "@/app/characters/components/Style_allChara";
+import { TH_CENTER, TD_CENTER} from "@/app/components/StyleDesign";
 import { ColumnVisibility } from "./components/FilterPanel";
 import { applyDetailFilters } from "./utils/filterUtils";
 import { sortCharacters, SortField, SortOrder } from "./utils/sortUtils";
@@ -224,7 +224,7 @@ export default function CharactersPage() {
                     <thead>
                         <tr className="border-b bg-gray-50 text-gray-700 text-sm">
                             {visibleTableColumns.map((col) => (
-                                <th key={col.key} className={`${Style_allChara.TH_CENTER}`}>
+                                <th key={col.key} className={`${TH_CENTER}`}>
                                     {col.label}
                                 </th>
                             ))}
@@ -240,7 +240,7 @@ export default function CharactersPage() {
                                     className="hover:bg-gray-50 cursor-pointer transition"
                                 >
                                     {visibleTableColumns.map((col) => (
-                                        <td key={col.key} className={col.tdClassName || Style_allChara.TD_CENTER}>
+                                        <td key={col.key} className={col.tdClassName || TD_CENTER}>
                                             {col.render(chara, titles)}
                                         </td>
                                     ))}

@@ -3,7 +3,7 @@
 'use client';
 
 import { useState } from "react";
-import * as styleDesign from "@/app/characters/components/styleDesign";
+import { profileLabelStyle, profilePStyle } from "@/app/components/StyleDesign";
 import { GlossaryItem } from "@/app/types/dataTypes";
 
 type GlossaryAccordionProps = {
@@ -53,14 +53,14 @@ export default function GlossaryAccordion({ glossaryList }: GlossaryAccordionPro
                                 <span className="text-sm font-bold text-slate-500 w-4 shrink-0 text-center">
                                     {isOpen ? "−" : "+"}
                                 </span>
-                                <span className={`${styleDesign.profileLabelStyle} flex-1 min-w-0`}>
+                                <span className={`${profileLabelStyle} flex-1 min-w-0`}>
                                     {displayTerm}
                                 </span>
                             </button>
                         ) : (
                             <div className="w-full py-4 px-2 flex items-center gap-3 text-left bg-transparent">
                                 <span className="w-4 shrink-0" aria-hidden="true" />
-                                <span className={`${styleDesign.profileLabelStyle} flex-1 min-w-0`}>
+                                <span className={`${profileLabelStyle} flex-1 min-w-0`}>
                                     {displayTerm}
                                 </span>
                             </div>
@@ -68,7 +68,7 @@ export default function GlossaryAccordion({ glossaryList }: GlossaryAccordionPro
 
                         {isOpen && (
                             <div className="pt-2 pb-6 px-3">
-                                <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap leading-relaxed`}>
+                                <p className={`${profilePStyle} whitespace-pre-wrap leading-relaxed`}>
                                     {item.description}
                                 </p>
                             </div>

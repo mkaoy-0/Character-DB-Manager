@@ -1,9 +1,9 @@
 // src/app/characters/components/RenderGenderDisplay.tsx
 
-import * as styleDesign from "@/app/characters/components/styleDesign"
+import { textStyle } from "@/app/components/StyleDesign"
 
 export const RenderGenderDisplay = (gender: string | undefined) => {
-    const formatted = styleDesign.textStyle(gender);
+    const formatted = textStyle(gender);
 
     if (gender && gender.startsWith('不明（') && gender.endsWith('）')) {
         const prefix = '不明';

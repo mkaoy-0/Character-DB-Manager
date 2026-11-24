@@ -8,7 +8,7 @@ import {
 } from "../utils/workSearchUtils";
 import { SortOrder, WorkSortField } from "../utils/sortWorksUtils";
 import WorkSearchTargetModal from "./WorkSearchTargetModal";
-import { CHARACTER_UI_COLORS as UI } from "@/app/characters/components/Style_allChara";
+import { CHARACTER_UI_COLORS as UI } from "@/app/components/StyleDesign";
 
 export const MAX_VISIBLE_SEARCH_TAGS = 4;
 

@@ -8,7 +8,7 @@ import { useWorkEdit } from "@/app/works/hooks/useWorkEdit";
 
 import LoadingScreen from "@/app/components/LoadingScreen";
 
-import * as styleDesign from "@/app/characters/components/styleDesign";
+import { squareDecoration, profilePStyle, headingStyle } from "@/app/components/StyleDesign";
 import WorkCharacterSection from "@/app/works/components/WorkCharacterSection";
 import ImageGallery from "@/app/components/ImageGallery";
 import LogoUploader from "@/app/works/components/LogoUploader";
@@ -57,22 +57,22 @@ function _ShowWorkDetail() {
     const titlePart = (
         <div className="flex flex-col gap-2.5 ml-2">
             <div className="flex items-stretch gap-3">
-                {styleDesign.squareDecoration('w-3.5', {
+                {squareDecoration('w-3.5', {
                     backgroundColor: '#303338'
                 })}
                 <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
-                    <p className={`${styleDesign.profilePStyle} font-medium text-2xl text-slate-800`}>
+                    <p className={`${profilePStyle} font-medium text-2xl text-slate-800`}>
                         {formData.title || "無題の作品"}
                     </p>
                     {formData.kana && formData.kana !== formData.title && (
-                        <p className={`${styleDesign.profilePStyle} text-xs text-gray-700 ml-1`}>
+                        <p className={`${profilePStyle} text-xs text-gray-700 ml-1`}>
                             {formData.kana}
                         </p>
                     )}
                 </div>
             </div>
             <div className="mt-3 ml-1">
-                <p className={`${styleDesign.profilePStyle} text-sm text-gray-500 italic`}>
+                <p className={`${profilePStyle} text-sm text-gray-500 italic`}>
                     🏳 発足日：{formatReleaseDate(formData.release_date)}
                 </p>
             </div>
@@ -86,11 +86,11 @@ function _ShowWorkDetail() {
     // あらすじ（未入力時は「-」）
     const synopsisPart = Boolean(formData.show_synopsis) ? (
         <div className="ml-2">
-            {styleDesign.headingStyle('あらすじ', undefined, {
+            {headingStyle('あらすじ', undefined, {
                 backgroundColor: '#303338'
             })}
             <div className="mt-2 ml-4">
-                <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
+                <p className={`${profilePStyle} whitespace-pre-wrap`}>
                     {synopsisText}
                 </p>
             </div>
@@ -168,11 +168,11 @@ function _ShowWorkDetail() {
                 {/* ============================== */}
                 {formData.overview && formData.overview.trim() !== "" && Boolean(formData.show_overview) && (
                     <div className="mt-8">
-                        {styleDesign.headingStyle('概要', undefined, {
+                        {headingStyle('概要', undefined, {
                             backgroundColor: '#303338'
                         })}
                         <div className="mt-4 ml-6">
-                            <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
+                            <p className={`${profilePStyle} whitespace-pre-wrap`}>
                                 {formData.overview}
                             </p>
                         </div>
@@ -184,11 +184,11 @@ function _ShowWorkDetail() {
                 {/* ============================== */}
                 {formData.details && formData.details.trim() !== "" && Boolean(formData.show_details) && (
                     <div className="mt-8">
-                        {styleDesign.headingStyle('詳細', undefined, {
+                        {headingStyle('詳細', undefined, {
                             backgroundColor: '#303338'
                         })}
                         <div className="mt-4 ml-6">
-                            <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
+                            <p className={`${profilePStyle} whitespace-pre-wrap`}>
                                 {formData.details}
                             </p>
                         </div>
@@ -200,7 +200,7 @@ function _ShowWorkDetail() {
                 {/* ============================== */}
                 {hasValidGlossary && (
                     <div className="mt-8">
-                        {styleDesign.headingStyle('Glossary（用語）', undefined, {
+                        {headingStyle('Glossary（用語）', undefined, {
                             backgroundColor: '#303338'
                         })}
                         <GlossaryAccordion glossaryList={glossaryList} />
@@ -211,7 +211,7 @@ function _ShowWorkDetail() {
                 {/* 第五セット：登場キャラクター */}
                 {/* ============================== */}
                 <div className="mt-8">
-                    {styleDesign.headingStyle('登場キャラクター', undefined, {
+                    {headingStyle('登場キャラクター', undefined, {
                         backgroundColor: '#303338'
                     })}
                     <div className="mt-4 ml-4">
@@ -232,7 +232,7 @@ function _ShowWorkDetail() {
                 {/* ============================== */}
                 {image_urls.length > 1 && (
                     <div className="mt-8">
-                        {styleDesign.headingStyle('ギャラリー', undefined, {
+                        {headingStyle('ギャラリー', undefined, {
                             backgroundColor: '#303338'
                         })}
                         <div className="mt-4 ml-6">

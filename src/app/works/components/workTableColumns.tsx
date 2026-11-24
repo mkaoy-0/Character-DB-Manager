@@ -1,7 +1,7 @@
 // src/app/works/components/workTableColumns.tsx
 import { ReactNode } from "react";
 import { Work } from "@/app/types/dataTypes";
-import * as Style_allChara from "@/app/characters/components/Style_allChara";
+import { TD_CENTER, TD_LEFT, ELEMENT_TEXT, renderTagList_table } from "@/app/components/StyleDesign";
 import { formatReleaseDate } from "@/app/works/utils/releaseDateUtils";
 import { formatDateTime } from "@/app/characters/utils/dateUtils";
 import {
@@ -39,7 +39,7 @@ export function createWorkTableColumns({
             key: "logo",
             label: "ロゴ",
             show: true,
-            tdClassName: Style_allChara.TD_CENTER,
+            tdClassName: TD_CENTER,
             render: (work: Work) => {
                 if (!work.logo || work.logo.trim() === "") {
                     return null;
@@ -58,12 +58,12 @@ export function createWorkTableColumns({
             key: "title",
             label: "作品名",
             show: true,
-            tdClassName: Style_allChara.TD_LEFT,
+            tdClassName: TD_LEFT,
             render: (work: Work) => (
                 <>
                     <div className="font-bold">{work.title}</div>
                     {work.kana && work.kana.trim() !== "" && work.kana !== work.title && (
-                        <div className={Style_allChara.ELEMENT_TEXT(500)}>{work.kana}</div>
+                        <div className={ELEMENT_TEXT(500)}>{work.kana}</div>
                     )}
                 </>
             ),
@@ -72,7 +72,7 @@ export function createWorkTableColumns({
             key: "characters",
             label: "登場キャラ",
             show: isCharacterColumnVisible,
-            tdClassName: Style_allChara.TD_LEFT,
+            tdClassName: TD_LEFT,
             render: (work: Work) => {
                 const matchedChars = getMatchedWorkCharacters(
                     work.id,
@@ -81,7 +81,7 @@ export function createWorkTableColumns({
                     workCharactersMap
                 );
                 if (matchedChars.length === 0) {
-                    return <span className={Style_allChara.ELEMENT_TEXT(400)}>-</span>;
+                    return <span className={ELEMENT_TEXT(400)}>-</span>;
                 }
                 return (
                     <div className="flex flex-col gap-1">
@@ -116,20 +116,20 @@ export function createWorkTableColumns({
             key: "glossary",
             label: "用語",
             show: isGlossaryColumnVisible,
-            tdClassName: Style_allChara.TD_CENTER,
+            tdClassName: TD_CENTER,
             render: (work: Work) => {
                 const matchedKeys = getMatchedGlossaryKeys(work, searchQuery, selectedTargets);
                 if (matchedKeys.length === 0) {
-                    return <span className={Style_allChara.ELEMENT_TEXT(400)}>-</span>;
+                    return <span className={ELEMENT_TEXT(400)}>-</span>;
                 }
-                return Style_allChara.renderTagList(matchedKeys);
+                return renderTagList_table(matchedKeys);
             },
         },
         {
             key: "releaseDate",
             label: "発足日",
             show: true,
-            tdClassName: Style_allChara.TD_CENTER,
+            tdClassName: TD_CENTER,
             render: (work: Work) => (
                 <span className="text-gray-700">{formatReleaseDate(work.release_date)}</span>
             ),
@@ -138,10 +138,10 @@ export function createWorkTableColumns({
             key: "timestamps",
             label: "更新 / 作成日時",
             show: true,
-            tdClassName: Style_allChara.TD_CENTER,
+            tdClassName: TD_CENTER,
             render: (work: Work) => (
                 <div
-                    className={`${Style_allChara.ELEMENT_TEXT(400)} flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center`}
+                    className={`${ELEMENT_TEXT(400)} flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center`}
                 >
                     <div className="whitespace-nowrap">
                         <span className="text-[10px] mr-1">更新:</span>
