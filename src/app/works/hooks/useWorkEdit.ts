@@ -52,6 +52,7 @@ export function useWorkEdit() {
         handleAddGlossaryRow: workForm.handleAddGlossaryRow,
         handleGlossaryChange: workForm.handleGlossaryChange,
         handleDeleteGlossaryRow: workForm.handleDeleteGlossaryRow,
+        handleToggleChange: workForm.handleToggleChange,
         handleSubmit: (e: React.FormEvent<HTMLFormElement>, charasToSave = characterSubmit.draftCharas) =>
             workForm.handleSubmit(e, charasToSave, fetchWork.setIsLoading),
     };

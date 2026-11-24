@@ -1,3 +1,5 @@
+// src/app/works/hooks/useWorkForm.ts
+
 'use client';
 
 import { useState } from "react";
@@ -20,6 +22,10 @@ export function useWorkForm(workId: string | null) {
         details: '',
         overview: '',
         logo: '',
+
+        show_details: false,
+        show_synopsis: true,
+        show_overview: false,
     });
 
     // 配列
@@ -44,11 +50,12 @@ export function useWorkForm(workId: string | null) {
     // 通常テキスト
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
-        setFormData({
-            ...formData, // 既存のフォームデータを保持
-            [name]: value, // 変更されたフォームデータだけを更新
-        });
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
     };
+
     // 配列
     const handleChangeCustomKeys = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setDefault_custom_keys(e.target.value);
@@ -65,10 +72,13 @@ export function useWorkForm(workId: string | null) {
     };
     // 行の文字が書き換わったときの処理
     const handleGlossaryChange = (index: number, field: 'term' | 'description', value: string) => {
-        const updatedList = [...glossaryList]; // 今のリストをコピー
-        updatedList[index][field] = value; // 指定された行の指定されたフィールドを更新
-        setGlossaryList(updatedList); // 更新されたリストをセット
+        setGlossaryList((prev) =>
+            prev.map((item, idx) =>
+                idx === index ? { ...item, [field]: value } : item
+            )
+        );
     };
+    
     // 行が削除されたときの処理
     const handleDeleteGlossaryRow = (index: number) => {
         setGlossaryList((prev) => prev.filter((_, idx) => idx !== index));
@@ -84,6 +94,15 @@ export function useWorkForm(workId: string | null) {
         },
         {} as Record<string, string> // 初期値は空の辞書型オブジェクト
     );
+
+    // bool変更時
+    const handleToggleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, checked } = e.target;
+        setFormData((prev) => ({
+            ...prev,
+            [name]: checked,
+        }));
+    };
 
     // =============================
     // Submitしたときの処理（新規作成 / 更新 共用）
@@ -187,6 +206,7 @@ export function useWorkForm(workId: string | null) {
         handleAddGlossaryRow,
         handleGlossaryChange,
         handleDeleteGlossaryRow,
+        handleToggleChange,
         handleSubmit,
     };
 }

@@ -46,6 +46,11 @@ export type CharacterWritePayload = {
     image_urls: string[];
     custom_fields: Record<string, string>;
     relationships: RelationshipSet[];
+    sample_voices: string[];
+
+    show_details: boolean;
+    show_introductions: boolean;
+    show_sample_voices: boolean;
 };
 
 export type Character = {
@@ -102,6 +107,10 @@ export type WorkWritePayload = {
     image_urls?: string[];
     default_custom_keys: string[];
     glossary: Record<string, string>;
+
+    show_details: boolean;
+    show_synopsis: boolean;
+    show_overview: boolean;    
 };
 
 export type GlossaryItem = {

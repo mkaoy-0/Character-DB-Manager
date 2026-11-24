@@ -18,6 +18,7 @@ export function useFetchChara(charaId: string | null) {
         setLikes: Function,
         setDislikes: Function,
         setSkills: Function,
+        setSample_voices: Function,
         setImage_urls: Function,
         setCreated_at: Function,
         setUpdated_at: Function,
@@ -66,6 +67,10 @@ export function useFetchChara(charaId: string | null) {
                     details: data.details ?? '',
                     theme_category: data.theme_category ?? '',
                     image_url_fullbody: data.image_url_fullbody ?? '',
+
+                    show_details: data.show_details ?? false,
+                    show_introductions: data.show_introductions ?? true,
+                    show_sample_voices: data.show_sample_voices ?? true,
                 }));
 
                 if (data.theme_color) {
@@ -88,6 +93,12 @@ export function useFetchChara(charaId: string | null) {
                     setSkills(Array.isArray(data.skills) ? data.skills.join('、') : '');
                 } else {
                     setSkills('');
+                }
+
+                if (data.sample_voices) {
+                    setSample_voices(Array.isArray(data.sample_voices) ? data.sample_voices.join('\n') : '');
+                } else {
+                    setSample_voices('');
                 }
 
                 if (data.image_urls) {

@@ -77,7 +77,7 @@ export default function WorkTagPicker({
                         <span
                             key={work.id}
                             onClick={() => handleTagClick(work.id)}
-                            className={`inline-flex items-center px-3 py-1 rounded-md text-sm font-medium shadow-sm border border-black/10 transition-all ${readonly
+                            className={`inline-flex items-center px-3 py-1 rounded-md text-xs font-medium shadow-sm border border-black/10 transition-all ${readonly
                                 ? 'cursor-pointer hover:opacity-85'
                                 : 'cursor-default'
                                 }`}

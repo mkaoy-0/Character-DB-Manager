@@ -31,6 +31,7 @@ function _ShowCharaForm() {
         likes,
         dislikes,
         skills,
+        sample_voices,
         image_urls,
         created_at,
         updated_at,
@@ -120,21 +121,48 @@ function _ShowCharaForm() {
     );
 
     // 紹介文パーツ 
-    const introPart = (
-        formData.introduction && formData.introduction.trim() !== "" && (
-            <div className="ml-2">
-                {styleDesign.headingStyle('紹介文', undefined, {
-                    backgroundColor: currentBgThemeColor(formData.theme_category)
-                })}
-                <div className="mt-2 ml-4">
-                    <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
-                        {formData.introduction}
-                    </p>
-                </div>
+    const hasIntroduction =
+        Boolean(formData.show_introductions) &&
+        Boolean(formData.introduction && formData.introduction.trim() !== "");
+    const introPart = hasIntroduction ? (
+        <div className="ml-2">
+            {styleDesign.headingStyle('紹介文', undefined, {
+                backgroundColor: currentBgThemeColor(formData.theme_category)
+            })}
+            <div className="mt-2 ml-4">
+                <p className={`${styleDesign.profilePStyle} whitespace-pre-wrap`}>
+                    {formData.introduction}
+                </p>
             </div>
-        )
-    );
+        </div>
+    ) : null;
 
+    const voiceLines = Array.isArray(sample_voices)
+        ? sample_voices.map((v) => v.trim()).filter((v) => v !== '')
+        : (sample_voices ?? '')
+            .split('\n')
+            .map((v) => v.trim())
+            .filter((v) => v !== '');
+    const hasSampleVoices =
+    Boolean(formData.show_sample_voices) && voiceLines.length > 0;
+    const sampleVoicePart = hasSampleVoices ? (
+        <div className="mx-auto mt-2 w-[95%] max-w-md rounded-xl bg-neutral-100/90 px-4 py-3">
+            <div className="mx-auto w-fit max-w-full space-y-1.5 text-left">
+                {voiceLines.map((voice, index) => (
+                    <p
+                        key={`${index}-${voice}`}
+                        className="text-left text-xs italic leading-relaxed text-slate-500"
+                    >
+                        {voice}
+                    </p>
+                ))}
+            </div>
+        </div>
+    ) : null;
+    
+    const hasDetails =
+    Boolean(formData.show_details) &&
+    Boolean(formData.details && formData.details.trim() !== "");
 
     // ===============================
     if (isLoading) {
@@ -157,6 +185,7 @@ function _ShowCharaForm() {
                     {workTagPart}
                     {imagePart}
                     {introPart}
+                    {sampleVoicePart}
                 </div>
 
                 {/* ============================== */}
@@ -168,6 +197,7 @@ function _ShowCharaForm() {
                         {namePart}
                         {workTagPart}
                         {introPart}
+                        {sampleVoicePart}
                     </div>
                     {/* 右側：メイン画像 */}
                     <div>
@@ -315,7 +345,7 @@ function _ShowCharaForm() {
                 </div>
 
                 {/* 詳細（空っぽのときは見出しごと非表示） */}
-                {formData.details && formData.details.trim() !== "" && (
+                {hasDetails && (
                     <div className="mt-8">
                         {styleDesign.headingStyle('詳細', undefined, {
                             backgroundColor: currentBgThemeColor(formData.theme_category)

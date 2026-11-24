@@ -24,6 +24,7 @@ import * as styleDesign from "@/app/characters/components/styleDesign";
 import FloatingActionBar from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 import ConfirmModal from "@/app/components/ConfirmModal";
+import { renderDisplaySwitch } from "@/app/components/RenderDisplaySwitch";
 
 // キャラ編集ページで使っているテーマカラー補助関数に合わせてインポート先を調整してください
 // import { currentBgThemeColor, getContrastTextColor } from "@/app/characters/utils/...";
@@ -45,6 +46,7 @@ function CreateCharaForm() {
         likes,
         dislikes,
         skills,
+        sample_voices,
         image_urls,
         setImage_urls,
         customFields,
@@ -56,6 +58,7 @@ function CreateCharaForm() {
         handleAddCustomField,
         handleCustomFieldChange,
         handleRemoveCustomField,
+        handleToggleChange,
         handleSubmit,
         GENDER_OPTIONS,
         genderCategory,
@@ -150,7 +153,7 @@ function CreateCharaForm() {
     }, [formData, likes, dislikes, skills, image_urls, customFields, relationships, selectedWorkIds, theme_color]);
 
     const executeSave = async (): Promise<string | undefined> => {
-        const syntheticEvent = { preventDefault: () => {} } as React.FormEvent<HTMLFormElement>;
+        const syntheticEvent = { preventDefault: () => { } } as React.FormEvent<HTMLFormElement>;
         const savedId = await handleSubmit(syntheticEvent, selectedWorkIds, setIsSaving);
         if (savedId) {
             setCreatedCharaId(savedId);
@@ -357,14 +360,55 @@ function CreateCharaForm() {
 
     const introPart = (
         <div className="ml-2">
-            {styleDesign.headingStyle('紹介文', undefined, {
-                backgroundColor: activeThemeColor
-            })}
+            <div className="flex flex-wrap items-center gap-2">
+                {styleDesign.headingStyle('紹介文', undefined, {
+                    backgroundColor: activeThemeColor
+                })}
+                {renderDisplaySwitch({
+                    name: "show_introductions",
+                    checked: formData.show_introductions,
+                    onChange: handleToggleChange,
+                    activeBgColor: activeThemeColor,
+                    activeTextColor: activeTextColor,
+                })}
+            </div>
             <div className="mt-2 ml-4">
                 {renderTextArea({ name: 'introduction', placeholder: '紹介文を入力', isLong: true })}
             </div>
         </div>
     );
+
+    const sampleVoicePart = (
+        <div className="ml-2">
+            <div className="ml-2">
+                <span
+                    style={{
+                        backgroundColor: activeThemeColor,
+                        color: activeTextColor,
+                    }}
+                    className="mr-3 inline-flex items-center rounded-sm px-3 py-1.5 text-xs font-medium tracking-wide"
+                >
+                    サンプルボイス
+                </span>
+                {renderDisplaySwitch({
+                    name: "show_sample_voices",
+                    checked: formData.show_sample_voices,
+                    onChange: handleToggleChange,
+                    activeBgColor: activeThemeColor,
+                    activeTextColor: activeTextColor,
+                })}
+            </div>
+            <div className="mt-2 ml-6 [&_textarea]:text-xs [&_textarea]:leading-snug [&_textarea]:py-1 [&_textarea]:px-2.5">
+                {renderTextArea({
+                    value: sample_voices,
+                    onChange: (e) => handleArrayChange('sample_voices', e.target.value),
+                    placeholder: 'セリフ例を入力（改行区切り）',
+                    isLong: true,
+                })}
+            </div>
+        </div>
+    );
+
 
     if (isSaving) {
         return <LoadingScreen message="キャラクターデータを保存中..." />;
@@ -387,6 +431,7 @@ function CreateCharaForm() {
                         {workTagPart}
                         {imagePart}
                         {introPart}
+                        {sampleVoicePart}
                     </div>
 
                     {/* PC用 */}
@@ -395,6 +440,7 @@ function CreateCharaForm() {
                             {namePart}
                             {workTagPart}
                             {introPart}
+                            {sampleVoicePart}
                         </div>
                         <div>
                             {imagePart}
@@ -465,8 +511,8 @@ function CreateCharaForm() {
                                                                     : undefined
                                                             }
                                                             className={`flex-1 min-w-0 px-1 py-2 rounded-lg border transition-all leading-tight text-[0.8rem] font-medium cursor-pointer focus:outline-none ${isSelected
-                                                                    ? 'border-transparent'
-                                                                    : 'bg-transparent border-gray-300 text-gray-600 hover:border-[var(--theme-color)]'
+                                                                ? 'border-transparent'
+                                                                : 'bg-transparent border-gray-300 text-gray-600 hover:border-[var(--theme-color)]'
                                                                 }`}
                                                         >
                                                             {option}
@@ -574,9 +620,18 @@ function CreateCharaForm() {
 
                     {/* 詳細 */}
                     <div className="mt-8">
-                        {styleDesign.headingStyle('詳細', undefined, {
-                            backgroundColor: activeThemeColor
-                        })}
+                        <div className="flex flex-wrap items-center gap-2">
+                            {styleDesign.headingStyle('詳細', undefined, {
+                                backgroundColor: activeThemeColor
+                            })}
+                            {renderDisplaySwitch({
+                                name: "show_details",
+                                checked: formData.show_details,
+                                onChange: handleToggleChange,
+                                activeBgColor: activeThemeColor,
+                                activeTextColor: activeTextColor,
+                            })}
+                        </div>
                         <div className="mt-4 ml-6">
                             {renderTextArea({ name: 'details', placeholder: '詳細を入力', isLong: true })}
                         </div>

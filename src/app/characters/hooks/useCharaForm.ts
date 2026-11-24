@@ -53,7 +53,7 @@ function buildGenderValue(category: GenderCategory, detail: string): string {
 
 export function useCharaForm(charaId: string | null) {
     // 入力フォームのState
-    // 単純なテキスト
+    // 単純なテキスト＆表示フラグ（boolean）
     const [formData, setFormData] = useState({
         name: '',
         kana: '',
@@ -70,6 +70,9 @@ export function useCharaForm(charaId: string | null) {
         details: '',
         theme_category: '',
         image_url_fullbody: '',
+        show_details: false,
+        show_introductions: true,
+        show_sample_voices: true,
     });
 
     // 数値型の項目が空文字だったら null に変換する処理
@@ -93,14 +96,21 @@ export function useCharaForm(charaId: string | null) {
     const _skills = skills.split('、').map(k => k.trim()); // "、"で分けて前後の余計なスペース削除
     const skillsArray = _skills.filter(k => k !== ''); // 空じゃなければ配列に入れる
 
+    // サンプルボイス（1要素＝1セリフとして配列管理）
+    const [sample_voices, setSample_voices] = useState<string>('');
+    const sampleVoicesArray = sample_voices
+        .split('\n')
+        .map((voice) => voice.trim())
+        .filter((voice) => voice !== '');
+    
     const [image_urls, setImage_urls] = useState<string[]>([]);
 
     const [created_at, setCreated_at] = useState<string>();
     const [updated_at, setUpdated_at] = useState<string>();
 
-    /// JSONB (customField) 
+    /// JSONB (customField)
     const [customFields, setCustomFields] = useState<CustomItem[]>([]);
-    
+
     const [relationships, setRelationships] = useState<RelationshipSet[]>([
         { targetCharaId: '', charaName: '', imageUrl: '', relationType: [], description: '', thoughts: '' }
     ]);
@@ -142,11 +152,21 @@ export function useCharaForm(charaId: string | null) {
         });
     };
 
+    // チェックボックス（boolean）
+    const handleToggleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, checked } = e.target;
+        setFormData((prev) => ({
+            ...prev,
+            [name]: checked,
+        }));
+    };
+
     // 配列
-    const handleArrayChange = (field: 'likes' | 'dislikes' | 'skills', value: string) => {
+    const handleArrayChange = (field: 'likes' | 'dislikes' | 'skills' | 'sample_voices', value: string) => {
         if (field === 'likes') setLikes(value);
         if (field === 'dislikes') setDislikes(value);
         if (field === 'skills') setSkills(value);
+        if (field === 'sample_voices') setSample_voices(value);
     };
 
     // JSONB
@@ -249,6 +269,7 @@ export function useCharaForm(charaId: string | null) {
             likes: likesArray,
             dislikes: dislikesArray,
             skills: skillsArray,
+            sample_voices: sampleVoicesArray,
             image_urls: image_urls,
             custom_fields: customObj,
             relationships: relationships,
@@ -296,6 +317,8 @@ export function useCharaForm(charaId: string | null) {
         setDislikes,
         skills,
         setSkills,
+        sample_voices,
+        setSample_voices,
         image_urls,
         setImage_urls,
         created_at,
@@ -307,6 +330,7 @@ export function useCharaForm(charaId: string | null) {
         relationships,
         setRelationships,
         handleChange,
+        handleToggleChange,
         handleArrayChange,
         handleAddCustomField,
         handleCustomFieldChange,

@@ -43,6 +43,7 @@ function CreateWorkForm() {
         handleAddGlossaryRow,
         handleGlossaryChange,
         handleDeleteGlossaryRow,
+        handleToggleChange,
         handleSubmit,
     } = useWorkEdit();
 
