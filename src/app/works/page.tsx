@@ -96,6 +96,18 @@ export default function WorksPage() {
             ),
             onClick: () => router.push("/characters"),
         });
+        items.push({
+            id: "go-to-top",
+            label: "トップページ",
+            title: "トップページへ移動",
+            variant: "default" as const,
+            icon: (
+                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5L10 4l7 6.5V17a1 1 0 01-1 1h-3.5v-4.5h-5V18H4a1 1 0 01-1-1v-6.5z" />
+            </svg>
+            ),
+            onClick: () => router.push("/"),
+        });
 
         return items;
     }, [isAdmin, router]);
