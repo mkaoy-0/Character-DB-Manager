@@ -6,13 +6,7 @@ import { createPortal } from "react-dom";
 import { RelationshipSet } from "@/app/types/dataTypes";
 import { getContrastTextColor } from "./colorPicker";
 import { normalizeText } from "@/app/utils/normalizeTextUtils";
-
-type CharaIdNameImg = {
-    id: string;
-    name: string;
-    kana?: string | null;
-    image_urls: string[] | string;
-};
+import { CharaIdNameImg } from "@/app/types/dataTypes";
 
 interface RelationshipAddModalProps {
     charactersList: CharaIdNameImg[];

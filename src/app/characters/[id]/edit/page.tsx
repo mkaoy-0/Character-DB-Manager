@@ -229,7 +229,7 @@ function CreateCharaForm() {
         isLong?: boolean;
         customClassName?: string;
     }) => {
-        const val = name ? (formData[name] as string) : (value ?? "");
+        const val = name ? ((formData[name] as string | null | undefined) ?? "") : (value ?? "");
 
         const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
             if (name) {
@@ -460,8 +460,8 @@ function CreateCharaForm() {
                                                                     : undefined
                                                             }
                                                             className={`flex-1 min-w-0 px-1 py-2 rounded-lg border transition-all leading-tight text-[0.8rem] font-medium cursor-pointer focus:outline-none ${isSelected
-                                                                    ? 'border-transparent'
-                                                                    : 'bg-transparent border-gray-300 text-gray-600 hover:border-[var(--theme-color)]'
+                                                                ? 'border-transparent'
+                                                                : 'bg-transparent border-gray-300 text-gray-600 hover:border-[var(--theme-color)]'
                                                                 }`}
                                                         >
                                                             {option}

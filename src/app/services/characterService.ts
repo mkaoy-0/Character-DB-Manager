@@ -3,7 +3,7 @@
 // キャラ関連で呼び出す処理
 
 import { supabase } from "@/lib/supabase";
-import { CharacterUpdateData } from "@/app/types/dataTypes";
+import { CharacterWritePayload } from "@/app/types/dataTypes";
 import {
     invalidateCharactersCache,
     invalidateWorkCharactersCache,
@@ -96,7 +96,7 @@ export async function fetchAllCharaWorks() {
 // 更新処理
 // ========================
 // 指定IDのキャラデータを更新
-export async function updateChara(charaId: string, updateData: CharacterUpdateData) {
+export async function updateChara(charaId: string, updateData: CharacterWritePayload) {
     const realAge = updateData.real_age === "" ? updateData.age : updateData.real_age;
 
     const { data, error } = await supabase
@@ -171,4 +171,29 @@ export async function deleteChara_WorksByCharaId(charaId: string) {
 
     invalidateCharactersCache();
     invalidateWorkCharactersCache();
+}
+
+// ========================
+// 新規作成処理
+// ========================
+// 新規キャラ作成
+export async function createCharacter(createData: CharacterWritePayload): Promise<string> {
+    const { data, error } = await supabase
+        .from('characters')
+        .insert(createData)
+        .select('id')
+        .single();
+
+    if (error) {
+        console.error("新規作成エラー:", error.message);
+        throw error;
+    }
+
+    if (!data?.id) {
+        throw new Error("作成されたキャラのIDを取得できませんでした");
+    }
+
+    invalidateCharactersCache();
+    invalidateWorkCharactersCache();
+    return String(data.id);
 }

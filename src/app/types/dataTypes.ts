@@ -14,9 +14,16 @@ export type RelationshipSet = {
     thoughts: string;
 };
 
+export type CharaIdNameImg = {
+    id: string;
+    name: string;
+    kana?: string | null;
+    image_urls: string[] | string;
+};
+
 export type GenderCategory = '男' | '女' | '不明' | 'その他' | '';
 
-export type CharacterUpdateData = {
+export type CharacterWritePayload = {
     name: string;
     kana: string;
     real_name: string;
@@ -26,7 +33,7 @@ export type CharacterUpdateData = {
     real_age: string;
     birthday: string;
     height: number | null;
-    theme_color: string;
+    theme_color: string | null;
     theme_category: string;
     first_person: string;
     second_person: string;

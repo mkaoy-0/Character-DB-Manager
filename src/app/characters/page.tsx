@@ -257,6 +257,18 @@ export default function CharactersPage() {
             <FloatingActionBar
                 items={[
                     {
+                        id: "create-character",
+                        label: "キャラ追加",
+                        title: "キャラを新規追加する",
+                        variant: "primary",
+                        icon: (
+                            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M10 4v12M4 10h12" />
+                            </svg>
+                        ),
+                        onClick: () => router.push("/characters/new"),
+                    },
+                    {
                         id: "go-to-works",
                         label: "作品一覧",
                         title: "作品一覧へ移動",

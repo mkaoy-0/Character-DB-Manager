@@ -6,12 +6,8 @@ import { useRouter } from 'next/navigation';
 import { RelationshipSet } from '@/app/types/dataTypes';
 import ConfirmModal from '../../components/ConfirmModal';
 import { getContrastTextColor } from './colorPicker';
+import { CharaIdNameImg } from '@/app/types/dataTypes';
 
-type CharaIdNameImg = {
-    id: string;
-    name: string;
-    image_urls: string[] | string;
-};
 
 interface RelationshipListProps {
     relationships: RelationshipSet[];

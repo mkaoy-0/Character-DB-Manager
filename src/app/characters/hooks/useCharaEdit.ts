@@ -1,3 +1,5 @@
+// src/app/characters/hooks/useCharaEdit.ts
+
 'use client';
 
 import { useEffect } from "react";

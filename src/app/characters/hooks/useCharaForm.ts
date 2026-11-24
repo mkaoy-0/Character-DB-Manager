@@ -1,3 +1,5 @@
+// src/app/characters/hooks/useCharaForm.ts
+
 'use client';
 
 import { useState, useEffect, useRef } from "react";
@@ -76,7 +78,7 @@ export function useCharaForm(charaId: string | null) {
         height: formData.height === '' ? '' : Number(formData.height),
     };
 
-    const [theme_color, setTheme_color] = useState<string>('#61677a'); // 初期値
+    const [theme_color, setTheme_color] = useState<string>(''); // 初期値
 
     // 配列
     const [likes, setLikes] = useState<string>('');
@@ -97,9 +99,8 @@ export function useCharaForm(charaId: string | null) {
     const [updated_at, setUpdated_at] = useState<string>();
 
     /// JSONB (customField) 
-    const [customFields, setCustomFields] = useState<CustomItem[]>([
-        { term: '', description: '' }
-    ]);
+    const [customFields, setCustomFields] = useState<CustomItem[]>([]);
+    
     const [relationships, setRelationships] = useState<RelationshipSet[]>([
         { targetCharaId: '', charaName: '', imageUrl: '', relationType: [], description: '', thoughts: '' }
     ]);
@@ -222,11 +223,10 @@ export function useCharaForm(charaId: string | null) {
         e: React.FormEvent<HTMLFormElement>,
         selectedWorkIds: string[],
         setIsLoading: Function
-    ) => {
-        e.preventDefault(); // フォームのデフォルトの送信動作（リロード）をキャンセルする
-        if (!charaId) return;
+    ): Promise<string | undefined> => {
+        e.preventDefault();
 
-        const updateData = {
+        const payload = {
             ...sanitizedFormData,
             kana: (sanitizedFormData.kana === '' || sanitizedFormData.kana == null)
                 ? sanitizedFormData.name
@@ -236,11 +236,9 @@ export function useCharaForm(charaId: string | null) {
                 : sanitizedFormData.real_name,
             real_name_kana: (sanitizedFormData.real_name_kana === '' || sanitizedFormData.real_name_kana == null)
                 ? (
-                    // real_nameがあり、かつnameと異なる場合
                     (sanitizedFormData.real_name !== '' && sanitizedFormData.real_name != null && sanitizedFormData.real_name !== sanitizedFormData.name)
                         ? sanitizedFormData.real_name
-                        : // それ以外（real_nameがない、またはnameと同じ）の場合はkanaと同じ（kanaが空ならname）
-                        ((sanitizedFormData.kana === '' || sanitizedFormData.kana == null) ? sanitizedFormData.name : sanitizedFormData.kana)
+                        : ((sanitizedFormData.kana === '' || sanitizedFormData.kana == null) ? sanitizedFormData.name : sanitizedFormData.kana)
                 )
                 : sanitizedFormData.real_name_kana,
             real_age: (sanitizedFormData.real_age === '' || sanitizedFormData.real_age == null)
@@ -254,27 +252,37 @@ export function useCharaForm(charaId: string | null) {
             image_urls: image_urls,
             custom_fields: customObj,
             relationships: relationships,
-        }
-
-        // console.log("【送信データ確認】", updateData);
+        };
 
         try {
             setIsLoading(true);
-            await characterService.updateChara(charaId, updateData);
+
+            let targetCharaId = charaId;
+            if (targetCharaId) {
+                await characterService.updateChara(targetCharaId, payload);
+            } else {
+                targetCharaId = await characterService.createCharacter(payload);
+            }
+
+            if (!targetCharaId) {
+                throw new Error("キャラIDが確定できませんでした");
+            }
+
+            try {
+                await characterService.insertChara_WorkByCharaId(targetCharaId, selectedWorkIds);
+            } catch (error) {
+                alert("キャラと作品の紐づけ更新エラー");
+                throw error;
+            }
+
+            console.log('保存成功!');
+            return targetCharaId;
         } catch (error) {
-            alert("キャラ更新エラー");
+            alert("キャラ保存エラー");
+            throw error;
         } finally {
             setIsLoading(false);
         }
-
-        // 中間テーブルのデータ更新
-        try {
-            await characterService.insertChara_WorkByCharaId(charaId, selectedWorkIds);
-        } catch (error) {
-            alert("キャラと作品の紐づけ更新エラー");
-        }
-
-        console.log('保存成功!');
     };
 
     return {

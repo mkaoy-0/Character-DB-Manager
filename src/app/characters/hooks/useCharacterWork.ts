@@ -1,3 +1,5 @@
+// src/app/characters/hooks/useCharacterWork.ts
+
 'use client';
 
 import { useState } from "react";
