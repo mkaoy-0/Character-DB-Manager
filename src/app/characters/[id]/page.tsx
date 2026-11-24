@@ -186,7 +186,7 @@ function _ShowCharaForm() {
             className="min-h-screen py-8 px-4 md:px-8 transition-colors duration-300"
         >
             {/* 全体を包む1つのカードブロック（白の半透明 ＋ 角丸 ＋ 影） */}
-            <div className="max-w-5xl mx-auto bg-white/90 backdrop-blur-md rounded-3xl p-6 md:p-12 pb-6">
+            <div className="max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-12 pb-6">
 
                 {/* ============================== */}
                 {/* 第一セット：スマホ用レイアウト（縦並び：名前 ➔ 作品タグ ➔ メイン画像 ➔ 紹介文） */}

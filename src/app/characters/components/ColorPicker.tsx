@@ -1,7 +1,8 @@
-// src/app/characters/components/colorPicker.tsx
+// src/app/characters/components/ColorPicker.tsx
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { COLOR_MAP } from '@/app/types/colorMap';
+import CustomColorPanel from './CustomColorPanel';
 
 interface ColorPickerProps {
     initialColor: string;
@@ -35,10 +36,14 @@ export default function ColorPicker({
     readonly = false
 }: ColorPickerProps) {
     const [theme_color, setTheme_color] = useState<string>(initialColor); // 初期値
-    const inputRef = useRef<HTMLInputElement>(null);
+    const [isOpen, setIsOpen] = useState<boolean>(false);
 
     // 手動で上書きされた分類を保持するステート（nullなら自動判定に従う）
     const [manualCategory, setManualCategory] = useState<string | null>(initialCategory || null);
+
+    useEffect(() => {
+        setTheme_color(initialColor);
+    }, [initialColor]);
 
     useEffect(() => {
         if (initialCategory) {
@@ -46,9 +51,14 @@ export default function ColorPicker({
         }
     }, [initialCategory]);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    useEffect(() => {
+        if (readonly) {
+            setIsOpen(false);
+        }
+    }, [readonly]);
+
+    const handleColorSelect = (newColor: string) => {
         if (readonly) return;
-        const newColor = e.target.value;
         setTheme_color(newColor);
 
         // 色を変えたときは、自動判定された分類を親に伝える
@@ -67,8 +77,6 @@ export default function ColorPicker({
         }
     };
 
-
-
     // 判定された文字色を取得
     const textColor = getContrastTextColor(initialColor);
 
@@ -81,21 +89,10 @@ export default function ColorPicker({
 
     return (
         /* ★ flex-wrap を入れて、狭くなったら自動で2段に折り返すように変更 */
-        <div className="flex flex-wrap items-center gap-3 w-full">
-            {/* 隠しカラーピッカー */}
-            {!readonly && (
-                <input
-                    ref={inputRef}
-                    type="color"
-                    value={initialColor}
-                    onChange={handleChange}
-                    className="hidden"
-                />
-            )}
-
+        <div className="relative flex flex-wrap items-center gap-3 w-full">
             {/* 背景色を選択色にし、文字色を自動切り替えするボタン（flex-1 で余白に合わせて伸縮） */}
             <div
-                onClick={() => !readonly && inputRef.current?.click()}
+                onClick={() => !readonly && setIsOpen((prev) => !prev)}
                 className={`flex items-center justify-between px-4 py-2.5 flex-1 min-w-[120px] rounded-xl shadow-sm border border-gray-300/40 transition-all ${readonly ? 'cursor-default' : 'cursor-pointer hover:opacity-90'
                     }`}
                 style={{
@@ -107,6 +104,15 @@ export default function ColorPicker({
                     {initialColor}
                 </span>
             </div>
+
+            {/* オリジナルカラーピッカーパネル（四角 SV エリア + 丸い色相バー） */}
+            {!readonly && isOpen && (
+                <CustomColorPanel
+                    color={initialColor || theme_color}
+                    onChange={handleColorSelect}
+                    onClose={() => setIsOpen(false)}
+                />
+            )}
 
             {/* 色分類（readonly時は固定幅、編集時は flex-1 でバランスよく配置） */}
             {readonly ? (
