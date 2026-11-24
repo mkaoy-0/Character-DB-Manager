@@ -1,6 +1,8 @@
+// src/app/works/hooks/useFetchWork.ts
+
 'use client';
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import * as workService from "@/app/services/workService";
 
 export function useFetchWork(workId: string | null) {
@@ -29,20 +31,35 @@ export function useFetchWork(workId: string | null) {
                 workService.fetchCharasByWork(workId),
                 workService.fetchAllCharaOfIdName()
             ]);
+
             // 作品データが取得できた場合、フォームにセット
             if (data) {
-                // 取得したデータをそれぞれのStateにセットして表示
+                // null を空文字に正規化して State にセット（formDataのキー名に合わせて調整してください）
                 setFormData((prev: any) => ({
                     ...prev,
-                    ...data, // dataの中身を一気に上書き展開
+                    title: data.title ?? '',
+                    kana: data.kana ?? '',
+                    release_date: data.release_date ?? '',
+                    synopsis: data.synopsis ?? '',
+                    details: data.details ?? '',
+                    overview: data.overview ?? '',
+                    logo: data.logo ?? '',
                 }));
 
                 if (data.default_custom_keys) {
-                    setDefault_custom_keys(data.default_custom_keys.join('、'));
+                    setDefault_custom_keys(
+                        Array.isArray(data.default_custom_keys)
+                            ? data.default_custom_keys.join('、')
+                            : ''
+                    );
+                } else {
+                    setDefault_custom_keys('');
                 }
 
                 if (data.image_urls) {
-                    setImage_urls(data.image_urls);
+                    setImage_urls(Array.isArray(data.image_urls) ? data.image_urls : []);
+                } else {
+                    setImage_urls([]);
                 }
 
                 if (data.created_at) {
@@ -53,32 +70,24 @@ export function useFetchWork(workId: string | null) {
                     setUpdated_at(data.updated_at);
                 }
 
-                if (data.glossary) {
-                    // data.glossary は {"魔法": "説明"} のようなオブジェクト
-                    // Object.entries() で [ ["魔法", "説明"], ["HP", "体力"] ] のような配列に変換
+                // 用語集（glossary）の復元：空のときは空行を入れずに [] にする
+                if (data.glossary && typeof data.glossary === 'object') {
                     const glossaryArray = Object.entries(data.glossary).map(([term, description]) => ({
-                        term: term,
-                        description: description as string,
+                        term,
+                        description: description == null ? '' : String(description),
                     }));
-
-                    // 用語が1つも登録されていなければ、最低1行分の空行を用意する
-                    if (glossaryArray.length > 0) {
-                        setGlossaryList(glossaryArray);
-                    } else {
-                        setGlossaryList([
-                            { term: '', description: ''}
-                        ]);
-                    }
+                    setGlossaryList(glossaryArray);
+                } else {
+                    setGlossaryList([]);
                 }
             }
 
             // 作品に紐づくキャラ一覧を取得
-            if (workData){
-                // workData.character_worksからキャラの情報を抽出
+            if (workData) {
                 const extractedCharacters = workData.character_works
-                    ?.map((cw: any) => cw.characters) // 中間テーブルからcharactersを取り出す
-                    .filter(Boolean) || []; // 空データを除外
-               
+                    ?.map((cw: any) => cw.characters)
+                    .filter(Boolean) || [];
+
                 setCharasInWork(extractedCharacters);
             }
 

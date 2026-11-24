@@ -37,9 +37,7 @@ export function useWorkForm(workId: string | null) {
     // 送信直前にオブジェクト形式に組み立てる
     //const glossaryObj = glossaryTerm ? { [glossaryTerm]: glossaryDesc } : {};
     // リストみたいにして複数管理できるように
-    const [glossaryList, setGlossaryList] = useState<GlossaryItem[]>([
-        { term: '', description: '' }
-    ]);
+    const [glossaryList, setGlossaryList] = useState<GlossaryItem[]>([]);
 
     // =============================
     // 入力フォームの値が変更されるたびに呼び出される処理
