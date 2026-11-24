@@ -67,82 +67,84 @@ export default function WorksPage() {
     }
 
     return (
-        <main className="p-4 pb-20 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
-            <h1 className="text-2xl font-bold mb-6">作品一覧 ({displayedWorks.length}作品)</h1>
+        <div className="min-h-screen w-full bg-white text-black">
+            <main className="p-4 pb-20 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
+                <h1 className="text-xl text-slate-800 font-bold mt-1 mb-6">作品一覧 ({displayedWorks.length}作品)</h1>
 
-            <WorkToolbar
-                searchQuery={searchQuery}
-                setSearchQuery={setSearchQuery}
-                selectedTargets={selectedTargets}
-                setSelectedTargets={setSelectedTargets}
-                sortField={sortField}
-                setSortField={setSortField}
-                sortOrder={sortOrder}
-                setSortOrder={setSortOrder}
-                setRandomKey={setRandomKey}
-            />
+                <WorkToolbar
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    selectedTargets={selectedTargets}
+                    setSelectedTargets={setSelectedTargets}
+                    sortField={sortField}
+                    setSortField={setSortField}
+                    sortOrder={sortOrder}
+                    setSortOrder={setSortOrder}
+                    setRandomKey={setRandomKey}
+                />
 
-            {/* テーブル表示 */}
-            <div className="border rounded-xl shadow-sm bg-white w-full overflow-x-auto">
-                <table className="w-full border-collapse min-w-[800px]">
-                    <thead>
-                        <tr className="border-b bg-gray-50 text-gray-700 text-sm">
-                            {visibleTableColumns.map((col) => (
-                                <th key={col.key} className={`${TH_CENTER}`}>
-                                    {col.label}
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100 text-sm text-black">
-                        {displayedWorks.map((item) => (
-                            <tr
-                                key={item.id}
-                                onClick={() => router.push(`/works/${item.id}`)}
-                                className="hover:bg-gray-50 cursor-pointer transition"
-                            >
+                {/* テーブル表示 */}
+                <div className="border rounded-xl shadow-sm bg-white w-full overflow-x-auto">
+                    <table className="w-full border-collapse min-w-[800px]">
+                        <thead>
+                            <tr className="border-b bg-gray-50 text-gray-700 text-sm">
                                 {visibleTableColumns.map((col) => (
-                                    <td key={col.key} className={col.tdClassName || TD_CENTER}>
-                                        {col.render(item)}
-                                    </td>
+                                    <th key={col.key} className={`${TH_CENTER}`}>
+                                        {col.label}
+                                    </th>
                                 ))}
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100 text-sm text-black">
+                            {displayedWorks.map((item) => (
+                                <tr
+                                    key={item.id}
+                                    onClick={() => router.push(`/works/${item.id}`)}
+                                    className="hover:bg-gray-50 cursor-pointer transition"
+                                >
+                                    {visibleTableColumns.map((col) => (
+                                        <td key={col.key} className={col.tdClassName || TD_CENTER}>
+                                            {col.render(item)}
+                                        </td>
+                                    ))}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
 
-            {/* ============================== */}
-            {/* 右下に常時追従するフローティングメニュー */}
-            {/* ============================== */}
-            <FloatingActionBar
-                items={[
-                    {
-                        id: "create-work",
-                        label: "作品追加",
-                        title: "作品を新規追加する",
-                        variant: "primary",
-                        icon: (
-                            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M10 4v12M4 10h12" />
-                            </svg>
-                        ),
-                        onClick: () => router.push("/works/new"),
-                    },
-                    {
-                        id: "go-to-characters",
-                        label: "キャラ一覧",
-                        title: "キャラ一覧へ移動",
-                        variant: "default",
-                        icon: (
-                            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M13 4l3 3-3 3M16 7H7M7 16l-3-3 3-3M4 13h9" />
-                            </svg>
-                        ),
-                        onClick: () => router.push("/characters"),
-                    },
-                ]}
-            />
-        </main>
+                {/* ============================== */}
+                {/* 右下に常時追従するフローティングメニュー */}
+                {/* ============================== */}
+                <FloatingActionBar
+                    items={[
+                        {
+                            id: "create-work",
+                            label: "作品追加",
+                            title: "作品を新規追加する",
+                            variant: "primary",
+                            icon: (
+                                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 4v12M4 10h12" />
+                                </svg>
+                            ),
+                            onClick: () => router.push("/works/new"),
+                        },
+                        {
+                            id: "go-to-characters",
+                            label: "キャラ一覧",
+                            title: "キャラ一覧へ移動",
+                            variant: "default",
+                            icon: (
+                                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 4l3 3-3 3M16 7H7M7 16l-3-3 3-3M4 13h9" />
+                                </svg>
+                            ),
+                            onClick: () => router.push("/characters"),
+                        },
+                    ]}
+                />
+            </main>
+        </div>
     );
 }
