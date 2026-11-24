@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, Suspense } from "react";
+import { useState, Suspense, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useWorkEdit } from "@/app/works/hooks/useWorkEdit";
 
@@ -16,9 +16,12 @@ import GlossaryAccordion from "@/app/works/components/GlossaryAccordion";
 import { formatReleaseDate } from '@/app/works/utils/releaseDateUtils';
 import { formatDateTime } from "@/app/characters/utils/dateUtils";
 import FloatingActionBar from '@/app/components/FloatingActionBar';
+import { useAuth } from "@/hooks/useAuth";
+import AuthTopBar from "@/components/AuthTopBar";
 
 function _ShowWorkDetail() {
     const router = useRouter();
+    const { isAdmin } = useAuth();
 
     const {
         workId,
@@ -49,6 +52,41 @@ function _ShowWorkDetail() {
     const GoToCharaDetailPage = (charaId: string) => {
         router.push(`/characters/${charaId}`);
     };
+
+
+    const floatingActionItems = useMemo(() => {
+        const items = [];
+
+        if (isAdmin) {
+            items.push({
+                id: "edit",
+                label: "編集",
+                title: "編集する",
+                className: 'text-indigo-600 hover:bg-indigo-50',
+                icon: (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                ),
+                onClick: GoToEditPage,
+            });
+        }
+
+        items.push({
+            id: "list",
+            label: "一覧",
+            title: "作品一覧",
+            variant: "default" as const,
+            icon: (
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                </svg>
+            ),
+            onClick: BackToWorksPage,
+        });
+        return items;
+    }, [isAdmin, router]);
+
 
     // ==============================
     // スマホ・PC共通パーツ
@@ -137,155 +175,134 @@ function _ShowWorkDetail() {
     }
 
     return (
-        <main className="min-h-screen bg-white py-8 px-4 md:px-8 transition-colors duration-300">
-            {/* 全体を包む1つのカードブロック */}
-            <div className="max-w-5xl mx-auto bg-slate-50/90 backdrop-blur-md rounded-3xl p-6 md:p-12 pb-6">
+        <div className="relative min-h-screen w-full bg-white text-black">
+            <div className="absolute top-10 right-6 md:right-6 z-20">
+                <AuthTopBar />
+            </div>
+            <main className="bg-white py-8 px-4 md:px-8 transition-colors duration-300">
+                {/* 全体を包む1つのカードブロック */}
+                <div className="max-w-5xl mx-auto bg-slate-50/90 backdrop-blur-md rounded-3xl p-6 md:p-12 pb-6">
 
-                {/* ============================== */}
-                {/* 第一セット：スマホ用レイアウト（縦並び） */}
-                {/* ============================== */}
-                <div className="flex flex-col gap-6 md:hidden mb-8">
-                    {titlePart}
-                    {imagePart}
-                    {synopsisPart}
-                </div>
-
-                {/* ============================== */}
-                {/* 第一セット：PC用レイアウト（左：タイトル・発足日・あらすじ / 右：メイン画像・ロゴ） */}
-                {/* ============================== */}
-                <div className="hidden md:grid grid-cols-2 gap-8 items-center mb-8">
-                    <div className="flex flex-col justify-center gap-6">
+                    {/* ============================== */}
+                    {/* 第一セット：スマホ用レイアウト（縦並び） */}
+                    {/* ============================== */}
+                    <div className="flex flex-col gap-6 md:hidden mb-8">
                         {titlePart}
+                        {imagePart}
                         {synopsisPart}
                     </div>
-                    <div>
-                        {imagePart}
-                    </div>
-                </div>
 
-                {/* ============================== */}
-                {/* 概要（空なら見出しごと非表示） */}
-                {/* ============================== */}
-                {formData.overview && formData.overview.trim() !== "" && Boolean(formData.show_overview) && (
-                    <div className="mt-8">
-                        {headingStyle('概要', undefined, {
-                            backgroundColor: '#303338'
-                        })}
-                        <div className="mt-4 ml-6">
-                            <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                                {formData.overview}
-                            </p>
+                    {/* ============================== */}
+                    {/* 第一セット：PC用レイアウト（左：タイトル・発足日・あらすじ / 右：メイン画像・ロゴ） */}
+                    {/* ============================== */}
+                    <div className="hidden md:grid grid-cols-2 gap-8 items-center mb-8">
+                        <div className="flex flex-col justify-center gap-6">
+                            {titlePart}
+                            {synopsisPart}
+                        </div>
+                        <div>
+                            {imagePart}
                         </div>
                     </div>
-                )}
 
-                {/* ============================== */}
-                {/* 詳細（空なら見出しごと非表示） */}
-                {/* ============================== */}
-                {formData.details && formData.details.trim() !== "" && Boolean(formData.show_details) && (
-                    <div className="mt-8">
-                        {headingStyle('詳細', undefined, {
-                            backgroundColor: '#303338'
-                        })}
-                        <div className="mt-4 ml-6">
-                            <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                                {formData.details}
-                            </p>
+                    {/* ============================== */}
+                    {/* 概要（空なら見出しごと非表示） */}
+                    {/* ============================== */}
+                    {formData.overview && formData.overview.trim() !== "" && Boolean(formData.show_overview) && (
+                        <div className="mt-8">
+                            {headingStyle('概要', undefined, {
+                                backgroundColor: '#303338'
+                            })}
+                            <div className="mt-4 ml-6">
+                                <p className={`${profilePStyle} whitespace-pre-wrap`}>
+                                    {formData.overview}
+                                </p>
+                            </div>
                         </div>
-                    </div>
-                )}
+                    )}
 
-                {/* ============================== */}
-                {/* 第四セット：Glossary（用語集）（空なら見出しごと非表示） */}
-                {/* ============================== */}
-                {hasValidGlossary && (
+                    {/* ============================== */}
+                    {/* 詳細（空なら見出しごと非表示） */}
+                    {/* ============================== */}
+                    {formData.details && formData.details.trim() !== "" && Boolean(formData.show_details) && (
+                        <div className="mt-8">
+                            {headingStyle('詳細', undefined, {
+                                backgroundColor: '#303338'
+                            })}
+                            <div className="mt-4 ml-6">
+                                <p className={`${profilePStyle} whitespace-pre-wrap`}>
+                                    {formData.details}
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ============================== */}
+                    {/* 第四セット：Glossary（用語集）（空なら見出しごと非表示） */}
+                    {/* ============================== */}
+                    {hasValidGlossary && (
+                        <div className="mt-8">
+                            {headingStyle('Glossary（用語）', undefined, {
+                                backgroundColor: '#303338'
+                            })}
+                            <GlossaryAccordion glossaryList={glossaryList} />
+                        </div>
+                    )}
+
+                    {/* ============================== */}
+                    {/* 第五セット：登場キャラクター */}
+                    {/* ============================== */}
                     <div className="mt-8">
-                        {headingStyle('Glossary（用語）', undefined, {
+                        {headingStyle('登場キャラクター', undefined, {
                             backgroundColor: '#303338'
                         })}
-                        <GlossaryAccordion glossaryList={glossaryList} />
-                    </div>
-                )}
-
-                {/* ============================== */}
-                {/* 第五セット：登場キャラクター */}
-                {/* ============================== */}
-                <div className="mt-8">
-                    {headingStyle('登場キャラクター', undefined, {
-                        backgroundColor: '#303338'
-                    })}
-                    <div className="mt-4 ml-4">
-                        <WorkCharacterSection
-                            readonly={true}
-                            allCharasIdName={allCharasIdName}
-                            charasInWork={draftCharas}
-                            onAddExistingCharacter={() => { }}
-                            onAddNewCharacter={() => { }}
-                            onRemoveCharacter={() => { }}
-                            goToCharaEditPage={GoToCharaDetailPage}
-                        />
-                    </div>
-                </div>
-
-                {/* ============================== */}
-                {/* サブ画像（空なら見出しごと非表示） */}
-                {/* ============================== */}
-                {image_urls.length > 1 && (
-                    <div className="mt-8">
-                        {headingStyle('ギャラリー', undefined, {
-                            backgroundColor: '#303338'
-                        })}
-                        <div className="mt-4 ml-6">
-                            <ImageGallery
-                                mode="sub"
-                                initialUrls={image_urls}
+                        <div className="mt-4 ml-4">
+                            <WorkCharacterSection
                                 readonly={true}
-                                itemClassName="w-32 h-32"
+                                allCharasIdName={allCharasIdName}
+                                charasInWork={draftCharas}
+                                onAddExistingCharacter={() => { }}
+                                onAddNewCharacter={() => { }}
+                                onRemoveCharacter={() => { }}
+                                goToCharaEditPage={GoToCharaDetailPage}
                             />
                         </div>
                     </div>
-                )}
 
-                {/* 更新作成日時 */}
-                <div className="mt-8 pt-3 border-t border-gray-100 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400">
-                    <span>更新：{formatDateTime(updated_at)}</span>
-                    <span className="text-gray-300">/</span>
-                    <span>作成：{formatDateTime(created_at)}</span>
+                    {/* ============================== */}
+                    {/* サブ画像（空なら見出しごと非表示） */}
+                    {/* ============================== */}
+                    {image_urls.length > 1 && (
+                        <div className="mt-8">
+                            {headingStyle('ギャラリー', undefined, {
+                                backgroundColor: '#303338'
+                            })}
+                            <div className="mt-4 ml-6">
+                                <ImageGallery
+                                    mode="sub"
+                                    initialUrls={image_urls}
+                                    readonly={true}
+                                    itemClassName="w-32 h-32"
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {/* 更新作成日時 */}
+                    <div className="mt-8 pt-3 border-t border-gray-100 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400">
+                        <span>更新：{formatDateTime(updated_at)}</span>
+                        <span className="text-gray-300">/</span>
+                        <span>作成：{formatDateTime(created_at)}</span>
+                    </div>
+
                 </div>
 
-            </div>
-
-            {/* ============================== */}
-            {/* 右下に常時追従するフローティングメニュー */}
-            {/* ============================== */}
-            <FloatingActionBar
-                items={[
-                    {
-                        id: 'edit',
-                        label: '編集',
-                        title: '編集する',
-                        onClick: GoToEditPage,
-                        className: 'text-indigo-600 hover:bg-indigo-50',
-                        icon: (
-                            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                            </svg>
-                        ),
-                    },
-                    {
-                        id: 'list',
-                        label: '一覧',
-                        title: '作品一覧に戻る',
-                        onClick: BackToWorksPage,
-                        icon: (
-                            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                            </svg>
-                        ),
-                    },
-                ]}
-            />
-        </main>
+                {/* ============================== */}
+                {/* 右下に常時追従するフローティングメニュー */}
+                {/* ============================== */}
+                <FloatingActionBar items={floatingActionItems} />
+            </main>
+        </div>
     );
 }
 

@@ -11,6 +11,7 @@ import { sortWorks, SortOrder, WorkSortField } from "./utils/sortWorksUtils";
 import { createWorkTableColumns } from "./components/workTableColumns";
 import WorkToolbar from "./components/WorkToolbar";
 import FloatingActionBar from "@/app/components/FloatingActionBar";
+import { useAuth } from "@/hooks/useAuth";
 import {
     DEFAULT_WORK_SEARCH_TARGETS,
     filterWorksBySearch,
@@ -18,9 +19,11 @@ import {
     hasGlossarySearchTarget,
     WorkSearchTarget,
 } from "./utils/workSearchUtils";
+import AuthTopBar from "@/components/AuthTopBar";
 
 export default function WorksPage() {
     const router = useRouter();
+    const { isAdmin } = useAuth();
     const { allWorks, isLoading } = useFetchAllWorks();
     const { workCharactersMap } = useFetchWorkCharacters();
 
@@ -62,12 +65,50 @@ export default function WorksPage() {
         workCharactersMap,
     ]);
 
+    // 編集権限（isAdmin）があるときだけ「作品追加」を表示
+    const floatingActionItems = useMemo(() => {
+        const items = [];
+
+        if (isAdmin) {
+            items.push({
+                id: "create-work",
+                label: "作品追加",
+                title: "作品を新規追加する",
+                variant: "primary" as const,
+                icon: (
+                    <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M10 4v12M4 10h12" />
+                    </svg>
+                ),
+                onClick: () => router.push("/works/new"),
+            });
+        }
+
+        items.push({
+            id: "go-to-characters",
+            label: "キャラ一覧",
+            title: "キャラ一覧へ移動",
+            variant: "default" as const,
+            icon: (
+                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 4l3 3-3 3M16 7H7M7 16l-3-3 3-3M4 13h9" />
+                </svg>
+            ),
+            onClick: () => router.push("/characters"),
+        });
+
+        return items;
+    }, [isAdmin, router]);
+
     if (isLoading) {
         return <LoadingScreen message="作品データを読み込み中..." />;
     }
 
     return (
-        <div className="min-h-screen w-full bg-white text-black">
+        <div className="relative min-h-screen w-full bg-white text-black">
+            <div className="absolute top-3 right-4 md:right-6 z-20">
+                <AuthTopBar />
+            </div>
             <main className="p-4 pb-20 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
                 <h1 className="text-xl text-slate-800 font-bold mt-1 mb-6">作品一覧 ({displayedWorks.length}作品)</h1>
 
@@ -116,34 +157,7 @@ export default function WorksPage() {
                 {/* ============================== */}
                 {/* 右下に常時追従するフローティングメニュー */}
                 {/* ============================== */}
-                <FloatingActionBar
-                    items={[
-                        {
-                            id: "create-work",
-                            label: "作品追加",
-                            title: "作品を新規追加する",
-                            variant: "primary",
-                            icon: (
-                                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 4v12M4 10h12" />
-                                </svg>
-                            ),
-                            onClick: () => router.push("/works/new"),
-                        },
-                        {
-                            id: "go-to-characters",
-                            label: "キャラ一覧",
-                            title: "キャラ一覧へ移動",
-                            variant: "default",
-                            icon: (
-                                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 4l3 3-3 3M16 7H7M7 16l-3-3 3-3M4 13h9" />
-                                </svg>
-                            ),
-                            onClick: () => router.push("/characters"),
-                        },
-                    ]}
-                />
+                <FloatingActionBar items={floatingActionItems} />
             </main>
         </div>
     );

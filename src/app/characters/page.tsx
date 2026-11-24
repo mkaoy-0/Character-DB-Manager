@@ -19,11 +19,14 @@ import {
 } from "./utils/searchUtils";
 import CharacterToolbar from "./components/CharacterToolbar";
 import { createCharacterTableColumns } from "./components/CharacterTableColumns";
+import { useAuth } from "@/hooks/useAuth";
+import AuthTopBar from "@/components/AuthTopBar";
 
 const GENDER_OPTIONS = ["男", "女", "不明", "その他"];
 
 export default function CharactersPage() {
     const router = useRouter();
+    const { isAdmin } = useAuth();
 
     const { allCharas, allCharaWorks, allWorks, isLoading } = useFetchAllChara() as {
         allCharas: Character[],
@@ -165,12 +168,52 @@ export default function CharactersPage() {
         searchSelection,
     }).filter((col) => col.show);
 
+    // ========================
+    // 編集権限（isAdmin）があるときだけ「作品追加」を表示
+    const floatingActionItems = useMemo(() => {
+        const items = [];
+
+        if (isAdmin) {
+            items.push({
+                id: "create-character",
+                label: "キャラ追加",
+                title: "キャラを新規追加する",
+                variant: "primary" as const,
+                icon: (
+                    <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M10 4v12M4 10h12" />
+                    </svg>
+                ),
+                onClick: () => router.push("/characters/new"),
+            });
+        }
+
+        items.push({
+            id: "go-to-works",
+            label: "作品一覧",
+            title: "作品一覧へ移動",
+            variant: "default" as const,
+            icon: (
+                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 4l3 3-3 3M16 7H7M7 16l-3-3 3-3M4 13h9" />
+                </svg>
+            ),
+            onClick: () => router.push("/works"),
+        });
+
+        return items;
+    }, [isAdmin, router]);
+
+    // ==================================
     if (isLoading) {
         return <LoadingScreen message="キャラクターデータを読み込み中..." />;
     }
 
     return (
-        <div className="min-h-screen w-full bg-white text-black">
+        <div className="relative min-h-screen w-full bg-white text-black">
+            <div className="absolute top-3 right-4 md:right-6 z-20">
+                <AuthTopBar />
+            </div>
             <main className="p-4 pb-20 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
                 <h1 className="text-xl text-slate-800 font-bold mt-1 mb-6">キャラクター一覧 ({filteredCharas.length}人)</h1>
 
@@ -255,34 +298,7 @@ export default function CharactersPage() {
                 {/* ============================== */}
                 {/* 右下に常時追従するフローティングメニュー */}
                 {/* ============================== */}
-                <FloatingActionBar
-                    items={[
-                        {
-                            id: "create-character",
-                            label: "キャラ追加",
-                            title: "キャラを新規追加する",
-                            variant: "primary",
-                            icon: (
-                                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 4v12M4 10h12" />
-                                </svg>
-                            ),
-                            onClick: () => router.push("/characters/new"),
-                        },
-                        {
-                            id: "go-to-works",
-                            label: "作品一覧",
-                            title: "作品一覧へ移動",
-                            variant: "default",
-                            icon: (
-                                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 4l3 3-3 3M16 7H7M7 16l-3-3 3-3M4 13h9" />
-                                </svg>
-                            ),
-                            onClick: () => router.push("/works"),
-                        },
-                    ]}
-                />
+                <FloatingActionBar items={floatingActionItems} />
             </main>
         </div>
     );

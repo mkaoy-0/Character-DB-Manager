@@ -20,7 +20,7 @@ import RelationshipList from "@/app/characters/components/RelationshipList";
 import RelationshipAddModal from "@/app/characters/components/RelationshipAddModal";
 import { getContrastTextColor } from "@/app/characters/components/ColorPicker";
 import LoadingScreen from "@/app/components/LoadingScreen";
-import { 
+import {
     squareDecoration,
     profilePStyle,
     headingStyle,
@@ -34,9 +34,7 @@ import FloatingActionBar from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 import ConfirmModal from "@/app/components/ConfirmModal";
 import { renderDisplaySwitch } from "@/app/components/RenderDisplaySwitch";
-
-// キャラ編集ページで使っているテーマカラー補助関数に合わせてインポート先を調整してください
-// import { currentBgThemeColor, getContrastTextColor } from "@/app/characters/utils/...";
+import AdminGuard from "@/components/AdminGuard";
 
 type WorkOption = {
     id: string;
@@ -424,357 +422,362 @@ function CreateCharaForm() {
     }
 
     return (
-        <main
-            style={{
-                backgroundColor: activeThemeColor,
-                '--theme-color': activeThemeColor,
-            } as React.CSSProperties}
-            className="min-h-screen py-8 px-4 md:px-8 transition-colors duration-300 relative"
+        <AdminGuard
+            backHref="/characters"
+            backLabel="キャラ一覧へ戻る"
         >
-            <form id="chara-create-form" onSubmit={handleFormSubmitWithRedirect}>
-                <div className="max-w-5xl mx-auto bg-white backdrop-blur-md rounded-3xl p-6 md:p-12 pb-24">
+            <main
+                style={{
+                    backgroundColor: activeThemeColor,
+                    '--theme-color': activeThemeColor,
+                } as React.CSSProperties}
+                className="min-h-screen py-8 px-4 md:px-8 transition-colors duration-300 relative"
+            >
+                <form id="chara-create-form" onSubmit={handleFormSubmitWithRedirect}>
+                    <div className="max-w-5xl mx-auto bg-white backdrop-blur-md rounded-3xl p-6 md:p-12 pb-24">
 
-                    {/* スマホ用 */}
-                    <div className="flex flex-col gap-6 md:hidden mb-8">
-                        {namePart}
-                        {workTagPart}
-                        {imagePart}
-                        {introPart}
-                        {sampleVoicePart}
-                    </div>
-
-                    {/* PC用 */}
-                    <div className="hidden md:grid grid-cols-2 gap-8 items-center mb-8">
-                        <div className="flex flex-col justify-center gap-6 min-w-0">
+                        {/* スマホ用 */}
+                        <div className="flex flex-col gap-6 md:hidden mb-8">
                             {namePart}
                             {workTagPart}
+                            {imagePart}
                             {introPart}
                             {sampleVoicePart}
                         </div>
-                        <div>
-                            {imagePart}
+
+                        {/* PC用 */}
+                        <div className="hidden md:grid grid-cols-2 gap-8 items-center mb-8">
+                            <div className="flex flex-col justify-center gap-6 min-w-0">
+                                {namePart}
+                                {workTagPart}
+                                {introPart}
+                                {sampleVoicePart}
+                            </div>
+                            <div>
+                                {imagePart}
+                            </div>
                         </div>
-                    </div>
 
-                    {/* プロフィール */}
-                    <div className="mt-8">
-                        {headingStyle('プロフィール', undefined, {
-                            backgroundColor: activeThemeColor
-                        })}
-                        <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-5 mt-4">
+                        {/* プロフィール */}
+                        <div className="mt-8">
+                            {headingStyle('プロフィール', undefined, {
+                                backgroundColor: activeThemeColor
+                            })}
+                            <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-5 mt-4">
 
-                            {/* 左列：基本情報 */}
-                            <div className="flex flex-col gap-6">
-                                <div className={profileBlockStyle}>
-                                    <RealNameEditor
-                                        initialRealName={formData.name}
-                                        initialRealNameKana={formData.kana}
-                                        onRealNameChange={(Name) => {
-                                            handleChange({
-                                                target: { name: 'name', value: Name }
-                                            } as unknown as React.ChangeEvent<HTMLInputElement>);
-                                        }}
-                                        onRealNameKanaChange={(Kana) => {
-                                            handleChange({
-                                                target: { name: 'kana', value: Kana }
-                                            } as unknown as React.ChangeEvent<HTMLInputElement>);
-                                        }}
-                                        autoResizeRef={autoResizeRef}
-                                        label="表示名"
-                                    />
+                                {/* 左列：基本情報 */}
+                                <div className="flex flex-col gap-6">
+                                    <div className={profileBlockStyle}>
+                                        <RealNameEditor
+                                            initialRealName={formData.name}
+                                            initialRealNameKana={formData.kana}
+                                            onRealNameChange={(Name) => {
+                                                handleChange({
+                                                    target: { name: 'name', value: Name }
+                                                } as unknown as React.ChangeEvent<HTMLInputElement>);
+                                            }}
+                                            onRealNameKanaChange={(Kana) => {
+                                                handleChange({
+                                                    target: { name: 'kana', value: Kana }
+                                                } as unknown as React.ChangeEvent<HTMLInputElement>);
+                                            }}
+                                            autoResizeRef={autoResizeRef}
+                                            label="表示名"
+                                        />
 
-                                    <RealNameEditor
-                                        initialRealName={formData.real_name}
-                                        initialRealNameKana={formData.real_name_kana}
-                                        onRealNameChange={(realName) => {
-                                            handleChange({
-                                                target: { name: 'real_name', value: realName }
-                                            } as unknown as React.ChangeEvent<HTMLInputElement>);
-                                        }}
-                                        onRealNameKanaChange={(realNameKana) => {
-                                            handleChange({
-                                                target: { name: 'real_name_kana', value: realNameKana }
-                                            } as unknown as React.ChangeEvent<HTMLInputElement>);
-                                        }}
-                                        autoResizeRef={autoResizeRef}
-                                    />
+                                        <RealNameEditor
+                                            initialRealName={formData.real_name}
+                                            initialRealNameKana={formData.real_name_kana}
+                                            onRealNameChange={(realName) => {
+                                                handleChange({
+                                                    target: { name: 'real_name', value: realName }
+                                                } as unknown as React.ChangeEvent<HTMLInputElement>);
+                                            }}
+                                            onRealNameKanaChange={(realNameKana) => {
+                                                handleChange({
+                                                    target: { name: 'real_name_kana', value: realNameKana }
+                                                } as unknown as React.ChangeEvent<HTMLInputElement>);
+                                            }}
+                                            autoResizeRef={autoResizeRef}
+                                        />
 
-                                    <div className={profileRowStyle}>
-                                        <span className={profileLabelStyle}>性別</span>
-                                        <div className="w-full flex flex-col gap-2">
-                                            <div className="w-full flex flex-wrap gap-0.5">
-                                                {GENDER_OPTIONS.map((option) => {
-                                                    const isSelected = genderCategory === option;
-                                                    return (
-                                                        <button
-                                                            key={option}
-                                                            type="button"
-                                                            aria-pressed={isSelected}
-                                                            onClick={() => handleGenderSelect(option)}
-                                                            style={
-                                                                isSelected
-                                                                    ? {
-                                                                        backgroundColor: activeThemeColor,
-                                                                        color: activeTextColor,
-                                                                    }
-                                                                    : undefined
-                                                            }
-                                                            className={`flex-1 min-w-0 px-1 py-2 rounded-lg border transition-all leading-tight text-[0.8rem] font-medium cursor-pointer focus:outline-none ${isSelected
-                                                                ? 'border-transparent'
-                                                                : 'bg-transparent border-gray-300 text-gray-600 hover:border-[var(--theme-color)]'
-                                                                }`}
-                                                        >
-                                                            {option}
-                                                        </button>
-                                                    );
-                                                })}
-                                            </div>
-
-                                            {(genderCategory === 'その他' || genderCategory === '不明') && (
-                                                <textarea
-                                                    name="gender_detail"
-                                                    value={genderDetail}
-                                                    onChange={(e) => {
-                                                        handleGenderDetailChange(e);
-                                                        e.target.style.height = 'auto';
-                                                        e.target.style.height = `${e.target.scrollHeight}px`;
-                                                    }}
-                                                    rows={1}
-                                                    className={`${profileInputStyle} text-xs`}
-                                                    placeholder="詳細を入力"
-                                                    ref={autoResizeRef}
-                                                />
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {renderTextArea({ label: '年齢', name: 'age', placeholder: '年齢を入力' })}
-                                    {renderTextArea({ label: '実年齢', name: 'real_age', placeholder: formData.age })}
-                                    {renderTextArea({ label: '誕生日', name: 'birthday', placeholder: '誕生日を入力（mmdd）' })}
-                                    {renderTextArea({ label: '身長', name: 'height', placeholder: '身長を入力（単位不要）' })}
-
-                                    {/* カスタム項目 */}
-                                    {customFields.map((item, index) => (
-                                        <div key={index} className={profileRowStyle}>
-                                            {renderTextArea({
-                                                value: item.term,
-                                                onChange: (e) => handleCustomFieldChange(index, 'term', e.target.value),
-                                                placeholder: '項目名',
-                                                customClassName: `${profileLabelStyle} resize-none overflow-hidden focus:outline-none leading-tight`
-                                            })}
-
-                                            <div className="flex-1 flex items-center gap-2 min-w-0">
-                                                <div className="flex-1 min-w-0">
-                                                    {renderTextArea({
-                                                        value: item.description,
-                                                        onChange: (e) => handleCustomFieldChange(index, 'description', e.target.value),
-                                                        placeholder: `${item.term || '項目'}を入力`,
-                                                        isLong: false
+                                        <div className={profileRowStyle}>
+                                            <span className={profileLabelStyle}>性別</span>
+                                            <div className="w-full flex flex-col gap-2">
+                                                <div className="w-full flex flex-wrap gap-0.5">
+                                                    {GENDER_OPTIONS.map((option) => {
+                                                        const isSelected = genderCategory === option;
+                                                        return (
+                                                            <button
+                                                                key={option}
+                                                                type="button"
+                                                                aria-pressed={isSelected}
+                                                                onClick={() => handleGenderSelect(option)}
+                                                                style={
+                                                                    isSelected
+                                                                        ? {
+                                                                            backgroundColor: activeThemeColor,
+                                                                            color: activeTextColor,
+                                                                        }
+                                                                        : undefined
+                                                                }
+                                                                className={`flex-1 min-w-0 px-1 py-2 rounded-lg border transition-all leading-tight text-[0.8rem] font-medium cursor-pointer focus:outline-none ${isSelected
+                                                                    ? 'border-transparent'
+                                                                    : 'bg-transparent border-gray-300 text-gray-600 hover:border-[var(--theme-color)]'
+                                                                    }`}
+                                                            >
+                                                                {option}
+                                                            </button>
+                                                        );
                                                     })}
                                                 </div>
 
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setDeleteTargetIndex(index)}
-                                                    className="text-red-400 hover:text-red-700 font-bold px-2 py-1 transition-colors shrink-0"
-                                                    title="削除"
-                                                >
-                                                    ×
-                                                </button>
+                                                {(genderCategory === 'その他' || genderCategory === '不明') && (
+                                                    <textarea
+                                                        name="gender_detail"
+                                                        value={genderDetail}
+                                                        onChange={(e) => {
+                                                            handleGenderDetailChange(e);
+                                                            e.target.style.height = 'auto';
+                                                            e.target.style.height = `${e.target.scrollHeight}px`;
+                                                        }}
+                                                        rows={1}
+                                                        className={`${profileInputStyle} text-xs`}
+                                                        placeholder="詳細を入力"
+                                                        ref={autoResizeRef}
+                                                    />
+                                                )}
                                             </div>
                                         </div>
-                                    ))}
 
-                                    <button
-                                        type="button"
-                                        onClick={handleAddCustomField}
-                                        className="w-full mt-3 py-2 px-4 rounded-lg text-xs font-bold shadow-sm transition-all hover:opacity-90 flex items-center justify-center gap-1"
-                                        style={{
-                                            backgroundColor: activeThemeColor,
-                                            color: activeTextColor
-                                        }}
-                                    >
-                                        + 項目を追加
-                                    </button>
-                                </div>
-                            </div>
+                                        {renderTextArea({ label: '年齢', name: 'age', placeholder: '年齢を入力' })}
+                                        {renderTextArea({ label: '実年齢', name: 'real_age', placeholder: formData.age })}
+                                        {renderTextArea({ label: '誕生日', name: 'birthday', placeholder: '誕生日を入力（mmdd）' })}
+                                        {renderTextArea({ label: '身長', name: 'height', placeholder: '身長を入力（単位不要）' })}
 
-                            {/* 右列 */}
-                            <div className="flex flex-col gap-6 md:border-l md:border-slate-200/80 md:pl-8 mt-6 md:mt-0">
-                                <div className={profileBlockStyle}>
-                                    {renderTextArea({ label: '一人称', name: 'first_person', placeholder: '一人称を入力' })}
-                                    {renderTextArea({ label: '二人称', name: 'second_person', placeholder: '二人称を入力' })}
-                                    {renderTextArea({ label: '好きなもの', value: likes, onChange: (e) => handleInputResize(e, 'likes'), placeholder: '好きなものを入力（"、"区切り）' })}
-                                    {renderTextArea({ label: '嫌いなもの', value: dislikes, onChange: (e) => handleInputResize(e, 'dislikes'), placeholder: '嫌いなものを入力（"、"区切り）' })}
-                                    {renderTextArea({ label: '特技', value: skills, onChange: (e) => handleInputResize(e, 'skills'), placeholder: '特技を入力（"、"区切り）' })}
+                                        {/* カスタム項目 */}
+                                        {customFields.map((item, index) => (
+                                            <div key={index} className={profileRowStyle}>
+                                                {renderTextArea({
+                                                    value: item.term,
+                                                    onChange: (e) => handleCustomFieldChange(index, 'term', e.target.value),
+                                                    placeholder: '項目名',
+                                                    customClassName: `${profileLabelStyle} resize-none overflow-hidden focus:outline-none leading-tight`
+                                                })}
 
-                                    <div className={profileRowStyle}>
-                                        <span className={profileLabelStyle}>色</span>
-                                        <ColorPicker
-                                            initialColor={theme_color}
-                                            initialCategory={formData.theme_category}
-                                            onColorChange={(newColor) => setTheme_color(newColor)}
-                                            onCategoryChange={(newCategory) => {
-                                                handleChange({
-                                                    target: { name: 'theme_category', value: newCategory }
-                                                } as React.ChangeEvent<HTMLInputElement>);
+                                                <div className="flex-1 flex items-center gap-2 min-w-0">
+                                                    <div className="flex-1 min-w-0">
+                                                        {renderTextArea({
+                                                            value: item.description,
+                                                            onChange: (e) => handleCustomFieldChange(index, 'description', e.target.value),
+                                                            placeholder: `${item.term || '項目'}を入力`,
+                                                            isLong: false
+                                                        })}
+                                                    </div>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setDeleteTargetIndex(index)}
+                                                        className="text-red-400 hover:text-red-700 font-bold px-2 py-1 transition-colors shrink-0"
+                                                        title="削除"
+                                                    >
+                                                        ×
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+
+                                        <button
+                                            type="button"
+                                            onClick={handleAddCustomField}
+                                            className="w-full mt-3 py-2 px-4 rounded-lg text-xs font-bold shadow-sm transition-all hover:opacity-90 flex items-center justify-center gap-1"
+                                            style={{
+                                                backgroundColor: activeThemeColor,
+                                                color: activeTextColor
                                             }}
-                                        />
+                                        >
+                                            + 項目を追加
+                                        </button>
                                     </div>
                                 </div>
+
+                                {/* 右列 */}
+                                <div className="flex flex-col gap-6 md:border-l md:border-slate-200/80 md:pl-8 mt-6 md:mt-0">
+                                    <div className={profileBlockStyle}>
+                                        {renderTextArea({ label: '一人称', name: 'first_person', placeholder: '一人称を入力' })}
+                                        {renderTextArea({ label: '二人称', name: 'second_person', placeholder: '二人称を入力' })}
+                                        {renderTextArea({ label: '好きなもの', value: likes, onChange: (e) => handleInputResize(e, 'likes'), placeholder: '好きなものを入力（"、"区切り）' })}
+                                        {renderTextArea({ label: '嫌いなもの', value: dislikes, onChange: (e) => handleInputResize(e, 'dislikes'), placeholder: '嫌いなものを入力（"、"区切り）' })}
+                                        {renderTextArea({ label: '特技', value: skills, onChange: (e) => handleInputResize(e, 'skills'), placeholder: '特技を入力（"、"区切り）' })}
+
+                                        <div className={profileRowStyle}>
+                                            <span className={profileLabelStyle}>色</span>
+                                            <ColorPicker
+                                                initialColor={theme_color}
+                                                initialCategory={formData.theme_category}
+                                                onColorChange={(newColor) => setTheme_color(newColor)}
+                                                onCategoryChange={(newCategory) => {
+                                                    handleChange({
+                                                        target: { name: 'theme_category', value: newCategory }
+                                                    } as React.ChangeEvent<HTMLInputElement>);
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
                             </div>
-
                         </div>
-                    </div>
 
-                    {/* 詳細 */}
-                    <div className="mt-8">
-                        <div className="flex flex-wrap items-center gap-2">
-                            {headingStyle('詳細', undefined, {
-                                backgroundColor: activeThemeColor
-                            })}
-                            {renderDisplaySwitch({
-                                name: "show_details",
-                                checked: formData.show_details,
-                                onChange: handleToggleChange,
-                                activeBgColor: activeThemeColor,
-                                activeTextColor: activeTextColor,
-                            })}
+                        {/* 詳細 */}
+                        <div className="mt-8">
+                            <div className="flex flex-wrap items-center gap-2">
+                                {headingStyle('詳細', undefined, {
+                                    backgroundColor: activeThemeColor
+                                })}
+                                {renderDisplaySwitch({
+                                    name: "show_details",
+                                    checked: formData.show_details,
+                                    onChange: handleToggleChange,
+                                    activeBgColor: activeThemeColor,
+                                    activeTextColor: activeTextColor,
+                                })}
+                            </div>
+                            <div className="mt-4 ml-6">
+                                {renderTextArea({ name: 'details', placeholder: '詳細を入力', isLong: true })}
+                            </div>
                         </div>
-                        <div className="mt-4 ml-6">
-                            {renderTextArea({ name: 'details', placeholder: '詳細を入力', isLong: true })}
-                        </div>
-                    </div>
 
-                    {/* 人間関係 */}
-                    <div className="mt-8">
-                        <div className="flex items-center gap-10 mb-2">
-                            {headingStyle('関係性', undefined, {
-                                backgroundColor: activeThemeColor
-                            })}
-                            <button
-                                type="button"
-                                className="px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:opacity-90 shadow-sm"
-                                style={{
-                                    backgroundColor: activeThemeColor,
-                                    color: activeTextColor,
-                                }}
-                                onClick={() => {
-                                    setRelEditingData({ rel: null, index: null });
-                                    setIsModalOpen(true);
-                                }}
-                            >
-                                + 追加
-                            </button>
-                        </div>
-                        <div className="mt-4 w-full max-w-4xl mx-auto">
-                            <RelationshipList
-                                relationships={relationships}
-                                charactersList={allCharasIdNameImg}
-                                onDelete={(index) => {
-                                    setRelationships(prev => prev.filter((_, i) => i !== index));
-                                }}
-                                onEdit={(rel, index) => {
-                                    setRelEditingData({ rel, index });
-                                    setIsModalOpen(true);
-                                }}
-                                themeColor={activeThemeColor}
-                            />
-
-                            {isModalOpen && (
-                                <RelationshipAddModal
+                        {/* 人間関係 */}
+                        <div className="mt-8">
+                            <div className="flex items-center gap-10 mb-2">
+                                {headingStyle('関係性', undefined, {
+                                    backgroundColor: activeThemeColor
+                                })}
+                                <button
+                                    type="button"
+                                    className="px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:opacity-90 shadow-sm"
+                                    style={{
+                                        backgroundColor: activeThemeColor,
+                                        color: activeTextColor,
+                                    }}
+                                    onClick={() => {
+                                        setRelEditingData({ rel: null, index: null });
+                                        setIsModalOpen(true);
+                                    }}
+                                >
+                                    + 追加
+                                </button>
+                            </div>
+                            <div className="mt-4 w-full max-w-4xl mx-auto">
+                                <RelationshipList
+                                    relationships={relationships}
                                     charactersList={allCharasIdNameImg}
-                                    initialData={relEditingData.rel}
+                                    onDelete={(index) => {
+                                        setRelationships(prev => prev.filter((_, i) => i !== index));
+                                    }}
+                                    onEdit={(rel, index) => {
+                                        setRelEditingData({ rel, index });
+                                        setIsModalOpen(true);
+                                    }}
                                     themeColor={activeThemeColor}
-                                    onClose={() => {
-                                        setIsModalOpen(false);
-                                        setRelEditingData({ rel: null, index: null });
-                                    }}
-                                    onSave={(newRelation) => {
-                                        if (relEditingData?.index !== null && relEditingData?.index !== undefined) {
-                                            setRelationships(prev => prev.map((item, i) => i === relEditingData.index ? newRelation : item));
-                                        } else {
-                                            setRelationships(prev => [...prev, newRelation]);
-                                        }
-                                        setIsModalOpen(false);
-                                        setRelEditingData({ rel: null, index: null });
-                                    }}
                                 />
-                            )}
+
+                                {isModalOpen && (
+                                    <RelationshipAddModal
+                                        charactersList={allCharasIdNameImg}
+                                        initialData={relEditingData.rel}
+                                        themeColor={activeThemeColor}
+                                        onClose={() => {
+                                            setIsModalOpen(false);
+                                            setRelEditingData({ rel: null, index: null });
+                                        }}
+                                        onSave={(newRelation) => {
+                                            if (relEditingData?.index !== null && relEditingData?.index !== undefined) {
+                                                setRelationships(prev => prev.map((item, i) => i === relEditingData.index ? newRelation : item));
+                                            } else {
+                                                setRelationships(prev => [...prev, newRelation]);
+                                            }
+                                            setIsModalOpen(false);
+                                            setRelEditingData({ rel: null, index: null });
+                                        }}
+                                    />
+                                )}
+                            </div>
                         </div>
-                    </div>
 
-                    {/* サブ画像 */}
-                    <div className="mt-8">
-                        {headingStyle('画像', undefined, {
-                            backgroundColor: activeThemeColor
-                        })}
-                        <div className="mt-4 ml-6">
-                            <ImageUploader
-                                initialUrls={image_urls}
-                                onImagesChange={(newUrls: string[]) => setImage_urls(newUrls)}
-                                itemClassName="w-32 h-32"
-                            />
+                        {/* サブ画像 */}
+                        <div className="mt-8">
+                            {headingStyle('画像', undefined, {
+                                backgroundColor: activeThemeColor
+                            })}
+                            <div className="mt-4 ml-6">
+                                <ImageUploader
+                                    initialUrls={image_urls}
+                                    onImagesChange={(newUrls: string[]) => setImage_urls(newUrls)}
+                                    itemClassName="w-32 h-32"
+                                />
+                            </div>
                         </div>
+
+                        <ConfirmModal
+                            isOpen={deleteTargetIndex !== null}
+                            title="項目の削除"
+                            message="この項目を削除しますか？"
+                            onConfirm={() => {
+                                if (deleteTargetIndex !== null) {
+                                    handleRemoveCustomField(deleteTargetIndex);
+                                }
+                                setDeleteTargetIndex(null);
+                            }}
+                            onCancel={() => setDeleteTargetIndex(null)}
+                        />
                     </div>
+                </form>
 
-                    <ConfirmModal
-                        isOpen={deleteTargetIndex !== null}
-                        title="項目の削除"
-                        message="この項目を削除しますか？"
-                        onConfirm={() => {
-                            if (deleteTargetIndex !== null) {
-                                handleRemoveCustomField(deleteTargetIndex);
-                            }
-                            setDeleteTargetIndex(null);
-                        }}
-                        onCancel={() => setDeleteTargetIndex(null)}
-                    />
-                </div>
-            </form>
+                <FloatingActionBar
+                    items={[
+                        {
+                            id: 'save',
+                            label: '作成',
+                            title: 'キャラを新規作成する',
+                            type: 'submit',
+                            form: 'chara-create-form',
+                            disabled: isSaving,
+                            className: 'text-indigo-600 hover:bg-indigo-50',
+                            icon: (
+                                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                            ),
+                        },
+                        {
+                            id: 'back',
+                            label: '戻る',
+                            title: 'キャラ一覧へ戻る',
+                            disabled: isSaving,
+                            onClick: BackToCharasPage,
+                            icon: (
+                                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                                </svg>
+                            ),
+                        },
+                    ]}
+                />
 
-            <FloatingActionBar
-                items={[
-                    {
-                        id: 'save',
-                        label: '作成',
-                        title: 'キャラを新規作成する',
-                        type: 'submit',
-                        form: 'chara-create-form',
-                        disabled: isSaving,
-                        className: 'text-indigo-600 hover:bg-indigo-50',
-                        icon: (
-                            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
-                        ),
-                    },
-                    {
-                        id: 'back',
-                        label: '戻る',
-                        title: 'キャラ一覧へ戻る',
-                        disabled: isSaving,
-                        onClick: BackToCharasPage,
-                        icon: (
-                            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                            </svg>
-                        ),
-                    },
-                ]}
-            />
-
-            <LeaveConfirmModal
-                isOpen={showLeaveConfirmModal}
-                onDiscard={handleConfirmDiscard}
-                onSave={handleConfirmSave}
-                onClose={handleCancelLeave}
-                saveButtonStyle={{
-                    backgroundColor: activeThemeColor,
-                    color: activeTextColor,
-                }}
-            />
-        </main>
+                <LeaveConfirmModal
+                    isOpen={showLeaveConfirmModal}
+                    onDiscard={handleConfirmDiscard}
+                    onSave={handleConfirmSave}
+                    onClose={handleCancelLeave}
+                    saveButtonStyle={{
+                        backgroundColor: activeThemeColor,
+                        color: activeTextColor,
+                    }}
+                />
+            </main>
+        </AdminGuard>
     );
 }
 

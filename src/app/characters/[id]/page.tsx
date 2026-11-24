@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, Suspense } from "react";
+import { useState, Suspense, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useCharaEdit } from "@/app/characters/hooks/useCharaEdit";
 
@@ -30,10 +30,13 @@ import { currentBgThemeColor } from "@/app/types/colorMap";
 import { formatDateTime } from "../utils/dateUtils";
 import FloatingActionBar from '@/app/components/FloatingActionBar';
 import { RenderGenderDisplay } from "../components/RenderGenderDisplay";
+import { useAuth } from "@/hooks/useAuth";
+import AuthTopBar from "@/components/AuthTopBar";
 
 // キャラ編集ページ
 function _ShowCharaForm() {
     const router = useRouter(); // ページ遷移用
+    const { isAdmin } = useAuth();
 
     const {
         charaId,
@@ -66,6 +69,39 @@ function _ShowCharaForm() {
     const BackToCharasPage = () => {
         router.push(`/characters`);
     };
+
+    const floatingActionItems = useMemo(() => {
+        const items = [];
+
+        if (isAdmin) {
+            items.push({
+                id: "edit",
+                label: "編集",
+                title: "編集する",
+                className: 'text-indigo-600 hover:bg-indigo-50',
+                icon: (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                ),
+                onClick: GoToEditPage,
+            });
+        }
+
+        items.push({
+            id: "list",
+            label: "一覧",
+            title: "キャラ一覧",
+            variant: "default" as const,
+            icon: (
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                </svg>
+            ),
+            onClick: BackToCharasPage,
+        });
+        return items;
+    }, [isAdmin, router]);
 
     // スマホとPCでのレイアウト変更する用に共通部分を外に出す
     // 名前パーツ
@@ -155,7 +191,7 @@ function _ShowCharaForm() {
             .map((v) => v.trim())
             .filter((v) => v !== '');
     const hasSampleVoices =
-    Boolean(formData.show_sample_voices) && voiceLines.length > 0;
+        Boolean(formData.show_sample_voices) && voiceLines.length > 0;
     const sampleVoicePart = hasSampleVoices ? (
         <div className="mx-auto mt-2 w-[95%] max-w-md rounded-xl bg-neutral-100/90 px-4 py-3">
             <div className="mx-auto w-fit max-w-full space-y-1.5 text-left">
@@ -170,10 +206,10 @@ function _ShowCharaForm() {
             </div>
         </div>
     ) : null;
-    
+
     const hasDetails =
-    Boolean(formData.show_details) &&
-    Boolean(formData.details && formData.details.trim() !== "");
+        Boolean(formData.show_details) &&
+        Boolean(formData.details && formData.details.trim() !== "");
 
     // ===============================
     if (isLoading) {
@@ -181,251 +217,230 @@ function _ShowCharaForm() {
     }
 
     return (
-        <main
-            style={{ backgroundColor: currentBgThemeColor(formData.theme_category) }}
-            className="min-h-screen py-8 px-4 md:px-8 transition-colors duration-300"
-        >
-            {/* 全体を包む1つのカードブロック（白の半透明 ＋ 角丸 ＋ 影） */}
-            <div className="max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-12 pb-6">
+        <div className="relative min-h-screen w-full bg-white text-black">
+            <div className="absolute top-10 right-6 md:right-6 z-20">
+                <AuthTopBar />
+            </div>
+            <main
+                style={{ backgroundColor: currentBgThemeColor(formData.theme_category) }}
+                className="py-8 px-4 md:px-8 transition-colors duration-300"
+            >
+                {/* 全体を包む1つのカードブロック（白の半透明 ＋ 角丸 ＋ 影） */}
+                <div className="max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-12 pb-6">
 
-                {/* ============================== */}
-                {/* 第一セット：スマホ用レイアウト（縦並び：名前 ➔ 作品タグ ➔ メイン画像 ➔ 紹介文） */}
-                {/* ============================== */}
-                <div className="flex flex-col gap-6 md:hidden mb-8">
-                    {namePart}
-                    {workTagPart}
-                    {imagePart}
-                    {introPart}
-                    {sampleVoicePart}
-                </div>
-
-                {/* ============================== */}
-                {/* 第一セット：PC用レイアウト（左：名前・作品タグ・紹介文の塊 / 右：メイン画像） */}
-                {/* ============================== */}
-                <div className="hidden md:grid grid-cols-2 gap-8 items-center mb-8">
-                    {/* 左側：1つのボックスにまとめて縦真ん中にぎゅっと配置 */}
-                    <div className="flex flex-col justify-center gap-6">
+                    {/* ============================== */}
+                    {/* 第一セット：スマホ用レイアウト（縦並び：名前 ➔ 作品タグ ➔ メイン画像 ➔ 紹介文） */}
+                    {/* ============================== */}
+                    <div className="flex flex-col gap-6 md:hidden mb-8">
                         {namePart}
                         {workTagPart}
+                        {imagePart}
                         {introPart}
                         {sampleVoicePart}
                     </div>
-                    {/* 右側：メイン画像 */}
-                    <div>
-                        {imagePart}
+
+                    {/* ============================== */}
+                    {/* 第一セット：PC用レイアウト（左：名前・作品タグ・紹介文の塊 / 右：メイン画像） */}
+                    {/* ============================== */}
+                    <div className="hidden md:grid grid-cols-2 gap-8 items-center mb-8">
+                        {/* 左側：1つのボックスにまとめて縦真ん中にぎゅっと配置 */}
+                        <div className="flex flex-col justify-center gap-6">
+                            {namePart}
+                            {workTagPart}
+                            {introPart}
+                            {sampleVoicePart}
+                        </div>
+                        {/* 右側：メイン画像 */}
+                        <div>
+                            {imagePart}
+                        </div>
                     </div>
-                </div>
 
-                {/* ============================== */}
-                {/* 第二セット：基本情報 */}
-                {/* ============================== */}
-                <div className="mt-8">
-                    {/* 全体の大きな見出し */}
-                    {headingStyle('プロフィール', undefined, {
-                        backgroundColor: currentBgThemeColor(formData.theme_category)
-                    })}
-                    <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-10 mt-4">
+                    {/* ============================== */}
+                    {/* 第二セット：基本情報 */}
+                    {/* ============================== */}
+                    <div className="mt-8">
+                        {/* 全体の大きな見出し */}
+                        {headingStyle('プロフィール', undefined, {
+                            backgroundColor: currentBgThemeColor(formData.theme_category)
+                        })}
+                        <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-10 mt-4">
 
-                        {/* --- 左列：基本情報 --- */}
-                        <div className="flex flex-col gap-6">
-                            <div className={profileBlockStyle}>
+                            {/* --- 左列：基本情報 --- */}
+                            <div className="flex flex-col gap-6">
+                                <div className={profileBlockStyle}>
 
-                                {/* 本名 */}
-                                <div className={profileRowStyle}>
-                                    <span className={profileLabelStyle}>本名</span>
-                                    <div className="flex-1 flex flex-col gap-1 min-w-0">
-                                        <p className={profilePStyle}>
-                                            {textStyle(formData.real_name)}
-                                        </p>
-                                        {formData.real_name_kana && formData.real_name_kana !== formData.real_name && (
-                                            <p className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
-                                                {textStyle(formData.real_name_kana)}
+                                    {/* 本名 */}
+                                    <div className={profileRowStyle}>
+                                        <span className={profileLabelStyle}>本名</span>
+                                        <div className="flex-1 flex flex-col gap-1 min-w-0">
+                                            <p className={profilePStyle}>
+                                                {textStyle(formData.real_name)}
                                             </p>
-                                        )}
+                                            {formData.real_name_kana && formData.real_name_kana !== formData.real_name && (
+                                                <p className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
+                                                    {textStyle(formData.real_name_kana)}
+                                                </p>
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
 
-                                {/* 性別 */}
-                                <div className={profileRowStyle}>
-                                    <span className={profileLabelStyle}>性別</span>
-                                    <p className={profilePStyle}>{RenderGenderDisplay(formData.gender)}</p>
-                                </div>
-
-                                {/* 年齢 */}
-                                <div className={profileRowStyle}>
-                                    <span className={profileLabelStyle}>年齢</span>
-                                    <p className={profilePStyle}>
-                                        {textStyle(formData.age)}
-                                        {formData.real_age && formData.real_age !== formData.age && (
-                                            <span className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
-                                                （実年齢：{textStyle(formData.real_age)}）
-                                            </span>
-                                        )}
-                                    </p>
-                                </div>
-
-                                {/* 誕生日 */}
-                                <div className={profileRowStyle}>
-                                    <span className={profileLabelStyle}>誕生日</span>
-                                    <p className={profilePStyle}>{textStyle(formatBirthday(formData.birthday))}</p>
-                                </div>
-
-                                {/* 身長 */}
-                                <div className={profileRowStyle}>
-                                    <span className={profileLabelStyle}>身長</span>
-                                    <p className={profilePStyle}>{textStyle(formData.height)} cm</p>
-                                </div>
-
-                                {/* カスタム項目 */}
-                                {customFields.map((item, index) => (
-                                    <div key={index} className={profileRowStyle}>
-                                        <span className={profileLabelStyle}>{item.term}</span>
-                                        <p className={profilePStyle}>{textStyle(item.description)}</p>
+                                    {/* 性別 */}
+                                    <div className={profileRowStyle}>
+                                        <span className={profileLabelStyle}>性別</span>
+                                        <p className={profilePStyle}>{RenderGenderDisplay(formData.gender)}</p>
                                     </div>
-                                ))}
-                            </div>
-                        </div>
 
-                        {/* --- 右列：口調 ＆ 好き嫌い --- */}
-                        <div className="flex flex-col gap-6 md:border-l md:border-slate-200/80 md:pl-8 mt-6 md:mt-0">
-                            <div className={profileBlockStyle}>
+                                    {/* 年齢 */}
+                                    <div className={profileRowStyle}>
+                                        <span className={profileLabelStyle}>年齢</span>
+                                        <p className={profilePStyle}>
+                                            {textStyle(formData.age)}
+                                            {formData.real_age && formData.real_age !== formData.age && (
+                                                <span className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
+                                                    （実年齢：{textStyle(formData.real_age)}）
+                                                </span>
+                                            )}
+                                        </p>
+                                    </div>
 
-                                {/* 一人称 */}
-                                <div className={profileRowStyle}>
-                                    <span className={profileLabelStyle}>一人称</span>
-                                    {renderTagList(formData.first_person, tagStyle)}
-                                </div>
+                                    {/* 誕生日 */}
+                                    <div className={profileRowStyle}>
+                                        <span className={profileLabelStyle}>誕生日</span>
+                                        <p className={profilePStyle}>{textStyle(formatBirthday(formData.birthday))}</p>
+                                    </div>
 
-                                {/* 二人称 */}
-                                <div className={profileRowStyle}>
-                                    <span className={profileLabelStyle}>二人称</span>
-                                    {renderTagList(formData.second_person, tagStyle)}
-                                </div>
+                                    {/* 身長 */}
+                                    <div className={profileRowStyle}>
+                                        <span className={profileLabelStyle}>身長</span>
+                                        <p className={profilePStyle}>{textStyle(formData.height)} cm</p>
+                                    </div>
 
-                                {/* 好きなもの */}
-                                <div className={profileRowStyle}>
-                                    <span className={profileLabelStyle}>好きなもの</span>
-                                    {renderTagList(likes, tagStyle)}
-                                </div>
-
-                                {/* 嫌いなもの */}
-                                <div className={profileRowStyle}>
-                                    <span className={profileLabelStyle}>嫌いなもの</span>
-                                    {renderTagList(dislikes, tagStyle)}
-                                </div>
-
-                                {/* 特技 */}
-                                <div className={profileRowStyle}>
-                                    <span className={profileLabelStyle}>特技</span>
-                                    {renderTagList(skills, tagStyle)}
-                                </div>
-
-                                {/* 色 */}
-                                <div className={profileRowStyle}>
-                                    <span className={profileLabelStyle}>色</span>
-                                    <ColorPicker
-                                        initialColor={theme_color}
-                                        initialCategory={formData.theme_category}
-                                        onColorChange={() => { }}
-                                        readonly={true}
-                                    />
+                                    {/* カスタム項目 */}
+                                    {customFields.map((item, index) => (
+                                        <div key={index} className={profileRowStyle}>
+                                            <span className={profileLabelStyle}>{item.term}</span>
+                                            <p className={profilePStyle}>{textStyle(item.description)}</p>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
+
+                            {/* --- 右列：口調 ＆ 好き嫌い --- */}
+                            <div className="flex flex-col gap-6 md:border-l md:border-slate-200/80 md:pl-8 mt-6 md:mt-0">
+                                <div className={profileBlockStyle}>
+
+                                    {/* 一人称 */}
+                                    <div className={profileRowStyle}>
+                                        <span className={profileLabelStyle}>一人称</span>
+                                        {renderTagList(formData.first_person, tagStyle)}
+                                    </div>
+
+                                    {/* 二人称 */}
+                                    <div className={profileRowStyle}>
+                                        <span className={profileLabelStyle}>二人称</span>
+                                        {renderTagList(formData.second_person, tagStyle)}
+                                    </div>
+
+                                    {/* 好きなもの */}
+                                    <div className={profileRowStyle}>
+                                        <span className={profileLabelStyle}>好きなもの</span>
+                                        {renderTagList(likes, tagStyle)}
+                                    </div>
+
+                                    {/* 嫌いなもの */}
+                                    <div className={profileRowStyle}>
+                                        <span className={profileLabelStyle}>嫌いなもの</span>
+                                        {renderTagList(dislikes, tagStyle)}
+                                    </div>
+
+                                    {/* 特技 */}
+                                    <div className={profileRowStyle}>
+                                        <span className={profileLabelStyle}>特技</span>
+                                        {renderTagList(skills, tagStyle)}
+                                    </div>
+
+                                    {/* 色 */}
+                                    <div className={profileRowStyle}>
+                                        <span className={profileLabelStyle}>色</span>
+                                        <ColorPicker
+                                            initialColor={theme_color}
+                                            initialCategory={formData.theme_category}
+                                            onColorChange={() => { }}
+                                            readonly={true}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
-
                     </div>
-                </div>
 
-                {/* ============================== */}
-                {/* 下部エリア（横幅いっぱい） */}
-                {/* ============================== */}
+                    {/* ============================== */}
+                    {/* 下部エリア（横幅いっぱい） */}
+                    {/* ============================== */}
 
-                {/* 人間関係 */}
-                <div className="mt-8">
-                    {headingStyle('関係性', undefined, {
-                        backgroundColor: currentBgThemeColor(formData.theme_category)
-                    })}
-                    <div className="mt-4 w-full">
-                        <RelationshipList
-                            relationships={relationships}
-                            charactersList={allCharasIdNameImg}
-                            readonly={true}
-                            themeColor={currentBgThemeColor(formData.theme_category)}
-                        />
-                    </div>
-                </div>
-
-                {/* 詳細（空っぽのときは見出しごと非表示） */}
-                {hasDetails && (
+                    {/* 人間関係 */}
                     <div className="mt-8">
-                        {headingStyle('詳細', undefined, {
+                        {headingStyle('関係性', undefined, {
                             backgroundColor: currentBgThemeColor(formData.theme_category)
                         })}
-                        <div className="mt-4 ml-6">
-                            <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                                {formData.details}
-                            </p>
-                        </div>
-                    </div>
-                )}
-
-                {/* サブ画像 */}
-                {image_urls.length > 1 && (
-                    <div className="mt-8">
-                        {headingStyle('ギャラリー', undefined, {
-                            backgroundColor: currentBgThemeColor(formData.theme_category)
-                        })}
-                        <div className="mt-4 ml-6">
-                            <ImageGallery
-                                mode="sub"
-                                initialUrls={image_urls}
+                        <div className="mt-4 w-full">
+                            <RelationshipList
+                                relationships={relationships}
+                                charactersList={allCharasIdNameImg}
                                 readonly={true}
-                                itemClassName="w-32 h-32 overflow-hidden"
+                                themeColor={currentBgThemeColor(formData.theme_category)}
                             />
                         </div>
                     </div>
-                )}
 
-                {/* 更新作成日時 */}
-                <div className="mt-8 pt-3 border-t border-gray-100 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400">
-                    <span>更新：{formatDateTime(updated_at)}</span>
-                    <span className="text-gray-300">/</span>
-                    <span>作成：{formatDateTime(created_at)}</span>
+                    {/* 詳細（空っぽのときは見出しごと非表示） */}
+                    {hasDetails && (
+                        <div className="mt-8">
+                            {headingStyle('詳細', undefined, {
+                                backgroundColor: currentBgThemeColor(formData.theme_category)
+                            })}
+                            <div className="mt-4 ml-6">
+                                <p className={`${profilePStyle} whitespace-pre-wrap`}>
+                                    {formData.details}
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* サブ画像 */}
+                    {image_urls.length > 1 && (
+                        <div className="mt-8">
+                            {headingStyle('ギャラリー', undefined, {
+                                backgroundColor: currentBgThemeColor(formData.theme_category)
+                            })}
+                            <div className="mt-4 ml-6">
+                                <ImageGallery
+                                    mode="sub"
+                                    initialUrls={image_urls}
+                                    readonly={true}
+                                    itemClassName="w-32 h-32 overflow-hidden"
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {/* 更新作成日時 */}
+                    <div className="mt-8 pt-3 border-t border-gray-100 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400">
+                        <span>更新：{formatDateTime(updated_at)}</span>
+                        <span className="text-gray-300">/</span>
+                        <span>作成：{formatDateTime(created_at)}</span>
+                    </div>
+
                 </div>
 
-            </div>
-
-            {/* ============================== */}
-            {/* 右下に常時追従するフローティングメニュー */}
-            {/* ============================== */}
-            <FloatingActionBar
-                items={[
-                    {
-                        id: 'edit',
-                        label: '編集',
-                        title: '編集する',
-                        onClick: GoToEditPage,
-                        className: 'text-indigo-600 hover:bg-indigo-50',
-                        icon: (
-                            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                            </svg>
-                        ),
-                    },
-                    {
-                        id: 'list',
-                        label: '一覧',
-                        title: 'キャラクター一覧に戻る',
-                        onClick: BackToCharasPage,
-                        icon: (
-                            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                            </svg>
-                        ),
-                    },
-                ]}
-            />
-        </main>
+                {/* ============================== */}
+                {/* 右下に常時追従するフローティングメニュー */}
+                {/* ============================== */}
+                <FloatingActionBar items={floatingActionItems} />
+            </main>
+        </div>
     );
 }
 
