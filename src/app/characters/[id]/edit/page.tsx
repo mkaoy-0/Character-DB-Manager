@@ -28,7 +28,7 @@ import { getContrastTextColor } from "@/app/characters/components/ColorPicker";
 import RelationshipAddModal from "@/app/characters/components/RelationshipAddModal";
 import RelationshipList from "@/app/characters/components/RelationshipList";
 import { RelationshipSet } from "@/app/types/dataTypes";
-import RealNameEditor from '@/app/characters/components/realNameEditor';
+import RealNameEditor from '@/app/characters/components/RealNameEditor';
 import ConfirmModal from "@/app/components/ConfirmModal";
 import { currentBgThemeColor } from "@/app/types/colorMap"; // カラーマップ関数をインポート
 import FloatingActionBar from "@/app/components/FloatingActionBar";

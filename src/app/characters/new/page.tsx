@@ -14,7 +14,7 @@ import { RelationshipSet, CharaIdNameImg } from "@/app/types/dataTypes";
 import FullbodyUploader from "@/app/characters/components/FullbodyUploader";
 import ImageUploader from "@/app/components/ImageGallery";
 import WorkTagPicker from "@/app/characters/components/WorkTagPicker";
-import RealNameEditor from "@/app/characters/components/realNameEditor";
+import RealNameEditor from "@/app/characters/components/RealNameEditor";
 import ColorPicker from "@/app/characters/components/ColorPicker";
 import RelationshipList from "@/app/characters/components/RelationshipList";
 import RelationshipAddModal from "@/app/characters/components/RelationshipAddModal";

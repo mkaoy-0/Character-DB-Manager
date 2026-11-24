@@ -18,7 +18,7 @@ import {
     SearchSelectionState,
 } from "./utils/searchUtils";
 import CharacterToolbar from "./components/CharacterToolbar";
-import { createCharacterTableColumns } from "./components/characterTableColumns";
+import { createCharacterTableColumns } from "./components/CharacterTableColumns";
 
 const GENDER_OPTIONS = ["男", "女", "不明", "その他"];
 
