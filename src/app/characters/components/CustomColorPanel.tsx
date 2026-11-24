@@ -103,7 +103,7 @@ function getPureHueHex(h: number): string {
 const WHEEL_SIZE = 224;      // 外径（px）
 const RING_THICKNESS = 22;   // 外周の色相リング幅（px）
 const INNER_RADIUS = WHEEL_SIZE / 2 - RING_THICKNESS; // リング内側半径（90px）
-// 内側円に内接する最大正方形の一辺: 2 * INNER_RADIUS / sqrt(2) = INNER_RADIUS * sqrt(2)
+// 内接最大正方形の一辺（INNER_RADIUS * sqrt(2)）を少し縮小して余白を持たせる倍率
 const SQUARE_SCALE = 0.84;
 const SQUARE_SIZE = Math.floor(INNER_RADIUS * Math.SQRT2 * SQUARE_SCALE); // 約106px
 
@@ -301,9 +301,9 @@ export default function CustomColorPanel({
     return (
         <div
             ref={panelRef}
-            className="absolute left-0 top-full mt-2 z-50 w-72 max-w-[90vw] rounded-2xl bg-white p-3.5 shadow-xl border border-gray-200 select-none"
+            className="absolute left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 top-full mt-2 z-50 w-[min(18rem,calc(100vw-2rem))] rounded-2xl bg-white p-3.5 shadow-xl border border-gray-200 select-none"
         >
-            {/* 1. 外周：円形カラーリング（色相 H）＋ 中央：内接する彩度・明度（SV）正方形 */}
+            {/* 1. 外周：円形カラーリング（色相 H）＋ 中央：彩度・明度（SV）正方形 */}
             <div className="flex items-center justify-center py-1">
                 <div
                     ref={wheelRef}
@@ -337,7 +337,7 @@ export default function CustomColorPanel({
                         }}
                     />
 
-                    {/* 内側円に内接する 彩度（横：S）× 明度（縦：V）の正方形 */}
+                    {/* 内側円に収まる 彩度（横：S）× 明度（縦：V）の正方形 */}
                     <div
                         ref={svSquareRef}
                         onPointerDown={handleSvPointerDown}
