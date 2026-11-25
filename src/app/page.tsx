@@ -16,10 +16,10 @@ export default function HomePage() {
           {/* サイト説明エリア */}
           <header className="space-y-3 text-center sm:text-left">
             <p className="text-xs font-medium tracking-widest text-slate-400 uppercase">
-              創世0番街
+              tsukuriyo DB
             </p>
             <h1 className="text-2xl md:text-3xl font-bold text-slate-800 tracking-tight">
-              創作アーカイブ
+              創世アーカイブ
             </h1>
             <p className="text-sm md:text-base text-slate-600 leading-relaxed">
               オリジナル作品の物語・設定・キャラクターをまとめたデータベース
