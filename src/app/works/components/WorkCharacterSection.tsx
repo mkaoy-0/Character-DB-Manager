@@ -105,11 +105,6 @@ export default function WorkCharacterSection({
                                                 className="px-3 py-2 cursor-pointer border-b border-slate-100 last:border-b-0 text-sm text-slate-700 hover:bg-indigo-50 transition-colors flex items-center justify-between gap-2"
                                             >
                                                 <span className="font-medium truncate">{chara.name}</span>
-                                                {chara.kana && (
-                                                    <span className="text-xs text-slate-400 shrink-0">
-                                                        {chara.kana}
-                                                    </span>
-                                                )}
                                             </li>
                                         ))
                                     ) : (
@@ -135,7 +130,7 @@ export default function WorkCharacterSection({
             {charasInWork.length === 0 ? (
                 <p className="text-sm text-slate-400">登録されているキャラクターはいません</p>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 w-full">
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3 w-full">
                     {charasInWork.map((char, index) => {
                         const thumbUrl =
                             Array.isArray(char.image_urls) && char.image_urls.length > 0 && char.image_urls[0]
@@ -150,39 +145,37 @@ export default function WorkCharacterSection({
                             <div
                                 key={char.tempKey || char.id || index}
                                 onClick={() => handleCardClick(char)}
-                                className={`relative h-20 sm:h-24 rounded-xl border border-slate-200 bg-white p-1 px-2 shadow-sm transition-all flex items-stretch gap-3 overflow-hidden ${canNavigate
-                                        ? 'hover:border-slate-400 hover:shadow-md cursor-pointer'
-                                        : 'cursor-default'
+                                className={`group relative rounded-lg border border-slate-200 bg-white p-1.5 sm:p-2 shadow-sm transition-all flex flex-col ${canNavigate
+                                    ? 'hover:border-slate-400 hover:shadow-md cursor-pointer'
+                                    : 'cursor-default'
                                     }`}
                             >
-                                {!readonly && (
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setDeleteTargetIndex(index);
-                                        }}
-                                        className="absolute top-2 right-2 w-6 h-6 bg-white/90 hover:bg-red-500 hover:text-white text-slate-500 rounded-full flex items-center justify-center text-xs shadow transition-colors z-10 cursor-pointer"
-                                        title="紐づけを削除"
-                                    >
-                                        ✕
-                                    </button>
-                                )}
+                                <div className="relative aspect-square w-full rounded-md bg-slate-100 overflow-hidden shrink-0">
+                                    <img
+                                        src={thumbUrl}
+                                        alt={char.name}
+                                        className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                                    />
 
-                                <img
-                                    src={thumbUrl}
-                                    alt={char.name}
-                                    className="w-24 sm:w-28 h-full object-cover bg-slate-100 shrink-0"
-                                />
-                                <div className="min-w-0 flex-1 flex flex-col justify-center px-2">
-                                    <p className="text-sm sm:text-base font-medium text-slate-800 truncate">
+                                    {!readonly && (
+                                        <button
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setDeleteTargetIndex(index);
+                                            }}
+                                            className="absolute top-1.5 right-1.5 w-6 h-6 bg-white/90 hover:bg-red-500 hover:text-white text-slate-600 rounded-full flex items-center justify-center text-xs shadow transition-colors z-10 cursor-pointer"
+                                            title="紐づけを削除"
+                                        >
+                                            ✕
+                                        </button>
+                                    )}
+                                </div>
+
+                                <div className="pt-2 px-0.5 flex-1 flex flex-col justify-start">
+                                    <p className="text-xs text-slate-800 leading-snug break-words">
                                         {char.name}
                                     </p>
-                                    {shouldShowKana && (
-                                        <p className="text-xs text-slate-500 truncate mt-0.5">
-                                            {rawKana}
-                                        </p>
-                                    )}
                                 </div>
                             </div>
                         );
