@@ -58,28 +58,28 @@ export default function ConfirmModal({
     // createPortalでDOMの最上位（body直下）に強制描画する
     return createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-            <div className="relative bg-white dark:bg-slate-900 rounded-xl p-6 w-full max-w-sm shadow-xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
+            <div className="relative bg-white rounded-xl p-6 w-full max-w-sm shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
                 <button
                     type="button"
                     onClick={handleClose}
                     aria-label="閉じる"
                     title="閉じる"
-                    className="absolute top-3 right-3 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="absolute top-3 right-3 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                     ✕
                 </button>
 
-                <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-2 pr-8">
+                <h3 className="text-lg font-semibold text-slate-800 mb-2 pr-8">
                     {title}
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 mb-6">
+                <p className="text-sm text-slate-600 mb-6">
                     {message}
                 </p>
                 <div className="flex justify-end gap-3">
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                        className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
                     >
                         {cancelText}
                     </button>
