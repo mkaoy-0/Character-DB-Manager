@@ -8,7 +8,7 @@ import { useWorkEdit } from "@/app/works/hooks/useWorkEdit";
 
 import LoadingScreen from "@/app/components/LoadingScreen";
 
-import { squareDecoration, profilePStyle, headingStyle } from "@/app/components/StyleDesign";
+import { squareDecoration, profilePStyle, headingStyle, AccordionSection } from "@/app/components/StyleDesign";
 import WorkCharacterSection from "@/app/works/components/WorkCharacterSection";
 import ImageGallery from "@/app/components/ImageGallery";
 import LogoUploader from "@/app/works/components/LogoUploader";
@@ -117,16 +117,25 @@ function _ShowWorkDetail() {
         </div>
     );
 
+    // あらすじ（未入力時は「-」。非表示設定でも isAdmin なら表示）
     const synopsisText = formData.synopsis && formData.synopsis.trim() !== ""
         ? formData.synopsis
         : "-";
+    const hasSynopsis = Boolean(formData.show_synopsis) || isAdmin;
+    const isHiddenSynopsisForPublic = !formData.show_synopsis && isAdmin;
 
-    // あらすじ（未入力時は「-」）
-    const synopsisPart = Boolean(formData.show_synopsis) ? (
+    const synopsisPart = hasSynopsis ? (
         <div className="ml-2">
-            {headingStyle('あらすじ', undefined, {
-                backgroundColor: '#303338'
-            })}
+            <div className="flex items-center gap-2">
+                {headingStyle('あらすじ', undefined, {
+                    backgroundColor: '#303338'
+                })}
+                {isHiddenSynopsisForPublic && (
+                    <span className="text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                        非表示設定（管理者のみ表示）
+                    </span>
+                )}
+            </div>
             <div className="mt-2 ml-4">
                 <p className={`${profilePStyle} whitespace-pre-wrap`}>
                     {synopsisText}
@@ -169,6 +178,16 @@ function _ShowWorkDetail() {
         (item) => item.term.trim() !== "" || item.description.trim() !== ""
     );
 
+    // 概要（中身があれば表示。非表示設定でも isAdmin なら表示）
+    const hasOverviewText = Boolean(formData.overview && formData.overview.trim() !== "");
+    const hasOverview = hasOverviewText && (Boolean(formData.show_overview) || isAdmin);
+    const isHiddenOverviewForPublic = hasOverviewText && !formData.show_overview && isAdmin;
+
+    // 詳細（中身があれば表示。非表示設定でも isAdmin なら表示）
+    const hasDetailsText = Boolean(formData.details && formData.details.trim() !== "");
+    const hasDetails = hasDetailsText && (Boolean(formData.show_details) || isAdmin);
+    const isHiddenDetailsForPublic = hasDetailsText && !formData.show_details && isAdmin;
+
     // ===============================
     if (isLoading) {
         return <LoadingScreen message="作品データを読み込み中..." />;
@@ -206,35 +225,35 @@ function _ShowWorkDetail() {
                     </div>
 
                     {/* ============================== */}
-                    {/* 概要（空なら見出しごと非表示） */}
+                    {/* 概要（空なら見出しごと非表示。非表示設定でも isAdmin なら表示） */}
                     {/* ============================== */}
-                    {formData.overview && formData.overview.trim() !== "" && Boolean(formData.show_overview) && (
-                        <div className="mt-8">
-                            {headingStyle('概要', undefined, {
-                                backgroundColor: '#303338'
-                            })}
-                            <div className="mt-4 ml-6">
-                                <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                                    {formData.overview}
-                                </p>
-                            </div>
-                        </div>
+                    {hasOverview && (
+                        <AccordionSection
+                            title="概要"
+                            headingColor="#303338"
+                            isHiddenForPublic={isHiddenOverviewForPublic}
+                            iconType="arrow"
+                        >
+                            <p className={`${profilePStyle} whitespace-pre-wrap`}>
+                                {formData.overview}
+                            </p>
+                        </AccordionSection>
                     )}
 
                     {/* ============================== */}
-                    {/* 詳細（空なら見出しごと非表示） */}
+                    {/* 詳細（空なら見出しごと非表示。非表示設定でも isAdmin なら表示） */}
                     {/* ============================== */}
-                    {formData.details && formData.details.trim() !== "" && Boolean(formData.show_details) && (
-                        <div className="mt-8">
-                            {headingStyle('詳細', undefined, {
-                                backgroundColor: '#303338'
-                            })}
-                            <div className="mt-4 ml-6">
-                                <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                                    {formData.details}
-                                </p>
-                            </div>
-                        </div>
+                    {hasDetails && (
+                        <AccordionSection
+                            title="詳細"
+                            headingColor="#303338"
+                            isHiddenForPublic={isHiddenDetailsForPublic}
+                            iconType="arrow"
+                        >
+                            <p className={`${profilePStyle} whitespace-pre-wrap`}>
+                                {formData.details}
+                            </p>
+                        </AccordionSection>
                     )}
 
                     {/* ============================== */}
@@ -242,7 +261,7 @@ function _ShowWorkDetail() {
                     {/* ============================== */}
                     {hasValidGlossary && (
                         <div className="mt-8">
-                            {headingStyle('Glossary（用語）', undefined, {
+                            {headingStyle('用語・設定', undefined, {
                                 backgroundColor: '#303338'
                             })}
                             <GlossaryAccordion glossaryList={glossaryList} />

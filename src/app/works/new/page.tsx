@@ -409,7 +409,7 @@ function CreateWorkForm() {
                         {/* 第四セット：Glossary */}
                         <div className="mt-8">
                             <div className="flex items-center gap-6 mb-2">
-                                {headingStyle('Glossary（用語）')}
+                                {headingStyle('用語・設定')}
                                 <button
                                     type="button"
                                     onClick={handleAddGlossaryRow}

@@ -18,7 +18,8 @@ import {
     profileLabelStyle,
     textStyle,
     renderTagList,
-    tagStyle
+    tagStyle,
+    AccordionSection
 } from "@/app/components/StyleDesign"
 import { formatBirthday } from "../utils/birthdayUtils";
 import WorkTagPicker from "@/app/characters/components/WorkTagPicker";
@@ -167,15 +168,25 @@ function _ShowCharaForm() {
         </div>
     );
 
-    // 紹介文パーツ 
-    const hasIntroduction =
-        Boolean(formData.show_introductions) &&
+    // 紹介文パーツ（中身があれば表示。非表示設定でも isAdmin なら表示）
+    const hasIntroductionText =
         Boolean(formData.introduction && formData.introduction.trim() !== "");
+    const hasIntroduction =
+        hasIntroductionText && (Boolean(formData.show_introductions) || isAdmin);
+    const isHiddenIntroForPublic = hasIntroductionText && !formData.show_introductions && isAdmin;
+
     const introPart = hasIntroduction ? (
         <div className="ml-2">
-            {headingStyle('紹介文', undefined, {
-                backgroundColor: currentBgThemeColor(formData.theme_category)
-            })}
+            <div className="flex items-center gap-2">
+                {headingStyle('紹介文', undefined, {
+                    backgroundColor: currentBgThemeColor(formData.theme_category)
+                })}
+                {isHiddenIntroForPublic && (
+                    <span className="text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                        非公開設定（管理者のみ表示）
+                    </span>
+                )}
+            </div>
             <div className="mt-2 ml-4">
                 <p className={`${profilePStyle} whitespace-pre-wrap`}>
                     {formData.introduction}
@@ -184,6 +195,7 @@ function _ShowCharaForm() {
         </div>
     ) : null;
 
+    // サンプルボイス（セリフが1行以上あれば表示。非表示設定でも isAdmin なら表示）
     const voiceLines = Array.isArray(sample_voices)
         ? sample_voices.map((v) => v.trim()).filter((v) => v !== '')
         : (sample_voices ?? '')
@@ -191,9 +203,17 @@ function _ShowCharaForm() {
             .map((v) => v.trim())
             .filter((v) => v !== '');
     const hasSampleVoices =
-        Boolean(formData.show_sample_voices) && voiceLines.length > 0;
+        voiceLines.length > 0 && (Boolean(formData.show_sample_voices) || isAdmin);
+    const isHiddenVoicesForPublic =
+        voiceLines.length > 0 && !formData.show_sample_voices && isAdmin;
+
     const sampleVoicePart = hasSampleVoices ? (
         <div className="mx-auto mt-2 w-[95%] max-w-md rounded-xl bg-neutral-100/90 px-4 py-3">
+            {isHiddenVoicesForPublic && (
+                <p className="mb-1.5 text-[11px] text-amber-800">
+                    ※ 非公開設定（管理者のみ表示）
+                </p>
+            )}
             <div className="mx-auto w-fit max-w-full space-y-1.5 text-left">
                 {voiceLines.map((voice, index) => (
                     <p
@@ -207,9 +227,13 @@ function _ShowCharaForm() {
         </div>
     ) : null;
 
-    const hasDetails =
-        Boolean(formData.show_details) &&
+    // 詳細（中身があれば表示。非表示設定でも isAdmin なら表示）
+    const hasDetailsText =
         Boolean(formData.details && formData.details.trim() !== "");
+    const hasDetails =
+        hasDetailsText && (Boolean(formData.show_details) || isAdmin);
+    const isHiddenDetailsForPublic =
+        hasDetailsText && !formData.show_details && isAdmin;
 
     // ===============================
     if (isLoading) {
@@ -395,18 +419,17 @@ function _ShowCharaForm() {
                         </div>
                     </div>
 
-                    {/* 詳細（空っぽのときは見出しごと非表示） */}
+                    {/* 詳細（中身が空のときは見出しごと非表示。非表示設定でも isAdmin なら表示） */}
                     {hasDetails && (
-                        <div className="mt-8">
-                            {headingStyle('詳細', undefined, {
-                                backgroundColor: currentBgThemeColor(formData.theme_category)
-                            })}
-                            <div className="mt-4 ml-6">
-                                <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                                    {formData.details}
-                                </p>
-                            </div>
-                        </div>
+                        <AccordionSection
+                            title="詳細"
+                            headingColor={currentBgThemeColor(formData.theme_category)}
+                            isHiddenForPublic={isHiddenDetailsForPublic}
+                        >
+                            <p className={`${profilePStyle} whitespace-pre-wrap`}>
+                                {formData.details}
+                            </p>
+                        </AccordionSection>
                     )}
 
                     {/* サブ画像 */}

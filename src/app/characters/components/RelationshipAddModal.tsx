@@ -240,11 +240,11 @@ export default function RelationshipAddModal({
 
                             {/* 2. 関係性名 */}
                             <div>
-                                <label className="block text-xs font-bold text-slate-600 mb-1">関係性名</label>
+                                <label className="block text-xs font-bold text-slate-600 mb-1">関係性</label>
                                 <textarea
                                     value={relationTypeName}
                                     onChange={(e) => setRelationTypeName(e.target.value)}
-                                    placeholder="例：幼馴染、ライバルなど"
+                                    placeholder='例：幼馴染、ライバルなど（"、"区切り）'
                                     className="w-full h-16 p-2.5 text-sm border border-slate-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] bg-slate-50 text-slate-800"
                                 />
                             </div>
@@ -278,7 +278,7 @@ export default function RelationshipAddModal({
 
                         <div className="flex-1 flex flex-col">
                             <label className="block text-xs font-bold text-slate-600 mb-1">
-                                どう思ってるか（心情）
+                                どう思ってるか
                             </label>
                             <textarea
                                 value={modalInput.thoughts}

@@ -4,6 +4,7 @@
 // CSS & スタイル定義ファイル
 // ==============================
 import React from 'react';
+import { useState, type ReactNode } from 'react';
 import { getContrastTextColor } from "../characters/components/ColorPicker";
 
 // 左側の長方形の装飾
@@ -64,6 +65,84 @@ export const renderTagList = (text: string | undefined, tagClassName: string, em
         </div>
     );
 };
+
+type AccordionSectionProps = {
+    /** 見出しに表示する文字（例: '概要', '詳細', '設定'） */
+    title: string;
+    /** アコーディオンの中身 */
+    children: ReactNode;
+    /** 見出し（headingStyle）に渡す背景色・アクセントカラー */
+    headingColor?: string;
+    /** 初期状態で開くかどうか（デフォルト: false = 閉じた状態） */
+    defaultOpen?: boolean;
+    /** 管理者閲覧時に「非表示設定中」バッジを出すかどうか */
+    isHiddenForPublic?: boolean;
+    /** 右端アイコンの種類（'arrow': ▼ / 'plus': ＋・−） */
+    iconType?: 'arrow' | 'plus';
+    /** 外側ラッパーの追加クラス */
+    className?: string;
+    /** 本文エリアの追加クラス */
+    contentClassName?: string;
+};
+
+export function AccordionSection({
+    title,
+    children,
+    headingColor = '#303338',
+    defaultOpen = false,
+    isHiddenForPublic = false,
+    iconType = 'arrow',
+    className = 'mt-8',
+    contentClassName = 'mt-4 ml-6',
+}: AccordionSectionProps) {
+    const [isOpen, setIsOpen] = useState(defaultOpen);
+
+    return (
+        <div className={className}>
+            <button
+                type="button"
+                onClick={() => setIsOpen((prev) => !prev)}
+                aria-expanded={isOpen}
+                className="w-full flex items-center justify-between gap-3 text-left cursor-pointer select-none"
+            >
+                <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                    {headingStyle(title, undefined, {
+                        backgroundColor: headingColor,
+                    })}
+                    {isHiddenForPublic && (
+                        <span className="shrink-0 text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                            非表示設定（管理者のみ表示）
+                        </span>
+                    )}
+                </div>
+
+                {iconType === 'arrow' ? (
+                    <span
+                        aria-hidden="true"
+                        className={`shrink-0 text-sm text-slate-600 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180' : ''
+                        }`}
+                    >
+                        ▼
+                    </span>
+                ) : (
+                    <span
+                        aria-hidden="true"
+                        className="shrink-0 text-base font-bold text-slate-600"
+                    >
+                        {isOpen ? '−' : '＋'}
+                    </span>
+                )}
+            </button>
+
+            {isOpen && (
+                <div className={contentClassName}>
+                    {children}
+                </div>
+            )}
+        </div>
+    );
+}
 
 // ===============================
 // 全キャラ・作品表示用
