@@ -223,21 +223,39 @@ function CreateCharaForm() {
     // ==============================
     // テキストエリア自動リサイズ処理
     // ==============================
-    const handleInputResize = (e: React.ChangeEvent<HTMLTextAreaElement>, type?: 'likes' | 'dislikes' | 'skills') => {
-        if (!type) {
-            handleChange(e);
-        } else {
-            handleArrayChange(type, e.target.value);
-        }
-        e.target.style.height = 'auto';
-        e.target.style.height = `${e.target.scrollHeight}px`;
-    };
-
     const autoResizeRef = (el: HTMLTextAreaElement | null) => {
         if (el) {
             el.style.height = 'auto';
             el.style.height = `${el.scrollHeight}px`;
         }
+    };
+
+    const syncHeight = (el: HTMLTextAreaElement | null, allowShrink: boolean) => {
+        if (!el) return;
+
+        if (allowShrink) {
+            el.style.height = 'auto';
+            el.style.height = `${el.scrollHeight}px`;
+            return;
+        }
+
+        // 編集中は「今より高くなるとき」だけ広げる（縮ませない）
+        const currentHeight = el.getBoundingClientRect().height;
+        if (el.scrollHeight > currentHeight) {
+            el.style.height = `${el.scrollHeight}px`;
+        }
+    };
+
+    const handleInputResize = (
+        e: React.ChangeEvent<HTMLTextAreaElement>,
+        type?: 'likes' | 'dislikes' | 'skills'
+    ) => {
+        if (!type) {
+            handleChange(e);
+        } else {
+            handleArrayChange(type, e.target.value);
+        }
+        syncHeight(e.target, false);
     };
 
     const renderTextArea = ({
@@ -265,8 +283,12 @@ function CreateCharaForm() {
             } else if (onChange) {
                 onChange(e);
             }
-            e.target.style.height = 'auto';
-            e.target.style.height = `${e.target.scrollHeight}px`;
+            syncHeight(e.target, false);
+        };
+
+        const handleTextareaBlur = (e: React.FocusEvent<HTMLTextAreaElement>) => {
+            // 入力が終わってフォーカスが外れたときに、必要な高さへスッキリ合わせる
+            syncHeight(e.target, true);
         };
 
         const defaultStyle = customClassName
@@ -278,10 +300,16 @@ function CreateCharaForm() {
                 name={name}
                 value={val}
                 onChange={handleTextareaChange}
+                onBlur={handleTextareaBlur}
                 rows={1}
                 className={`${defaultStyle} ${customClassName}`.trim()}
                 placeholder={placeholder}
-                ref={autoResizeRef}
+                ref={(el) => {
+                    // 初期描画時だけ高さを合わせる（すでに高さがついているなら編集中は触らない）
+                    if (el && !el.style.height) {
+                        syncHeight(el, true);
+                    }
+                }}
             />
         );
 

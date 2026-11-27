@@ -170,12 +170,6 @@ function CreateWorkForm() {
     // ==============================
     // テキストエリア自動リサイズ処理
     // ==============================
-    const handleInputResize = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        handleChange(e as unknown as React.ChangeEvent<HTMLInputElement>);
-        e.target.style.height = 'auto';
-        e.target.style.height = `${e.target.scrollHeight}px`;
-    };
-
     const autoResizeRef = (el: HTMLTextAreaElement | null) => {
         if (el) {
             el.style.height = 'auto';
@@ -183,9 +177,26 @@ function CreateWorkForm() {
         }
     };
 
-    // ==============================
-    // テキストエリア生成用のヘルパー関数
-    // ==============================
+    const applyAutoHeight = (el: HTMLTextAreaElement | null, allowShrink: boolean) => {
+        if (!el) return;
+
+        if (allowShrink) {
+            el.style.height = 'auto';
+            el.style.height = `${el.scrollHeight}px`;
+            return;
+        }
+
+        const currentHeight = el.getBoundingClientRect().height;
+        if (el.scrollHeight > currentHeight) {
+            el.style.height = `${el.scrollHeight}px`;
+        }
+    };
+
+    const handleInputResize = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        handleChange(e as unknown as React.ChangeEvent<HTMLInputElement>);
+        applyAutoHeight(e.target, false);
+    };
+
     const renderTextArea = ({
         label,
         name,
@@ -210,9 +221,12 @@ function CreateWorkForm() {
                 handleInputResize(e);
             } else if (onChange) {
                 onChange(e);
+                applyAutoHeight(e.target, false);
             }
-            e.target.style.height = 'auto';
-            e.target.style.height = `${e.target.scrollHeight}px`;
+        };
+
+        const handleTextareaBlur = (e: React.FocusEvent<HTMLTextAreaElement>) => {
+            applyAutoHeight(e.target, true);
         };
 
         const defaultStyle = customClassName
@@ -224,10 +238,15 @@ function CreateWorkForm() {
                 name={name as string | undefined}
                 value={val}
                 onChange={handleTextareaChange}
+                onBlur={handleTextareaBlur}
                 rows={1}
                 className={`${defaultStyle} ${customClassName}`.trim()}
                 placeholder={placeholder}
-                ref={autoResizeRef}
+                ref={(el) => {
+                    if (el && !el.style.height) {
+                        applyAutoHeight(el, true);
+                    }
+                }}
             />
         );
 
