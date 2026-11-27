@@ -401,7 +401,7 @@ function CreateCharaForm() {
                     activeTextColor: activeTextColor,
                 })}
             </div>
-            <div className="mt-2 ml-4">
+            <div className="mt-2 ml-2">
                 {renderTextArea({ name: 'introduction', placeholder: '紹介文を入力', isLong: true })}
             </div>
         </div>
@@ -427,7 +427,7 @@ function CreateCharaForm() {
                     activeTextColor: activeTextColor,
                 })}
             </div>
-            <div className="mt-2 ml-6 [&_textarea]:text-xs [&_textarea]:leading-snug [&_textarea]:py-1 [&_textarea]:px-2.5">
+            <div className="mt-2 ml-2 [&_textarea]:text-xs [&_textarea]:leading-snug [&_textarea]:py-1 [&_textarea]:px-2.5">
                 {renderTextArea({
                     value: sample_voices,
                     onChange: (e) => handleArrayChange('sample_voices', e.target.value),
@@ -665,7 +665,7 @@ function CreateCharaForm() {
                                     activeTextColor: activeTextColor,
                                 })}
                             </div>
-                            <div className="mt-4 ml-6">
+                            <div className="mt-4 ml-2">
                                 {renderTextArea({ name: 'details', placeholder: '詳細を入力', isLong: true })}
                             </div>
                         </div>

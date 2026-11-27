@@ -304,7 +304,7 @@ function CreateWorkForm() {
                     onChange: handleToggleChange,
                 })}
             </div>
-            <div className="mt-2 ml-4">
+            <div className="mt-2 ml-2">
                 {renderTextArea({ name: 'synopsis', placeholder: 'あらすじを入力', isLong: true })}
             </div>
         </div>
@@ -386,7 +386,7 @@ function CreateWorkForm() {
                                     onChange: handleToggleChange,
                                 })}
                             </div>
-                            <div className="mt-4 ml-6">
+                            <div className="mt-4 ml-2">
                                 {renderTextArea({ name: 'overview', placeholder: '概要を入力', isLong: true })}
                             </div>
                         </div>
@@ -401,7 +401,7 @@ function CreateWorkForm() {
                                     onChange: handleToggleChange,
                                 })}
                             </div>
-                            <div className="mt-4 ml-6">
+                            <div className="mt-4 ml-2">
                                 {renderTextArea({ name: 'details', placeholder: '詳細を入力', isLong: true })}
                             </div>
                         </div>
