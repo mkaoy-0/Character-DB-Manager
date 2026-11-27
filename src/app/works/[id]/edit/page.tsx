@@ -239,7 +239,7 @@ function CreateWorkForm() {
                 value={val}
                 onChange={handleTextareaChange}
                 onBlur={handleTextareaBlur}
-                rows={1}
+                rows={10}
                 className={`${defaultStyle} ${customClassName}`.trim()}
                 placeholder={placeholder}
                 ref={(el) => {
