@@ -239,8 +239,8 @@ function CreateWorkForm() {
                 value={val}
                 onChange={handleTextareaChange}
                 onBlur={handleTextareaBlur}
-                rows={10}
-                className={`${defaultStyle} ${customClassName}`.trim()}
+                rows={1}
+                className={`${defaultStyle} ${customClassName} scroll-my-28`.trim()}
                 placeholder={placeholder}
                 ref={(el) => {
                     if (el && !el.style.height) {
