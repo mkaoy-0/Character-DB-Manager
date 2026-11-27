@@ -4,7 +4,7 @@
 // CSS & スタイル定義ファイル
 // ==============================
 import React from 'react';
-import { useState, type ReactNode } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { getContrastTextColor } from "../characters/components/ColorPicker";
 
 // 左側の長方形の装飾
@@ -66,30 +66,24 @@ export const renderTagList = (text: string | undefined, tagClassName: string, em
     );
 };
 
+
 type AccordionSectionProps = {
-    /** 見出しに表示する文字（例: '概要', '詳細', '設定'） */
     title: string;
-    /** アコーディオンの中身 */
     children: ReactNode;
-    /** 見出し（headingStyle）に渡す背景色・アクセントカラー */
     headingColor?: string;
-    /** 初期状態で開くかどうか（デフォルト: false = 閉じた状態） */
     defaultOpen?: boolean;
-    /** 管理者閲覧時に「非表示設定中」バッジを出すかどうか */
+    openOnDesktop?: boolean;
     isHiddenForPublic?: boolean;
-    /** 右端アイコンの種類（'arrow': ▼ / 'plus': ＋・−） */
     iconType?: 'arrow' | 'plus';
-    /** 外側ラッパーの追加クラス */
     className?: string;
-    /** 本文エリアの追加クラス */
     contentClassName?: string;
 };
-
 export function AccordionSection({
     title,
     children,
     headingColor = '#303338',
     defaultOpen = false,
+    openOnDesktop = false,
     isHiddenForPublic = false,
     iconType = 'arrow',
     className = 'mt-8',
@@ -97,6 +91,12 @@ export function AccordionSection({
 }: AccordionSectionProps) {
     const [isOpen, setIsOpen] = useState(defaultOpen);
 
+    useEffect(() => {
+        if (!openOnDesktop || typeof window === 'undefined') return;
+        if (window.matchMedia('(min-width: 768px)').matches) {
+            setIsOpen(true);
+        }
+    }, [openOnDesktop]);
     return (
         <div className={className}>
             <button
@@ -119,9 +119,8 @@ export function AccordionSection({
                 {iconType === 'arrow' ? (
                     <span
                         aria-hidden="true"
-                        className={`shrink-0 text-sm text-slate-600 transition-transform duration-200 ${
-                            isOpen ? 'rotate-180' : ''
-                        }`}
+                        className={`shrink-0 text-sm text-slate-600 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''
+                            }`}
                     >
                         ▼
                     </span>

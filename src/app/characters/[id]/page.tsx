@@ -176,23 +176,16 @@ function _ShowCharaForm() {
     const isHiddenIntroForPublic = hasIntroductionText && !formData.show_introductions && isAdmin;
 
     const introPart = hasIntroduction ? (
-        <div className="ml-2">
-            <div className="flex items-center gap-2">
-                {headingStyle('紹介文', undefined, {
-                    backgroundColor: currentBgThemeColor(formData.theme_category)
-                })}
-                {isHiddenIntroForPublic && (
-                    <span className="text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                        非公開設定（管理者のみ表示）
-                    </span>
-                )}
-            </div>
-            <div className="mt-2 ml-4">
-                <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                    {formData.introduction}
-                </p>
-            </div>
-        </div>
+        <AccordionSection
+            title="紹介文"
+            headingColor={currentBgThemeColor(formData.theme_category)}
+            openOnDesktop={true}
+            isHiddenForPublic={isHiddenIntroForPublic}
+        >
+            <p className={`${profilePStyle} whitespace-pre-wrap`}>
+                {formData.introduction}
+            </p>
+        </AccordionSection>
     ) : null;
 
     // サンプルボイス（セリフが1行以上あれば表示。非表示設定でも isAdmin なら表示）

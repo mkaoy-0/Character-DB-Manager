@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, Suspense, useMemo } from "react";
+import { useState, Suspense, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useWorkEdit } from "@/app/works/hooks/useWorkEdit";
 
@@ -87,7 +87,6 @@ function _ShowWorkDetail() {
         return items;
     }, [isAdmin, router]);
 
-
     // ==============================
     // スマホ・PC共通パーツ
     // ==============================
@@ -125,23 +124,16 @@ function _ShowWorkDetail() {
     const isHiddenSynopsisForPublic = !formData.show_synopsis && isAdmin;
 
     const synopsisPart = hasSynopsis ? (
-        <div className="ml-2">
-            <div className="flex items-center gap-2">
-                {headingStyle('あらすじ', undefined, {
-                    backgroundColor: '#303338'
-                })}
-                {isHiddenSynopsisForPublic && (
-                    <span className="text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                        非表示設定（管理者のみ表示）
-                    </span>
-                )}
-            </div>
-            <div className="mt-2 ml-4">
-                <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                    {synopsisText}
-                </p>
-            </div>
-        </div>
+        <AccordionSection
+            title="あらすじ"
+            headingColor="#303338"
+            openOnDesktop={true}
+            isHiddenForPublic={isHiddenSynopsisForPublic}
+        >
+            <p className={`${profilePStyle} whitespace-pre-wrap`}>
+                {synopsisText}
+            </p>
+        </AccordionSection>
     ) : null;
 
     // ロゴ・メイン画像（常時表示＋切り替えボタン）
