@@ -282,12 +282,6 @@ function CreateCharaForm() {
                 rows={1}
                 className={`${defaultStyle} ${customClassName}`.trim()}
                 placeholder={placeholder}
-                ref={(el) => {
-                    // 初期描画時だけ高さを合わせる（すでに高さがついているなら編集中は触らない）
-                    if (el && !el.style.height) {
-                        syncHeight(el, true);
-                    }
-                }}
             />
         );
 
@@ -303,7 +297,7 @@ function CreateCharaForm() {
         return textareaElement;
     };
 
-    // データ変更時 ＋ 画面サイズ変更時（レスポンシブ切り替え時）に高さを再計算する
+    // 初期表示・項目数変更・画面サイズ変更時に高さを再計算する（文字入力のたびには縮めない）
     useEffect(() => {
         const adjustHeights = () => {
             requestAnimationFrame(() => {
@@ -321,7 +315,7 @@ function CreateCharaForm() {
         return () => {
             window.removeEventListener('resize', adjustHeights);
         };
-    }, [formData, customFields, relationships]);
+    }, [isLoading, customFields.length, relationships.length]);
 
     // ==============================
     // 共通パーツの定義（名前・ふりがな、作品タグ、メイン画像、紹介文）

@@ -304,12 +304,6 @@ function CreateCharaForm() {
                 rows={1}
                 className={`${defaultStyle} ${customClassName}`.trim()}
                 placeholder={placeholder}
-                ref={(el) => {
-                    // 初期描画時だけ高さを合わせる（すでに高さがついているなら編集中は触らない）
-                    if (el && !el.style.height) {
-                        syncHeight(el, true);
-                    }
-                }}
             />
         );
 
@@ -342,7 +336,7 @@ function CreateCharaForm() {
         return () => {
             window.removeEventListener('resize', adjustHeights);
         };
-    }, [formData, customFields, relationships]);
+    }, [customFields.length, relationships.length]);
 
     // テーマカラー（編集ページで使っている関数があればそちらを使ってください）
     const activeThemeColor = '#afb6cb';

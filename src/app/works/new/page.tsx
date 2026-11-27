@@ -163,13 +163,6 @@ function CreateWorkForm() {
     // ==============================
     // テキストエリア自動リサイズ処理
     // ==============================
-    const autoResizeRef = (el: HTMLTextAreaElement | null) => {
-        if (el) {
-            el.style.height = 'auto';
-            el.style.height = `${el.scrollHeight}px`;
-        }
-    };
-
     const applyAutoHeight = (el: HTMLTextAreaElement | null, allowShrink: boolean) => {
         if (!el) return;
 
@@ -235,11 +228,6 @@ function CreateWorkForm() {
                 rows={1}
                 className={`${defaultStyle} ${customClassName}`.trim()}
                 placeholder={placeholder}
-                ref={(el) => {
-                    if (el && !el.style.height) {
-                        applyAutoHeight(el, true);
-                    }
-                }}
             />
         );
 
@@ -254,7 +242,7 @@ function CreateWorkForm() {
 
         return textareaElement;
     };
-    
+
     useEffect(() => {
         const adjustHeights = () => {
             requestAnimationFrame(() => {
@@ -269,7 +257,7 @@ function CreateWorkForm() {
         adjustHeights();
         window.addEventListener('resize', adjustHeights);
         return () => window.removeEventListener('resize', adjustHeights);
-    }, [formData, glossaryList, draftCharas]);
+    }, [glossaryList.length, draftCharas.length]);
 
     // 用語削除確認
     const [deletingGlossaryIndex, setDeletingGlossaryIndex] = useState<number | null>(null);
