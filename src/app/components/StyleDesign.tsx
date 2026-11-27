@@ -33,8 +33,8 @@ export const profileLabelStyle = "w-24 font-semibold text-gray-500 text-sm shrin
 export const profilePStyle = "w-full px-1 text-gray-600";
 
 // フォーカス時の色を[var(--theme-color)] に変更
-export const profileInputStyle = "w-full bg-transparent resize-none overflow-hidden focus:outline-none px-2.5 py-1.5 rounded-lg border border-gray-300 focus:border-[var(--theme-color)] focus:ring-2 focus:ring-[var(--theme-color)]/20 transition-all leading-tight text-gray-600 [word-break:break-word]";
-export const profileInputStyle_long = "w-full bg-transparent resize-none overflow-hidden focus:outline-none pl-3 py-1 leading-tight text-gray-600 [word-break:break-word] border-l-2 border-gray-300 focus:border-[var(--theme-color)] transition-colors";
+export const profileInputStyle = "w-full bg-transparent resize-none overflow-hidden focus:outline-none px-2.5 py-1.5 rounded-lg border border-gray-300 focus:border-[var(--theme-color)] focus:ring-2 focus:ring-[var(--theme-color)]/20 leading-tight text-gray-600 [word-break:break-word]";
+export const profileInputStyle_long = "w-full bg-transparent resize-none overflow-hidden focus:outline-none pl-3 py-1 leading-tight text-gray-600 [word-break:break-word] border-l-2 border-gray-300 focus:border-[var(--theme-color)]";
 
 export const tagStyle = "px-3 py-1 text-slate-700 text-sm rounded-md border-2 border-slate-200";
 

@@ -170,13 +170,6 @@ function CreateWorkForm() {
     // ==============================
     // テキストエリア自動リサイズ処理
     // ==============================
-    const autoResizeRef = (el: HTMLTextAreaElement | null) => {
-        if (el) {
-            el.style.height = 'auto';
-            el.style.height = `${el.scrollHeight}px`;
-        }
-    };
-
     const applyAutoHeight = (el: HTMLTextAreaElement | null, allowShrink: boolean) => {
         if (!el) return;
 
@@ -240,13 +233,8 @@ function CreateWorkForm() {
                 onChange={handleTextareaChange}
                 onBlur={handleTextareaBlur}
                 rows={1}
-                className={`${defaultStyle} ${customClassName} scroll-my-28`.trim()}
+                className={`${defaultStyle} ${customClassName}`.trim()}
                 placeholder={placeholder}
-                ref={(el) => {
-                    if (el && !el.style.height) {
-                        applyAutoHeight(el, true);
-                    }
-                }}
             />
         );
 
@@ -262,7 +250,7 @@ function CreateWorkForm() {
         return textareaElement;
     };
 
-    // データ変更時 ＋ 画面サイズ変更時に高さを再計算
+    // 初期表示・用語やキャラ行の増減・画面サイズ変更時に高さを再計算（文字入力のたびには縮めない）
     useEffect(() => {
         const adjustHeights = () => {
             requestAnimationFrame(() => {
@@ -280,7 +268,7 @@ function CreateWorkForm() {
         return () => {
             window.removeEventListener('resize', adjustHeights);
         };
-    }, [formData, glossaryList, draftCharas]);
+    }, [isLoading, glossaryList.length, draftCharas.length]);
 
     // ==============================
     // 用語削除用
