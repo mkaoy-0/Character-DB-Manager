@@ -35,7 +35,7 @@ function _ShowWorkDetail() {
         isLoading,
     } = useWorkEdit();
 
-    const [showLogo, setShowLogo] = useState(false);
+    const [showLogo, setShowLogo] = useState(true);
 
     // ==============================
     // 画面遷移
