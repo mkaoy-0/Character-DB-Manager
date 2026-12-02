@@ -4,7 +4,8 @@ import { Character } from "@/app/types/dataTypes";
 import { TD_CENTER, TD_LEFT, ELEMENT_TEXT, renderTagList_table, renderColorBadge } from "@/app/components/StyleDesign";
 import { formatBirthday } from "../utils/birthdayUtils";
 import { COLOR_MAP } from "@/app/types/colorMap";
-import { getMatchedRelationships, SearchSelectionState } from "../utils/searchUtils";
+import { getMatchedRelationships, isRealNameMatched, SearchSelectionState } from "../utils/searchUtils";
+import { SortField } from "../utils/sortUtils";
 import { formatDateTime } from "../utils/dateUtils";
 import { ColumnVisibility } from "./FilterPanel";
 import { RenderGenderDisplay } from "./RenderGenderDisplay";
@@ -22,6 +23,15 @@ type CreateCharacterTableColumnsParams = {
     isRelationshipSearch: boolean;
     searchQuery: string;
     searchSelection: SearchSelectionState;
+    sortField: SortField;
+};
+
+const renderSubName = (chara: Character, showRealName: boolean) => {
+    const val = showRealName ? chara.real_name : chara.kana;
+
+    if (!val || val === chara.name) return null;
+
+    return <div className={ELEMENT_TEXT(500)}>{val}</div>;
 };
 
 export function createCharacterTableColumns({
@@ -29,6 +39,7 @@ export function createCharacterTableColumns({
     isRelationshipSearch,
     searchQuery,
     searchSelection,
+    sortField,
 }: CreateCharacterTableColumnsParams): CharacterTableColumn[] {
     return [
         {
@@ -50,14 +61,18 @@ export function createCharacterTableColumns({
             label: "名前",
             show: true,
             tdClassName: TD_LEFT,
-            render: (chara: Character) => (
-                <>
-                    <div className="font-bold">{chara.name}</div>
-                    {chara.real_name && chara.real_name !== chara.name && (
-                        <div className={ELEMENT_TEXT(500)}>{chara.real_name}</div>
-                    )}
-                </>
-            ),
+            render: (chara: Character) => {
+                const showRealName =
+                    sortField === "real_name" ||
+                    isRealNameMatched(chara, searchQuery, searchSelection);
+
+                return (
+                    <>
+                        <div className="font-bold">{chara.name}</div>
+                        {renderSubName(chara, showRealName)}
+                    </>
+                );
+            },
         },
         {
             key: "relationship",

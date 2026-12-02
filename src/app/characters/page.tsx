@@ -166,6 +166,7 @@ export default function CharactersPage() {
         isRelationshipSearch,
         searchQuery,
         searchSelection,
+        sortField,
     }).filter((col) => col.show);
 
     // ========================

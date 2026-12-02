@@ -111,6 +111,25 @@ export function hasRelationshipSearchTarget(selection: SearchSelectionState): bo
     );
 }
 
+/**
+ * 検索クエリが「本名（real_name / real_name_kana）」にヒットしているか判定する
+ */
+export function isRealNameMatched(
+    chara: Character,
+    query: string,
+    selection: SearchSelectionState
+): boolean {
+    if (!query.trim()) return false;
+    const effectiveTargets = resolveEffectiveSearchTargets(selection);
+    if (!effectiveTargets.includes("real_name")) return false;
+
+    const normalizedQuery = normalizeText(query.trim());
+    return (
+        includesNormalized(chara.real_name, normalizedQuery) ||
+        includesNormalized(chara.real_name_kana, normalizedQuery)
+    );
+}
+
 function includesNormalized(source: unknown, normalizedQuery: string): boolean {
     return typeof source === "string" && normalizeText(source).includes(normalizedQuery);
 }
