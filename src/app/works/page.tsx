@@ -5,19 +5,18 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFetchAllWorks } from "./hooks/useFetchAllWorks";
 import { useFetchWorkCharacters } from "./hooks/useFetchWorkCharacters";
+import { usePersistedWorksViewState } from "./hooks/usePersistedWorksViewState";
 import LoadingScreen from "../components/LoadingScreen";
 import { TH_CENTER, TD_CENTER } from "@/app/components/StyleDesign";
-import { sortWorks, SortOrder, WorkSortField } from "./utils/sortWorksUtils";
+import { sortWorks } from "./utils/sortWorksUtils";
 import { createWorkTableColumns } from "./components/workTableColumns";
 import WorkToolbar from "./components/WorkToolbar";
 import FloatingActionBar from "@/app/components/FloatingActionBar";
 import { useAuth } from "@/hooks/useAuth";
 import {
-    DEFAULT_WORK_SEARCH_TARGETS,
     filterWorksBySearch,
     hasCharacterSearchTarget,
     hasGlossarySearchTarget,
-    WorkSearchTarget,
 } from "./utils/workSearchUtils";
 import AuthTopBar from "@/components/AuthTopBar";
 
@@ -27,12 +26,17 @@ export default function WorksPage() {
     const { allWorks, isLoading } = useFetchAllWorks();
     const { workCharactersMap } = useFetchWorkCharacters();
 
-    const [searchQuery, setSearchQuery] = useState("");
-    const [selectedTargets, setSelectedTargets] = useState<WorkSearchTarget[]>(
-        DEFAULT_WORK_SEARCH_TARGETS
-    );
-    const [sortField, setSortField] = useState<WorkSortField>("release_date");
-    const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
+    const {
+        searchQuery,
+        setSearchQuery,
+        selectedTargets,
+        setSelectedTargets,
+        sortField,
+        setSortField,
+        sortOrder,
+        setSortOrder,
+    } = usePersistedWorksViewState();
+
     const [randomKey, setRandomKey] = useState(0);
 
     const hasQuery = searchQuery.trim().length > 0;

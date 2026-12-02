@@ -19,6 +19,7 @@ import {
 } from "./utils/searchUtils";
 import CharacterToolbar from "./components/CharacterToolbar";
 import { createCharacterTableColumns } from "./components/CharacterTableColumns";
+import { usePersistedCharactersViewState } from "./hooks/usePersistedCharactersViewState";
 import { useAuth } from "@/hooks/useAuth";
 import AuthTopBar from "@/components/AuthTopBar";
 
@@ -35,57 +36,35 @@ export default function CharactersPage() {
         isLoading: boolean
     };
 
-    // 検索用ステート
-    const [searchQuery, setSearchQuery] = useState("");
-    const [searchSelection, setSearchSelection] = useState<SearchSelectionState>(
-        INITIAL_SEARCH_SELECTION
-    );
+    const [randomKey, setRandomKey] = useState(0);
+
+    const {
+        searchQuery, setSearchQuery,
+        searchSelection, setSearchSelection,
+        sortField, setSortField,
+        sortOrder, setSortOrder,
+        selectedWorks, setSelectedWorks,
+        selectedGenders, setSelectedGenders,
+        selectedCategories, setSelectedCategories,
+        isAgeFilterEnabled, setIsAgeFilterEnabled,
+        minAge, setMinAge,
+        maxAge, setMaxAge,
+        isRealAgeFilterEnabled, setIsRealAgeFilterEnabled,
+        minRealAge, setMinRealAge,
+        maxRealAge, setMaxRealAge,
+        isHeightFilterEnabled, setIsHeightFilterEnabled,
+        minHeight, setMinHeight,
+        maxHeight, setMaxHeight,
+        selectedBirthMonths, setSelectedBirthMonths,
+        visibleColumns, setVisibleColumns,
+        resetFilters: handleResetFilter,
+    } = usePersistedCharactersViewState();
+
 
     // 検索条件（関係性検索中かどうか）の判定を定義
     const isRelationshipSearch =
         searchQuery.trim().length > 0 && hasRelationshipSearchTarget(searchSelection);
 
-    // 並べ替え用ステート
-    const [sortField, setSortField] = useState<SortField>("name");
-    const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
-    const [randomKey, setRandomKey] = useState(0);
-
-    // フィルター用ステート
-    const [selectedWorks, setSelectedWorks] = useState<string[]>([]);
-    const [selectedGenders, setSelectedGenders] = useState<string[]>([]);
-    const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-
-    const [isAgeFilterEnabled, setIsAgeFilterEnabled] = useState(false);
-    const [minAge, setMinAge] = useState("");
-    const [maxAge, setMaxAge] = useState("");
-
-    const [isRealAgeFilterEnabled, setIsRealAgeFilterEnabled] = useState(false);
-    const [minRealAge, setMinRealAge] = useState("");
-    const [maxRealAge, setMaxRealAge] = useState("");
-
-    const [isHeightFilterEnabled, setIsHeightFilterEnabled] = useState(false);
-    const [minHeight, setMinHeight] = useState("");
-    const [maxHeight, setMaxHeight] = useState("");
-
-    const [selectedBirthMonths, setSelectedBirthMonths] = useState<string[]>([]);
-
-    // 表示列切り替え用状態
-    const [visibleColumns, setVisibleColumns] = useState<ColumnVisibility>({
-        works: true,
-        gender: true,
-        age: true,
-        height: true,
-        birthday: true,
-        firstPerson: true,
-        secondPerson: true,
-        likes: true,
-        dislikes: true,
-        skills: true,
-        relationships: true,
-        themeColor: true,
-        themeCategory: true,
-        timestamps: true,
-    });
 
     const workOptions = useMemo(() => allWorks?.map(w => w.title) || [], [allWorks]);
 
@@ -145,21 +124,6 @@ export default function CharactersPage() {
         sortField, sortOrder, randomKey, charaWorksMap
     ]);
 
-    const handleResetFilter = () => {
-        setSelectedWorks([]);
-        setSelectedGenders([]);
-        setSelectedCategories([]);
-        setIsAgeFilterEnabled(false);
-        setMinAge("");
-        setMaxAge("");
-        setIsRealAgeFilterEnabled(false);
-        setMinRealAge("");
-        setMaxRealAge("");
-        setIsHeightFilterEnabled(false);
-        setMinHeight("");
-        setMaxHeight("");
-        setSelectedBirthMonths([]);
-    };
 
     const visibleTableColumns = createCharacterTableColumns({
         visibleColumns,
@@ -208,8 +172,8 @@ export default function CharactersPage() {
             variant: "default" as const,
             icon: (
                 <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5L10 4l7 6.5V17a1 1 0 01-1 1h-3.5v-4.5h-5V18H4a1 1 0 01-1-1v-6.5z" />
-            </svg>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5L10 4l7 6.5V17a1 1 0 01-1 1h-3.5v-4.5h-5V18H4a1 1 0 01-1-1v-6.5z" />
+                </svg>
             ),
             onClick: () => router.push("/"),
         });
