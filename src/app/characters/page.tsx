@@ -7,15 +7,12 @@ import { useFetchAllChara } from "./hooks/useFetchAllChara";
 import LoadingScreen from "../components/LoadingScreen";
 import { Character, CharacterWorks, Work } from "../types/dataTypes";
 import { TH_CENTER, TD_CENTER } from "@/app/components/StyleDesign";
-import { ColumnVisibility } from "./components/FilterPanel";
 import { applyDetailFilters } from "./utils/filterUtils";
-import { sortCharacters, SortField, SortOrder } from "./utils/sortUtils";
+import { sortCharacters } from "./utils/sortUtils";
 import FloatingActionBar from "../components/FloatingActionBar";
 import {
     filterCharactersBySearch,
     hasRelationshipSearchTarget,
-    INITIAL_SEARCH_SELECTION,
-    SearchSelectionState,
 } from "./utils/searchUtils";
 import CharacterToolbar from "./components/CharacterToolbar";
 import { createCharacterTableColumns } from "./components/CharacterTableColumns";

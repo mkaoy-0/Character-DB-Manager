@@ -31,6 +31,7 @@ import { currentBgThemeColor } from "@/app/types/colorMap";
 import { formatDateTime } from "../utils/dateUtils";
 import FloatingActionBar from '@/app/components/FloatingActionBar';
 import { RenderGenderDisplay } from "../components/RenderGenderDisplay";
+import { formatAgeSuffix } from "../utils/ageUtils";
 import { useAuth } from "@/hooks/useAuth";
 import AuthTopBar from "@/components/AuthTopBar";
 
@@ -307,10 +308,10 @@ function _ShowCharaForm() {
                                     <div className={profileRowStyle}>
                                         <span className={profileLabelStyle}>年齢</span>
                                         <p className={profilePStyle}>
-                                            {textStyle(fieldValues.age)}
+                                            {textStyle(formatAgeSuffix(fieldValues.age))}
                                             {fieldValues.real_age && fieldValues.real_age !== fieldValues.age && (
                                                 <span className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
-                                                    （実年齢：{textStyle(fieldValues.real_age)}）
+                                                    （{textStyle(formatAgeSuffix(fieldValues.real_age))}）
                                                 </span>
                                             )}
                                         </p>

@@ -148,7 +148,7 @@ export function AccordionSection({
 // ===============================
 export const TH_CENTER = "p-3 text-center text-sm font-medium whitespace-nowrap";
 // export const TH_LEFT = "p-3 text-left text-sm font-medium whitespace-nowrap";
-export const TD_CENTER = "p-3 text-center text-sm text-gray-700 break-words whitespace-nowrap";
+export const TD_CENTER = "p-3 text-center text-sm text-gray-700 break-words min-w-[100px]";
 export const TD_LEFT = "p-3 text-left text-sm text-black break-words whitespace-nowrap";
 
 // 要素用スタイル

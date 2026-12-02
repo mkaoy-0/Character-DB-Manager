@@ -556,7 +556,7 @@ function CreateCharaForm() {
                                             </div>
                                         </div>
 
-                                        {renderTextArea({ label: '年齢', name: 'age', placeholder: '年齢を入力' })}
+                                        {renderTextArea({ label: '年齢', name: 'age', placeholder: '年齢を入力（「歳」不要）' })}
                                         {renderTextArea({ label: '実年齢', name: 'real_age', placeholder: fieldValues.age })}
                                         {renderTextArea({ label: '誕生日', name: 'birthday', placeholder: '誕生日を入力（mmdd）' })}
                                         {renderTextArea({ label: '身長', name: 'height', placeholder: '身長を入力（単位不要）' })}

@@ -10,3 +10,19 @@ export const extractNumber = (str?: string | null): number | null => {
     if (!match) return null;
     return parseInt(match[0], 10);
 };
+
+/**
+ * 前後の空白を除去し、数字で終わる場合は末尾に「歳」を足す
+ * それ以外は trim 後の文字列を返す（null / undefined / 空文字は ""）
+ * 例: " 17 " -> "17歳", "約17\n" -> "約17歳", " 17歳 " -> "17歳", "  " -> ""
+ */
+export const formatAgeSuffix = (str?: string | null): string => {
+    if (!str) return "";
+    const trimmed = str.trim();
+    if (!trimmed) return "";
+
+    if (/\d+$/.test(trimmed)) {
+        return `${trimmed}歳`;
+    }
+    return trimmed;
+};

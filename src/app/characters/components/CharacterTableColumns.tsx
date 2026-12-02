@@ -9,6 +9,7 @@ import { SortField } from "../utils/sortUtils";
 import { formatDateTime } from "../utils/dateUtils";
 import { ColumnVisibility } from "./FilterPanel";
 import { RenderGenderDisplay } from "./RenderGenderDisplay";
+import { formatAgeSuffix } from "../utils/ageUtils";
 
 export type CharacterTableColumn = {
     key: string;
@@ -24,14 +25,6 @@ type CreateCharacterTableColumnsParams = {
     searchQuery: string;
     searchSelection: SearchSelectionState;
     sortField: SortField;
-};
-
-const renderSubName = (chara: Character, showRealName: boolean) => {
-    const val = showRealName ? chara.real_name : chara.kana;
-
-    if (!val || val === chara.name) return null;
-
-    return <div className={ELEMENT_TEXT(500)}>{val}</div>;
 };
 
 export function createCharacterTableColumns({
@@ -60,7 +53,7 @@ export function createCharacterTableColumns({
             key: "name",
             label: "名前",
             show: true,
-            tdClassName: `${TD_LEFT} !whitespace-normal max-w-[200px] min-w-[150px]`,
+            tdClassName: `${TD_LEFT} !whitespace-normal max-w-[230px] min-w-[180px]`,
             render: (chara: Character) => {
                 const showRealName =
                     sortField === "real_name" ||
@@ -70,12 +63,12 @@ export function createCharacterTableColumns({
                     : chara.kana;
 
                 return (
-                    <div className="min-w-0 break-words">
+                    <>
                         <div className="font-bold">{chara.name}</div>
                         {subName && subName !== chara.name && (
                             <div className={ELEMENT_TEXT(500)}>{subName}</div>
                         )}
-                    </div>
+                    </>
                 );
             },
         },
@@ -129,9 +122,9 @@ export function createCharacterTableColumns({
             tdClassName: TD_CENTER,
             render: (chara: Character) => (
                 <>
-                    <div>{chara.age || "-"}</div>
+                    <div>{formatAgeSuffix(chara.age) || "-"}</div>
                     {chara.real_age && chara.real_age !== chara.age && (
-                        <div className={ELEMENT_TEXT(500)}>（{chara.real_age}）</div>
+                        <div className={ELEMENT_TEXT(500)}>（{formatAgeSuffix(chara.real_age)}）</div>
                     )}
                 </>
             ),
