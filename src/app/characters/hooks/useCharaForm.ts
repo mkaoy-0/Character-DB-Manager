@@ -2,12 +2,19 @@
 
 'use client';
 
-import { useState, useEffect, useRef } from "react";
-import { CustomItem, RelationshipSet } from "@/app/types/dataTypes";
+import React, { useState, useEffect, useRef } from "react";
+import { CustomItem, RelationshipSet, GenderCategory } from "@/app/types/dataTypes";
 import * as characterService from "@/app/services/characterService";
-import { GenderCategory } from "@/app/types/dataTypes";
+import {
+    CHARA_FIELD_CONFIGS,
+    CharaFieldKey,
+    CharaFormFieldValues,
+    createInitialCharaFieldValues,
+    formFieldValuesToPayloadFields,
+} from "@/app/characters/config/charaFields";
 
 const GENDER_OPTIONS: Exclude<GenderCategory, ''>[] = ['男', '女', '不明', 'その他'];
+
 function parseGenderValue(genderValue: string): {
     category: GenderCategory;
     detail: string;
@@ -47,86 +54,37 @@ function buildGenderValue(category: GenderCategory, detail: string): string {
     if (category === 'その他') {
         return detail !== '' ? detail : 'その他';
     }
-    // category === '不明'
     return detail !== '' ? `不明（${detail}）` : '不明';
 }
 
 export function useCharaForm(charaId: string | null) {
-    // 入力フォームのState
-    // 単純なテキスト＆表示フラグ（boolean）
-    const [formData, setFormData] = useState({
-        name: '',
-        kana: '',
-        real_name: '',
-        real_name_kana: '',
-        gender: '',
-        age: '',
-        real_age: '',
-        birthday: '',
-        height: '',
-        first_person: '',
-        second_person: '',
-        introduction: '',
-        details: '',
-        theme_category: '',
-        image_url_fullbody: '',
-        show_details: false,
-        show_introductions: true,
-        show_sample_voices: true,
-    });
+    // CHARA_FIELD_CONFIGS に定義した全項目（テキスト・フラグ・数値・区切り文字配列・theme_color）を1つのStateで管理
+    const [fieldValues, setFieldValues] = useState<CharaFormFieldValues>(() =>
+        createInitialCharaFieldValues()
+    );
 
-    // 数値型の項目が空文字だったら null に変換する処理
-    const sanitizedFormData = {
-        ...formData,
-        height: formData.height === '' ? '' : Number(formData.height),
-    };
-
-    const [theme_color, setTheme_color] = useState<string>(''); // 初期値
-
-    // 配列
-    const [likes, setLikes] = useState<string>('');
-    const _likes = likes.split('、').map(k => k.trim()); // "、"で分けて前後の余計なスペース削除
-    const likesArray = _likes.filter(k => k !== ''); // 空じゃなければ配列に入れる
-
-    const [dislikes, setDislikes] = useState<string>('');
-    const _dislikes = dislikes.split('、').map(k => k.trim()); // "、"で分けて前後の余計なスペース削除
-    const dislikesArray = _dislikes.filter(k => k !== ''); // 空じゃなければ配列に入れる
-
-    const [skills, setSkills] = useState<string>('');
-    const _skills = skills.split('、').map(k => k.trim()); // "、"で分けて前後の余計なスペース削除
-    const skillsArray = _skills.filter(k => k !== ''); // 空じゃなければ配列に入れる
-
-    // サンプルボイス（1要素＝1セリフとして配列管理）
-    const [sample_voices, setSample_voices] = useState<string>('');
-    const sampleVoicesArray = sample_voices
-        .split('\n')
-        .map((voice) => voice.trim())
-        .filter((voice) => voice !== '');
-    
+    // 配列・JSONB など CHARA_FIELD_CONFIGS 外で管理するState
     const [image_urls, setImage_urls] = useState<string[]>([]);
-
     const [created_at, setCreated_at] = useState<string>();
     const [updated_at, setUpdated_at] = useState<string>();
 
-    /// JSONB (customField)
     const [customFields, setCustomFields] = useState<CustomItem[]>([]);
-
     const [relationships, setRelationships] = useState<RelationshipSet[]>([
         { targetCharaId: '', charaName: '', imageUrl: '', relationType: [], description: '', thoughts: '' }
     ]);
 
-    // 送信直前に、リストをオブジェクトに変換する処理
+    // 送信直前に customFields をオブジェクトへ変換
     const customObj = customFields.reduce(
         (acc, item) => {
-            if (item.term) { // 用語名が空でなければ
-                acc[item.term] = item.description; // 箱に追加する
+            if (item.term) {
+                acc[item.term] = item.description;
             }
             return acc;
         },
-        {} as Record<string, string> // 初期値は空の辞書型オブジェクト
+        {} as Record<string, string>
     );
 
-    // 性別
+    // 性別（カテゴリ + 詳細テキストの双方向同期）
     const [genderCategory, setGenderCategory] = useState<GenderCategory>('');
     const [genderDetail, setGenderDetail] = useState<string>('');
     const isInternalGenderUpdateRef = useRef<boolean>(false);
@@ -136,59 +94,81 @@ export function useCharaForm(charaId: string | null) {
             isInternalGenderUpdateRef.current = false;
             return;
         }
-        const parsed = parseGenderValue(formData.gender);
+        const parsed = parseGenderValue(fieldValues.gender);
         setGenderCategory(parsed.category);
         setGenderDetail(parsed.detail);
-    }, [formData.gender]);
+    }, [fieldValues.gender]);
 
     // =============================
-    // 入力フォームの値が変更されるたびに呼び出される処理
-    // 通常テキスト
+    // 入力ハンドラ群
+
+    // 通常テキスト（input / textarea）
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
-        setFormData({
-            ...formData, // 既存のフォームデータを保持
-            [name]: value, // 変更されたフォームデータだけを更新
-        });
+        if (!(name in CHARA_FIELD_CONFIGS)) return;
+        const key = name as CharaFieldKey;
+        setFieldValues((prev) => ({
+            ...prev,
+            [key]: value,
+        }));
     };
 
     // チェックボックス（boolean）
     const handleToggleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, checked } = e.target;
-        setFormData((prev) => ({
+        if (!(name in CHARA_FIELD_CONFIGS)) return;
+        const key = name as CharaFieldKey;
+        setFieldValues((prev) => ({
             ...prev,
-            [name]: checked,
+            [key]: checked,
         }));
     };
 
-    // 配列
-    const handleArrayChange = (field: 'likes' | 'dislikes' | 'skills' | 'sample_voices', value: string) => {
-        if (field === 'likes') setLikes(value);
-        if (field === 'dislikes') setDislikes(value);
-        if (field === 'skills') setSkills(value);
-        if (field === 'sample_voices') setSample_voices(value);
+    // 区切り文字配列（likes / dislikes / skills / sample_voices）
+    const handleArrayChange = (
+        field: 'likes' | 'dislikes' | 'skills' | 'sample_voices',
+        value: string
+    ) => {
+        setFieldValues((prev) => ({
+            ...prev,
+            [field]: value,
+        }));
     };
 
-    // JSONB
+    // キー指定で直接値を更新するヘルパー（ColorPicker の onColorChange などに利用可能）
+    const handleFieldValueChange = <K extends CharaFieldKey>(
+        key: K,
+        value: CharaFormFieldValues[K]
+    ) => {
+        setFieldValues((prev) => ({
+            ...prev,
+            [key]: value,
+        }));
+    };
+
+    // JSONB: customFields
     const handleAddCustomField = () => {
         setCustomFields([
             ...customFields,
-            { term: '', description: '' } // 新しい空っぽの行を1個追加
+            { term: '', description: '' }
         ]);
     };
+
     const handleCustomFieldChange = (index: number, field: 'term' | 'description', value: string) => {
         const updated = [...customFields];
         updated[index][field] = value;
         setCustomFields(updated);
     };
+
     const handleRemoveCustomField = (index: number) => {
         setCustomFields(customFields.filter((_, i) => i !== index));
     };
 
+    // JSONB: relationships
     const handleAddRelationship = () => {
         setRelationships([
             ...relationships,
-            { targetCharaId: '', charaName: '', imageUrl: '', relationType: [], description: '', thoughts: '' } // 新しい空っぽの行を1個追加
+            { targetCharaId: '', charaName: '', imageUrl: '', relationType: [], description: '', thoughts: '' }
         ]);
     };
 
@@ -210,7 +190,7 @@ export function useCharaForm(charaId: string | null) {
         isInternalGenderUpdateRef.current = true;
         if (genderCategory === option) {
             setGenderCategory('');
-            setFormData((prev) => ({
+            setFieldValues((prev) => ({
                 ...prev,
                 gender: '',
             }));
@@ -218,7 +198,7 @@ export function useCharaForm(charaId: string | null) {
         }
         setGenderCategory(option);
         const nextGender = buildGenderValue(option, genderDetail);
-        setFormData((prev) => ({
+        setFieldValues((prev) => ({
             ...prev,
             gender: nextGender,
         }));
@@ -230,7 +210,7 @@ export function useCharaForm(charaId: string | null) {
         if (genderCategory === 'その他' || genderCategory === '不明') {
             isInternalGenderUpdateRef.current = true;
             const nextGender = buildGenderValue(genderCategory, nextDetail);
-            setFormData((prev) => ({
+            setFieldValues((prev) => ({
                 ...prev,
                 gender: nextGender,
             }));
@@ -238,7 +218,7 @@ export function useCharaForm(charaId: string | null) {
     };
 
     // =============================
-    // Submitした（編集完了ボタンが押された）ときの処理
+    // Submit処理
     const handleSubmit = async (
         e: React.FormEvent<HTMLFormElement>,
         selectedWorkIds: string[],
@@ -246,34 +226,15 @@ export function useCharaForm(charaId: string | null) {
     ): Promise<string | undefined> => {
         e.preventDefault();
 
+        // CHARA_FIELD_CONFIGS に基づいて型変換・配列化・補完ルールを一括適用
+        const convertedFields = formFieldValuesToPayloadFields(fieldValues);
+
         const payload = {
-            ...sanitizedFormData,
-            kana: (sanitizedFormData.kana === '' || sanitizedFormData.kana == null)
-                ? sanitizedFormData.name
-                : sanitizedFormData.kana,
-            real_name: (sanitizedFormData.real_name === '' || sanitizedFormData.real_name == null)
-                ? sanitizedFormData.name
-                : sanitizedFormData.real_name,
-            real_name_kana: (sanitizedFormData.real_name_kana === '' || sanitizedFormData.real_name_kana == null)
-                ? (
-                    (sanitizedFormData.real_name !== '' && sanitizedFormData.real_name != null && sanitizedFormData.real_name !== sanitizedFormData.name)
-                        ? sanitizedFormData.real_name
-                        : ((sanitizedFormData.kana === '' || sanitizedFormData.kana == null) ? sanitizedFormData.name : sanitizedFormData.kana)
-                )
-                : sanitizedFormData.real_name_kana,
-            real_age: (sanitizedFormData.real_age === '' || sanitizedFormData.real_age == null)
-                ? sanitizedFormData.age
-                : sanitizedFormData.real_age,
-            height: sanitizedFormData.height === '' ? null : Number(sanitizedFormData.height),
-            theme_color: theme_color,
-            likes: likesArray,
-            dislikes: dislikesArray,
-            skills: skillsArray,
-            sample_voices: sampleVoicesArray,
+            ...convertedFields,
             image_urls: image_urls,
             custom_fields: customObj,
             relationships: relationships,
-        };
+        } as any;
 
         try {
             setIsLoading(true);
@@ -307,18 +268,17 @@ export function useCharaForm(charaId: string | null) {
     };
 
     return {
-        formData,
-        setFormData,
-        theme_color,
-        setTheme_color,
-        likes,
-        setLikes,
-        dislikes,
-        setDislikes,
-        skills,
-        setSkills,
-        sample_voices,
-        setSample_voices,
+        // 統合されたフォーム値（従来 formData で参照していた項目＋theme_color・配列系もここに入る）
+        fieldValues,
+        setFieldValues,
+        // 既存ページとの互換性を保つためのエイリアス（段階移行用）
+        formData: fieldValues,
+        theme_color: fieldValues.theme_color,
+        likes: fieldValues.likes,
+        dislikes: fieldValues.dislikes,
+        skills: fieldValues.skills,
+        sample_voices: fieldValues.sample_voices,
+
         image_urls,
         setImage_urls,
         created_at,
@@ -332,6 +292,7 @@ export function useCharaForm(charaId: string | null) {
         handleChange,
         handleToggleChange,
         handleArrayChange,
+        handleFieldValueChange,
         handleAddCustomField,
         handleCustomFieldChange,
         handleRemoveCustomField,

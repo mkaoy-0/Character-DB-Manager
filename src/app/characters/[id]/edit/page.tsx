@@ -43,37 +43,37 @@ function CreateCharaForm() {
 
     // 司令塔フックから必要なデータと関数をスッキリ受け取る
     const {
-        charaId,
-        formData,
-        theme_color,
-        likes,
-        dislikes,
-        skills,
-        sample_voices,
-        image_urls,
-        customFields,
-        relationships,
-        allWorks,
-        allCharasIdNameImg,
-        selectedWorkIds,
-        isLoading,
-        handleChange,
-        setTheme_color,
-        handleArrayChange,
-        setImage_urls,
-        handleAddCustomField,
-        handleCustomFieldChange,
-        handleRemoveCustomField,
-        setRelationships,
-        handleWorkChange,
-        handleToggleChange,
-        handleSubmit,
-        GENDER_OPTIONS,
-        genderCategory,
-        genderDetail,
-        handleGenderSelect,
-        handleGenderDetailChange,
-    } = useCharaEdit();
+    charaId,
+    formData,
+    theme_color,
+    likes,
+    dislikes,
+    skills,
+    sample_voices,
+    image_urls,
+    customFields,
+    relationships,
+    allWorks,
+    allCharasIdNameImg,
+    selectedWorkIds,
+    isLoading,
+    handleChange,
+    handleFieldValueChange, // ← setTheme_color の代わりに受け取る
+    handleArrayChange,
+    setImage_urls,
+    handleAddCustomField,
+    handleCustomFieldChange,
+    handleRemoveCustomField,
+    setRelationships,
+    handleWorkChange,
+    handleToggleChange,
+    handleSubmit,
+    GENDER_OPTIONS,
+    genderCategory,
+    genderDetail,
+    handleGenderSelect,
+    handleGenderDetailChange,
+} = useCharaEdit();
 
     // 削除確認モーダルの状態（どのカスタムフィールドのindexを削除するか）
     const [deleteTargetIndex, setDeleteTargetIndex] = useState<number | null>(null);
@@ -627,7 +627,7 @@ function CreateCharaForm() {
                                             <ColorPicker
                                                 initialColor={theme_color}
                                                 initialCategory={formData.theme_category}
-                                                onColorChange={(newColor) => setTheme_color(newColor)}
+                                                onColorChange={(newColor) => handleFieldValueChange('theme_color', newColor)}
                                                 onCategoryChange={(newCategory) => {
                                                     handleChange({
                                                         target: { name: 'theme_category', value: newCategory }

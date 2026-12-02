@@ -49,7 +49,6 @@ function CreateCharaForm() {
     const {
         formData,
         theme_color,
-        setTheme_color,
         likes,
         dislikes,
         skills,
@@ -61,6 +60,7 @@ function CreateCharaForm() {
         relationships,
         setRelationships,
         handleChange,
+        handleFieldValueChange, // ← setTheme_color の代わりに受け取る
         handleArrayChange,
         handleAddCustomField,
         handleCustomFieldChange,
@@ -637,7 +637,7 @@ function CreateCharaForm() {
                                             <ColorPicker
                                                 initialColor={theme_color}
                                                 initialCategory={formData.theme_category}
-                                                onColorChange={(newColor) => setTheme_color(newColor)}
+                                                onColorChange={(newColor) => handleFieldValueChange('theme_color', newColor)}
                                                 onCategoryChange={(newCategory) => {
                                                     handleChange({
                                                         target: { name: 'theme_category', value: newCategory }
