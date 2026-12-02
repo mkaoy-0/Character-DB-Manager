@@ -60,17 +60,22 @@ export function createCharacterTableColumns({
             key: "name",
             label: "名前",
             show: true,
-            tdClassName: TD_LEFT,
+            tdClassName: `${TD_LEFT} !whitespace-normal max-w-[200px] min-w-[150px]`,
             render: (chara: Character) => {
                 const showRealName =
                     sortField === "real_name" ||
                     isRealNameMatched(chara, searchQuery, searchSelection);
+                const subName = showRealName
+                    ? (chara.real_name || chara.kana)
+                    : chara.kana;
 
                 return (
-                    <>
+                    <div className="min-w-0 break-words">
                         <div className="font-bold">{chara.name}</div>
-                        {renderSubName(chara, showRealName)}
-                    </>
+                        {subName && subName !== chara.name && (
+                            <div className={ELEMENT_TEXT(500)}>{subName}</div>
+                        )}
+                    </div>
                 );
             },
         },

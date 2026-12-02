@@ -58,14 +58,14 @@ export function createWorkTableColumns({
             key: "title",
             label: "作品名",
             show: true,
-            tdClassName: TD_LEFT,
+            tdClassName: `${TD_LEFT} !whitespace-normal max-w-[250px] min-w-[200px]`,
             render: (work: Work) => (
-                <>
+                <div className="min-w-0 break-words">
                     <div className="font-bold">{work.title}</div>
                     {work.kana && work.kana.trim() !== "" && work.kana !== work.title && (
                         <div className={ELEMENT_TEXT(500)}>{work.kana}</div>
                     )}
-                </>
+                </div>
             ),
         },
         {
