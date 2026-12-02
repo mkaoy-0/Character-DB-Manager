@@ -6,7 +6,7 @@ import { formatBirthday } from "../utils/birthdayUtils";
 import { COLOR_MAP } from "@/app/types/colorMap";
 import { getMatchedRelationships, isRealNameMatched, SearchSelectionState } from "../utils/searchUtils";
 import { SortField } from "../utils/sortUtils";
-import { formatDateTime } from "../utils/dateUtils";
+import { formatDateTime } from "../../utils/dateUtils";
 import { ColumnVisibility } from "./FilterPanel";
 import { RenderGenderDisplay } from "./RenderGenderDisplay";
 import { formatAgeSuffix } from "../utils/ageUtils";

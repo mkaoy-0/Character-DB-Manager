@@ -14,7 +14,7 @@ import ImageGallery from "@/app/components/ImageGallery";
 import LogoUploader from "@/app/works/components/LogoUploader";
 import GlossaryAccordion from "@/app/works/components/GlossaryAccordion";
 import { formatReleaseDate } from '@/app/works/utils/releaseDateUtils';
-import { formatDateTime } from "@/app/characters/utils/dateUtils";
+import { formatDateTime } from "@/app/utils/dateUtils";
 import FloatingActionBar from '@/app/components/FloatingActionBar';
 import { useAuth } from "@/hooks/useAuth";
 import AuthTopBar from "@/components/AuthTopBar";

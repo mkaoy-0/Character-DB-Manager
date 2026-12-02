@@ -3,7 +3,7 @@ import { ReactNode } from "react";
 import { Work } from "@/app/types/dataTypes";
 import { TD_CENTER, TD_LEFT, ELEMENT_TEXT, renderTagList_table } from "@/app/components/StyleDesign";
 import { formatReleaseDate } from "@/app/works/utils/releaseDateUtils";
-import { formatDateTime } from "@/app/characters/utils/dateUtils";
+import { formatDateTime } from "@/app/utils/dateUtils";
 import {
     getMatchedGlossaryKeys,
     getMatchedWorkCharacters,

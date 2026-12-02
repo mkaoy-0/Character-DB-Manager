@@ -1,4 +1,4 @@
-// src/app/characters/utils/dateUtils.ts
+// src/app/utils/dateUtils.ts
 
 /**
  * ISO 8601 形式の日時文字列（timestamptz）を "YYYY/MM/DD HH:mm" 形式に変換する

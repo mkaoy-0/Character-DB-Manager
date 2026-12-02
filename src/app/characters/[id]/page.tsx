@@ -28,7 +28,7 @@ import FullbodyUploader from "@/app/characters/components/FullbodyUploader";
 import RelationshipList from "@/app/characters/components/RelationshipList";
 import ColorPicker from "@/app/characters/components/ColorPicker";
 import { currentBgThemeColor } from "@/app/types/colorMap";
-import { formatDateTime } from "../utils/dateUtils";
+import { formatDateTime } from "../../utils/dateUtils";
 import FloatingActionBar from '@/app/components/FloatingActionBar';
 import { RenderGenderDisplay } from "../components/RenderGenderDisplay";
 import { formatAgeSuffix } from "../utils/ageUtils";
