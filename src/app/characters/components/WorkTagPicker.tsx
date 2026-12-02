@@ -121,7 +121,7 @@ export default function WorkTagPicker({
 
                     {/* 候補ドロップダウン */}
                     {isFocused && searchTerm.trim() !== '' && (
-                        <ul className="absolute top-full left-0 right-0 bg-white border border-slate-200 rounded-lg max-h-36 overflow-y-auto mt-1 p-0 list-none z-10 shadow-xl">
+                        <ul className="absolute top-full left-0 right-0 bg-white border border-slate-200 rounded-lg max-h-36 overflow-y-auto mt-1 p-0 list-none z-30 shadow-xl">
                             {filteredWorks.length > 0 ? (
                                 filteredWorks.map((work) => (
                                     <li
