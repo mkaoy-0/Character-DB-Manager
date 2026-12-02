@@ -4,11 +4,14 @@
 
 import { useState } from "react";
 import * as characterService from "@/app/services/characterService";
-import { dbDataToFormFieldValues } from "@/app/characters/config/charaFields";
+import {
+    CharaFormFieldValues,
+    dbDataToFormFieldValues,
+} from "@/app/characters/config/charaFields";
 import { CustomItem, RelationshipSet } from "@/app/types/dataTypes";
 
 export interface FetchCharaSetters {
-    setFieldValues: (values: ReturnType<typeof dbDataToFormFieldValues>) => void;
+    setFieldValues: (values: CharaFormFieldValues) => void;
     setImageUrls: (urls: string[]) => void;
     setCreatedAt: (value: string | undefined) => void;
     setUpdatedAt: (value: string | undefined) => void;
@@ -48,7 +51,7 @@ export function useFetchChara(charaId: string | null) {
 
             // キャラデータを取得
             if (data) {
-                // CHARA_FIELD_CONFIGS の定義に従って、テキスト・フラグ・数値・配列をまとめて復元
+                // CHARA_FIELD_CONFIGS の定義に従って、テキスト・フラグ・区切り文字配列をまとめて復元
                 const convertedFields = dbDataToFormFieldValues(data as Record<string, unknown>);
                 setters.setFieldValues(convertedFields);
 

@@ -3,7 +3,12 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from "react";
-import { CustomItem, RelationshipSet, GenderCategory } from "@/app/types/dataTypes";
+import {
+    CustomItem,
+    RelationshipSet,
+    GenderCategory,
+    CharacterWritePayload,
+} from "@/app/types/dataTypes";
 import * as characterService from "@/app/services/characterService";
 import {
     CHARA_FIELD_CONFIGS,
@@ -58,7 +63,7 @@ function buildGenderValue(category: GenderCategory, detail: string): string {
 }
 
 export function useCharaForm(charaId: string | null) {
-    // CHARA_FIELD_CONFIGS に定義した全項目（テキスト・フラグ・数値・区切り文字配列・theme_color）を1つのStateで管理
+    // CHARA_FIELD_CONFIGS に定義した全項目（テキスト・フラグ・区切り文字配列）を1つのStateで管理
     const [fieldValues, setFieldValues] = useState<CharaFormFieldValues>(() =>
         createInitialCharaFieldValues()
     );
@@ -124,18 +129,7 @@ export function useCharaForm(charaId: string | null) {
         }));
     };
 
-    // 区切り文字配列（likes / dislikes / skills / sample_voices）
-    const handleArrayChange = (
-        field: 'likes' | 'dislikes' | 'skills' | 'sample_voices',
-        value: string
-    ) => {
-        setFieldValues((prev) => ({
-            ...prev,
-            [field]: value,
-        }));
-    };
-
-    // キー指定で直接値を更新するヘルパー（ColorPicker の onColorChange などに利用可能）
+    // キー指定で直接値を更新する汎用ハンドラ（ColorPicker や区切り配列入力などに利用）
     const handleFieldValueChange = <K extends CharaFieldKey>(
         key: K,
         value: CharaFormFieldValues[K]
@@ -222,11 +216,11 @@ export function useCharaForm(charaId: string | null) {
     const handleSubmit = async (
         e: React.FormEvent<HTMLFormElement>,
         selectedWorkIds: string[],
-        setIsLoading: Function
+        setIsLoading: (loading: boolean) => void
     ): Promise<string | undefined> => {
         e.preventDefault();
 
-        // CHARA_FIELD_CONFIGS に基づいて型変換・配列化・補完ルールを一括適用
+        // CHARA_FIELD_CONFIGS に基づいて配列化・補完ルールを一括適用
         const convertedFields = formFieldValuesToPayloadFields(fieldValues);
 
         const payload = {
@@ -234,7 +228,7 @@ export function useCharaForm(charaId: string | null) {
             image_urls: image_urls,
             custom_fields: customObj,
             relationships: relationships,
-        } as any;
+        } as unknown as CharacterWritePayload;
 
         try {
             setIsLoading(true);
@@ -268,17 +262,8 @@ export function useCharaForm(charaId: string | null) {
     };
 
     return {
-        // 統合されたフォーム値（従来 formData で参照していた項目＋theme_color・配列系もここに入る）
         fieldValues,
         setFieldValues,
-        // 既存ページとの互換性を保つためのエイリアス（段階移行用）
-        formData: fieldValues,
-        theme_color: fieldValues.theme_color,
-        likes: fieldValues.likes,
-        dislikes: fieldValues.dislikes,
-        skills: fieldValues.skills,
-        sample_voices: fieldValues.sample_voices,
-
         image_urls,
         setImage_urls,
         created_at,
@@ -291,7 +276,6 @@ export function useCharaForm(charaId: string | null) {
         setRelationships,
         handleChange,
         handleToggleChange,
-        handleArrayChange,
         handleFieldValueChange,
         handleAddCustomField,
         handleCustomFieldChange,

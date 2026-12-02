@@ -120,7 +120,7 @@ export function createCharacterTableColumns({
             label: "性別",
             show: visibleColumns.gender,
             tdClassName: TD_CENTER,
-            render: (chara: Character) => <span className="text-gray-700">{RenderGenderDisplay(chara.gender)}</span>,
+            render: (chara: Character) => <span className="text-gray-700">{RenderGenderDisplay(chara.gender ?? undefined)}</span>,
         },
         {
             key: "age",
@@ -169,21 +169,21 @@ export function createCharacterTableColumns({
             label: "好きなもの",
             show: visibleColumns.likes,
             tdClassName: TD_CENTER,
-            render: (chara: Character) => renderTagList_table(chara.likes),
+            render: (chara: Character) => renderTagList_table(chara.likes ?? undefined),
         },
         {
             key: "dislikes",
             label: "嫌いなもの",
             show: visibleColumns.dislikes,
             tdClassName: TD_CENTER,
-            render: (chara: Character) => renderTagList_table(chara.dislikes),
+            render: (chara: Character) => renderTagList_table(chara.dislikes ?? undefined),
         },
         {
             key: "skills",
             label: "特技",
             show: visibleColumns.skills,
             tdClassName: TD_CENTER,
-            render: (chara: Character) => renderTagList_table(chara.skills),
+            render: (chara: Character) => renderTagList_table(chara.skills ?? undefined),
         },
         {
             key: "themeColor",

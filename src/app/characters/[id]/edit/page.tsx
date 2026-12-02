@@ -44,12 +44,7 @@ function CreateCharaForm() {
     // 司令塔フックから必要なデータと関数をスッキリ受け取る
     const {
     charaId,
-    formData,
-    theme_color,
-    likes,
-    dislikes,
-    skills,
-    sample_voices,
+    fieldValues,
     image_urls,
     customFields,
     relationships,
@@ -58,8 +53,7 @@ function CreateCharaForm() {
     selectedWorkIds,
     isLoading,
     handleChange,
-    handleFieldValueChange, // ← setTheme_color の代わりに受け取る
-    handleArrayChange,
+    handleFieldValueChange,
     setImage_urls,
     handleAddCustomField,
     handleCustomFieldChange,
@@ -115,7 +109,7 @@ function CreateCharaForm() {
     useEffect(() => {
         if (isInitialMount.current || isLoading || isDeletingOrLeavingRef.current) return; // ロード中や初期マウント時は無視
         setIsDirty(true);
-    }, [formData, likes, dislikes, skills, image_urls, customFields, relationships, selectedWorkIds, theme_color]);
+    }, [fieldValues, fieldValues.likes, fieldValues.dislikes, fieldValues.skills, image_urls, customFields, relationships, selectedWorkIds, fieldValues.theme_color]);
 
     // カスタムフックを呼び出す（戻り先をここで固定指定）
     const {
@@ -149,7 +143,7 @@ function CreateCharaForm() {
             await deleteEntity({
                 type: 'character',
                 id: charaId,
-                image_url_fullbody: formData.image_url_fullbody, // ※手元のキャラデータの変数名に合わせてね
+                image_url_fullbody: fieldValues.image_url_fullbody, // ※手元のキャラデータの変数名に合わせてね
                 image_urls: image_urls,
             });
 
@@ -231,7 +225,7 @@ function CreateCharaForm() {
         if (!type) {
             handleChange(e);
         } else {
-            handleArrayChange(type, e.target.value);
+            handleFieldValueChange(type, e.target.value);
         }
         syncHeight(e.target, false);
     };
@@ -246,14 +240,14 @@ function CreateCharaForm() {
         customClassName = ""
     }: {
         label?: string;
-        name?: keyof typeof formData;
+        name?: keyof typeof fieldValues;
         value?: string;
         onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
         placeholder: string;
         isLong?: boolean;
         customClassName?: string;
     }) => {
-        const val = name ? (formData[name] as string) : (value ?? "");
+        const val = name ? (fieldValues[name] as string) : (value ?? "");
 
         const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
             if (name) {
@@ -320,7 +314,7 @@ function CreateCharaForm() {
     // ==============================
     // 共通パーツの定義（名前・ふりがな、作品タグ、メイン画像、紹介文）
     // ==============================
-    const themeBgColor = currentBgThemeColor(formData.theme_category);
+    const themeBgColor = currentBgThemeColor(fieldValues.theme_category);
     const themeTextColor = getContrastTextColor(themeBgColor);
 
     const namePart = (
@@ -330,11 +324,11 @@ function CreateCharaForm() {
             })}
             <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
                 <p className={`${profilePStyle} font-medium text-2xl`}>
-                    {formData.name}
+                    {fieldValues.name}
                 </p>
-                {formData.kana && formData.kana !== formData.name && (
+                {fieldValues.kana && fieldValues.kana !== fieldValues.name && (
                     <p className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
-                        {formData.kana}
+                        {fieldValues.kana}
                     </p>
                 )}
             </div>
@@ -356,7 +350,7 @@ function CreateCharaForm() {
         <div className="flex flex-col items-center justify-center w-full">
             <div className="relative w-96 h-[480px] max-w-full">
                 <FullbodyUploader
-                    imageUrl={formData.image_url_fullbody}
+                    imageUrl={fieldValues.image_url_fullbody}
                     onImageChange={(url) => {
                         handleChange({
                             target: { name: 'image_url_fullbody', value: url }
@@ -376,7 +370,7 @@ function CreateCharaForm() {
                 })}
                 {renderDisplaySwitch({
                     name: "show_introductions",
-                    checked: formData.show_introductions,
+                    checked: fieldValues.show_introductions,
                     onChange: handleToggleChange,
                     activeBgColor: themeBgColor,
                     activeTextColor: themeTextColor,
@@ -402,7 +396,7 @@ function CreateCharaForm() {
                 </span>
                 {renderDisplaySwitch({
                     name: "show_sample_voices",
-                    checked: formData.show_sample_voices,
+                    checked: fieldValues.show_sample_voices,
                     onChange: handleToggleChange,
                     activeBgColor: themeBgColor,
                     activeTextColor: themeTextColor,
@@ -410,8 +404,8 @@ function CreateCharaForm() {
             </div>
             <div className="mt-2 ml-2 [&_textarea]:text-xs [&_textarea]:leading-snug [&_textarea]:py-1 [&_textarea]:px-2.5">
                 {renderTextArea({
-                    value: sample_voices,
-                    onChange: (e) => handleArrayChange('sample_voices', e.target.value),
+                    value: fieldValues.sample_voices,
+                    onChange: (e) => handleFieldValueChange('sample_voices', e.target.value),
                     placeholder: 'セリフ例を入力（改行区切り）',
                     isLong: true,
                 })}
@@ -479,8 +473,8 @@ function CreateCharaForm() {
                                 <div className="flex flex-col gap-6">
                                     <div className={profileBlockStyle}>
                                         <RealNameEditor
-                                            initialRealName={formData.name}
-                                            initialRealNameKana={formData.kana}
+                                            initialRealName={fieldValues.name}
+                                            initialRealNameKana={fieldValues.kana}
                                             onRealNameChange={(Name) => {
                                                 handleChange({
                                                     target: { name: 'name', value: Name }
@@ -496,8 +490,8 @@ function CreateCharaForm() {
                                         />
 
                                         <RealNameEditor
-                                            initialRealName={formData.real_name}
-                                            initialRealNameKana={formData.real_name_kana}
+                                            initialRealName={fieldValues.real_name}
+                                            initialRealNameKana={fieldValues.real_name_kana}
                                             onRealNameChange={(realName) => {
                                                 handleChange({
                                                     target: { name: 'real_name', value: realName }
@@ -563,7 +557,7 @@ function CreateCharaForm() {
                                         </div>
 
                                         {renderTextArea({ label: '年齢', name: 'age', placeholder: '年齢を入力' })}
-                                        {renderTextArea({ label: '実年齢', name: 'real_age', placeholder: formData.age })}
+                                        {renderTextArea({ label: '実年齢', name: 'real_age', placeholder: fieldValues.age })}
                                         {renderTextArea({ label: '誕生日', name: 'birthday', placeholder: '誕生日を入力（mmdd）' })}
                                         {renderTextArea({ label: '身長', name: 'height', placeholder: '身長を入力（単位不要）' })}
 
@@ -618,15 +612,15 @@ function CreateCharaForm() {
                                     <div className={profileBlockStyle}>
                                         {renderTextArea({ label: '一人称', name: 'first_person', placeholder: '一人称を入力' })}
                                         {renderTextArea({ label: '二人称', name: 'second_person', placeholder: '二人称を入力' })}
-                                        {renderTextArea({ label: '好きなもの', value: likes, onChange: (e) => handleInputResize(e, 'likes'), placeholder: '好きなものを入力（"、"区切り）' })}
-                                        {renderTextArea({ label: '嫌いなもの', value: dislikes, onChange: (e) => handleInputResize(e, 'dislikes'), placeholder: '嫌いなものを入力（"、"区切り）' })}
-                                        {renderTextArea({ label: '特技', value: skills, onChange: (e) => handleInputResize(e, 'skills'), placeholder: '特技を入力（"、"区切り）' })}
+                                        {renderTextArea({ label: '好きなもの', value: fieldValues.likes, onChange: (e) => handleInputResize(e, 'likes'), placeholder: '好きなものを入力（"、"区切り）' })}
+                                        {renderTextArea({ label: '嫌いなもの', value: fieldValues.dislikes, onChange: (e) => handleInputResize(e, 'dislikes'), placeholder: '嫌いなものを入力（"、"区切り）' })}
+                                        {renderTextArea({ label: '特技', value: fieldValues.skills, onChange: (e) => handleInputResize(e, 'skills'), placeholder: '特技を入力（"、"区切り）' })}
 
                                         <div className={profileRowStyle}>
                                             <span className={profileLabelStyle}>色</span>
                                             <ColorPicker
-                                                initialColor={theme_color}
-                                                initialCategory={formData.theme_category}
+                                                initialColor={fieldValues.theme_color}
+                                                initialCategory={fieldValues.theme_category}
                                                 onColorChange={(newColor) => handleFieldValueChange('theme_color', newColor)}
                                                 onCategoryChange={(newCategory) => {
                                                     handleChange({
@@ -653,7 +647,7 @@ function CreateCharaForm() {
                                 })}
                                 {renderDisplaySwitch({
                                     name: "show_details",
-                                    checked: formData.show_details,
+                                    checked: fieldValues.show_details,
                                     onChange: handleToggleChange,
                                     activeBgColor: themeBgColor,
                                     activeTextColor: themeTextColor,
@@ -802,7 +796,7 @@ function CreateCharaForm() {
                 <ConfirmModal
                     isOpen={isDeleteModalOpen}
                     title="キャラクターの削除"
-                    message={`「${formData.name || 'このキャラ'}」を削除しますか？紐づく画像や作品との関連データも削除されます。`}
+                    message={`「${fieldValues.name || 'このキャラ'}」を削除しますか？紐づく画像や作品との関連データも削除されます。`}
                     confirmText={isDeleting ? '削除中...' : '削除する'}
                     cancelText="キャンセル"
                     onConfirm={handleConfirmDeleteChara}

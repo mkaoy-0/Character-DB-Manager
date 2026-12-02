@@ -21,11 +21,6 @@ export interface BooleanFieldConfig {
     defaultValue: boolean;
 }
 
-export interface NumberFieldConfig {
-    kind: "number";
-    /** フォーム入力中は空文字を許容するため string で保持 */
-    defaultValue: string;
-}
 
 export interface DelimitedListFieldConfig {
     kind: "delimitedList";
@@ -37,7 +32,6 @@ export interface DelimitedListFieldConfig {
 export type FieldConfig =
     | TextFieldConfig
     | BooleanFieldConfig
-    | NumberFieldConfig
     | DelimitedListFieldConfig;
 
 /**
@@ -57,7 +51,7 @@ export const CHARA_FIELD_CONFIGS = {
     age: { kind: "text", defaultValue: "" },
     real_age: { kind: "text", defaultValue: "", fallbackRule: "fromAge" },
     birthday: { kind: "text", defaultValue: "" },
-    height: { kind: "number", defaultValue: "" },
+    height: { kind: "text", defaultValue: "" },
     first_person: { kind: "text", defaultValue: "" },
     second_person: { kind: "text", defaultValue: "" },
     introduction: { kind: "text", defaultValue: "" },
@@ -160,11 +154,6 @@ export function dbDataToFormFieldValues(
             return;
         }
 
-        if (config.kind === "number") {
-            (result[key] as string) = raw === "" || raw == null ? "" : String(raw);
-            return;
-        }
-
         if (config.kind === "delimitedList") {
             // 区切り文字配列項目：配列なら区切り文字（'、' や '\n'）で1本の文字列に結合、違えば初期値
             (result[key] as string) = Array.isArray(raw)
@@ -197,12 +186,7 @@ export function formFieldValuesToPayloadFields(
             output[key] = Boolean(current);
             return;
         }
-
-        if (config.kind === "number") {
-            output[key] = current === "" ? null : Number(current);
-            return;
-        }
-
+        
         if (config.kind === "delimitedList") {
             // 区切り文字で分割 → 前後空白を trim → 空要素を除外して string[] にする
             output[key] = String(current)

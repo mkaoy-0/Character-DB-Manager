@@ -41,12 +41,7 @@ function _ShowCharaForm() {
 
     const {
         charaId,
-        formData,
-        theme_color,
-        likes,
-        dislikes,
-        skills,
-        sample_voices,
+        fieldValues,
         image_urls,
         created_at,
         updated_at,
@@ -109,15 +104,15 @@ function _ShowCharaForm() {
     const namePart = (
         <div className="flex items-stretch gap-3 ml-2">
             {squareDecoration('w-3.5', {
-                backgroundColor: currentBgThemeColor(formData.theme_category)
+                backgroundColor: currentBgThemeColor(fieldValues.theme_category)
             })}
             <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
                 <p className={`${profilePStyle} font-medium text-2xl`}>
-                    {formData.name}
+                    {fieldValues.name}
                 </p>
-                {formData.kana && formData.kana !== formData.name && (
+                {fieldValues.kana && fieldValues.kana !== fieldValues.name && (
                     <p className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
-                        {formData.kana}
+                        {fieldValues.kana}
                     </p>
                 )}
             </div>
@@ -130,7 +125,7 @@ function _ShowCharaForm() {
                 allWorks={allWorks}
                 selectedWorkIds={selectedWorkIds}
                 readonly={true}
-                themeColor={currentBgThemeColor(formData.theme_category)}
+                themeColor={currentBgThemeColor(fieldValues.theme_category)}
             />
         </div>
     );
@@ -152,7 +147,7 @@ function _ShowCharaForm() {
                 {/* 画像部分 */}
                 {showFullbody ? (
                     <FullbodyUploader
-                        imageUrl={formData.image_url_fullbody}
+                        imageUrl={fieldValues.image_url_fullbody}
                         readonly={true}
                         className={mainImageStyle}
                     />
@@ -170,35 +165,35 @@ function _ShowCharaForm() {
 
     // 紹介文パーツ（中身があれば表示。非表示設定でも isAdmin なら表示）
     const hasIntroductionText =
-        Boolean(formData.introduction && formData.introduction.trim() !== "");
+        Boolean(fieldValues.introduction && fieldValues.introduction.trim() !== "");
     const hasIntroduction =
-        hasIntroductionText && (Boolean(formData.show_introductions) || isAdmin);
-    const isHiddenIntroForPublic = hasIntroductionText && !formData.show_introductions && isAdmin;
+        hasIntroductionText && (Boolean(fieldValues.show_introductions) || isAdmin);
+    const isHiddenIntroForPublic = hasIntroductionText && !fieldValues.show_introductions && isAdmin;
 
     const introPart = hasIntroduction ? (
         <AccordionSection
             title="紹介文"
-            headingColor={currentBgThemeColor(formData.theme_category)}
+            headingColor={currentBgThemeColor(fieldValues.theme_category)}
             openOnDesktop={true}
             isHiddenForPublic={isHiddenIntroForPublic}
         >
             <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                {formData.introduction}
+                {fieldValues.introduction}
             </p>
         </AccordionSection>
     ) : null;
 
     // サンプルボイス（セリフが1行以上あれば表示。非表示設定でも isAdmin なら表示）
-    const voiceLines = Array.isArray(sample_voices)
-        ? sample_voices.map((v) => v.trim()).filter((v) => v !== '')
-        : (sample_voices ?? '')
+    const voiceLines = Array.isArray(fieldValues.sample_voices)
+        ? fieldValues.sample_voices.map((v) => v.trim()).filter((v) => v !== '')
+        : (fieldValues.sample_voices ?? '')
             .split('\n')
             .map((v) => v.trim())
             .filter((v) => v !== '');
     const hasSampleVoices =
-        voiceLines.length > 0 && (Boolean(formData.show_sample_voices) || isAdmin);
+        voiceLines.length > 0 && (Boolean(fieldValues.show_sample_voices) || isAdmin);
     const isHiddenVoicesForPublic =
-        voiceLines.length > 0 && !formData.show_sample_voices && isAdmin;
+        voiceLines.length > 0 && !fieldValues.show_sample_voices && isAdmin;
 
     const sampleVoicePart = hasSampleVoices ? (
         <div className="mx-auto mt-2 w-[95%] max-w-md rounded-xl bg-neutral-100/90 px-4 py-3">
@@ -222,11 +217,11 @@ function _ShowCharaForm() {
 
     // 詳細（中身があれば表示。非表示設定でも isAdmin なら表示）
     const hasDetailsText =
-        Boolean(formData.details && formData.details.trim() !== "");
+        Boolean(fieldValues.details && fieldValues.details.trim() !== "");
     const hasDetails =
-        hasDetailsText && (Boolean(formData.show_details) || isAdmin);
+        hasDetailsText && (Boolean(fieldValues.show_details) || isAdmin);
     const isHiddenDetailsForPublic =
-        hasDetailsText && !formData.show_details && isAdmin;
+        hasDetailsText && !fieldValues.show_details && isAdmin;
 
     // ===============================
     if (isLoading) {
@@ -239,7 +234,7 @@ function _ShowCharaForm() {
                 <AuthTopBar />
             </div>
             <main
-                style={{ backgroundColor: currentBgThemeColor(formData.theme_category) }}
+                style={{ backgroundColor: currentBgThemeColor(fieldValues.theme_category) }}
                 className="py-8 px-4 md:px-8 transition-colors duration-300"
             >
                 {/* 全体を包む1つのカードブロック（白の半透明 ＋ 角丸 ＋ 影） */}
@@ -279,7 +274,7 @@ function _ShowCharaForm() {
                     <div className="mt-8">
                         {/* 全体の大きな見出し */}
                         {headingStyle('プロフィール', undefined, {
-                            backgroundColor: currentBgThemeColor(formData.theme_category)
+                            backgroundColor: currentBgThemeColor(fieldValues.theme_category)
                         })}
                         <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-10 mt-4">
 
@@ -292,11 +287,11 @@ function _ShowCharaForm() {
                                         <span className={profileLabelStyle}>本名</span>
                                         <div className="flex-1 flex flex-col gap-1 min-w-0">
                                             <p className={profilePStyle}>
-                                                {textStyle(formData.real_name)}
+                                                {textStyle(fieldValues.real_name)}
                                             </p>
-                                            {formData.real_name_kana && formData.real_name_kana !== formData.real_name && (
+                                            {fieldValues.real_name_kana && fieldValues.real_name_kana !== fieldValues.real_name && (
                                                 <p className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
-                                                    {textStyle(formData.real_name_kana)}
+                                                    {textStyle(fieldValues.real_name_kana)}
                                                 </p>
                                             )}
                                         </div>
@@ -305,17 +300,17 @@ function _ShowCharaForm() {
                                     {/* 性別 */}
                                     <div className={profileRowStyle}>
                                         <span className={profileLabelStyle}>性別</span>
-                                        <p className={profilePStyle}>{RenderGenderDisplay(formData.gender)}</p>
+                                        <p className={profilePStyle}>{RenderGenderDisplay(fieldValues.gender)}</p>
                                     </div>
 
                                     {/* 年齢 */}
                                     <div className={profileRowStyle}>
                                         <span className={profileLabelStyle}>年齢</span>
                                         <p className={profilePStyle}>
-                                            {textStyle(formData.age)}
-                                            {formData.real_age && formData.real_age !== formData.age && (
+                                            {textStyle(fieldValues.age)}
+                                            {fieldValues.real_age && fieldValues.real_age !== fieldValues.age && (
                                                 <span className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
-                                                    （実年齢：{textStyle(formData.real_age)}）
+                                                    （実年齢：{textStyle(fieldValues.real_age)}）
                                                 </span>
                                             )}
                                         </p>
@@ -324,13 +319,13 @@ function _ShowCharaForm() {
                                     {/* 誕生日 */}
                                     <div className={profileRowStyle}>
                                         <span className={profileLabelStyle}>誕生日</span>
-                                        <p className={profilePStyle}>{textStyle(formatBirthday(formData.birthday))}</p>
+                                        <p className={profilePStyle}>{textStyle(formatBirthday(fieldValues.birthday))}</p>
                                     </div>
 
                                     {/* 身長 */}
                                     <div className={profileRowStyle}>
                                         <span className={profileLabelStyle}>身長</span>
-                                        <p className={profilePStyle}>{textStyle(formData.height)} cm</p>
+                                        <p className={profilePStyle}>{textStyle(fieldValues.height)} cm</p>
                                     </div>
 
                                     {/* カスタム項目 */}
@@ -350,39 +345,39 @@ function _ShowCharaForm() {
                                     {/* 一人称 */}
                                     <div className={profileRowStyle}>
                                         <span className={profileLabelStyle}>一人称</span>
-                                        {renderTagList(formData.first_person, tagStyle)}
+                                        {renderTagList(fieldValues.first_person, tagStyle)}
                                     </div>
 
                                     {/* 二人称 */}
                                     <div className={profileRowStyle}>
                                         <span className={profileLabelStyle}>二人称</span>
-                                        {renderTagList(formData.second_person, tagStyle)}
+                                        {renderTagList(fieldValues.second_person, tagStyle)}
                                     </div>
 
                                     {/* 好きなもの */}
                                     <div className={profileRowStyle}>
                                         <span className={profileLabelStyle}>好きなもの</span>
-                                        {renderTagList(likes, tagStyle)}
+                                        {renderTagList(fieldValues.likes, tagStyle)}
                                     </div>
 
                                     {/* 嫌いなもの */}
                                     <div className={profileRowStyle}>
                                         <span className={profileLabelStyle}>嫌いなもの</span>
-                                        {renderTagList(dislikes, tagStyle)}
+                                        {renderTagList(fieldValues.dislikes, tagStyle)}
                                     </div>
 
                                     {/* 特技 */}
                                     <div className={profileRowStyle}>
                                         <span className={profileLabelStyle}>特技</span>
-                                        {renderTagList(skills, tagStyle)}
+                                        {renderTagList(fieldValues.skills, tagStyle)}
                                     </div>
 
                                     {/* 色 */}
                                     <div className={profileRowStyle}>
                                         <span className={profileLabelStyle}>色</span>
                                         <ColorPicker
-                                            initialColor={theme_color}
-                                            initialCategory={formData.theme_category}
+                                            initialColor={fieldValues.theme_color}
+                                            initialCategory={fieldValues.theme_category}
                                             onColorChange={() => { }}
                                             readonly={true}
                                         />
@@ -400,14 +395,14 @@ function _ShowCharaForm() {
                     {/* 人間関係 */}
                     <div className="mt-8">
                         {headingStyle('関係性', undefined, {
-                            backgroundColor: currentBgThemeColor(formData.theme_category)
+                            backgroundColor: currentBgThemeColor(fieldValues.theme_category)
                         })}
                         <div className="mt-4 w-full">
                             <RelationshipList
                                 relationships={relationships}
                                 charactersList={allCharasIdNameImg}
                                 readonly={true}
-                                themeColor={currentBgThemeColor(formData.theme_category)}
+                                themeColor={currentBgThemeColor(fieldValues.theme_category)}
                             />
                         </div>
                     </div>
@@ -416,11 +411,11 @@ function _ShowCharaForm() {
                     {hasDetails && (
                         <AccordionSection
                             title="詳細"
-                            headingColor={currentBgThemeColor(formData.theme_category)}
+                            headingColor={currentBgThemeColor(fieldValues.theme_category)}
                             isHiddenForPublic={isHiddenDetailsForPublic}
                         >
                             <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                                {formData.details}
+                                {fieldValues.details}
                             </p>
                         </AccordionSection>
                     )}
@@ -429,7 +424,7 @@ function _ShowCharaForm() {
                     {image_urls.length > 1 && (
                         <div className="mt-8">
                             {headingStyle('ギャラリー', undefined, {
-                                backgroundColor: currentBgThemeColor(formData.theme_category)
+                                backgroundColor: currentBgThemeColor(fieldValues.theme_category)
                             })}
                             <div className="mt-4 ml-6">
                                 <ImageGallery

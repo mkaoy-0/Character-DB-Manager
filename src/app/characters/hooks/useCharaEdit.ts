@@ -36,16 +36,8 @@ export function useCharaEdit() {
 
     return {
         charaId,
-        // 統合されたフォーム値と移行用エイリアス
         fieldValues: charaForm.fieldValues,
         setFieldValues: charaForm.setFieldValues,
-        formData: charaForm.formData,
-        theme_color: charaForm.theme_color,
-        likes: charaForm.likes,
-        dislikes: charaForm.dislikes,
-        skills: charaForm.skills,
-        sample_voices: charaForm.sample_voices,
-
         image_urls: charaForm.image_urls,
         created_at: charaForm.created_at,
         updated_at: charaForm.updated_at,
@@ -57,8 +49,8 @@ export function useCharaEdit() {
         isLoading: fetchChara.isLoading,
 
         handleChange: charaForm.handleChange,
+        handleToggleChange: charaForm.handleToggleChange,
         handleFieldValueChange: charaForm.handleFieldValueChange,
-        handleArrayChange: charaForm.handleArrayChange,
         setImage_urls: charaForm.setImage_urls,
         handleAddCustomField: charaForm.handleAddCustomField,
         handleCustomFieldChange: charaForm.handleCustomFieldChange,
@@ -68,7 +60,6 @@ export function useCharaEdit() {
         handleRelationshipChange: charaForm.handleRelationshipChange,
         handleRemoveRelationship: charaForm.handleRemoveRelationship,
         handleWorkChange: charaWork.handleWorkChange,
-        handleToggleChange: charaForm.handleToggleChange,
         handleSubmit: (e: React.FormEvent<HTMLFormElement>) =>
             charaForm.handleSubmit(e, charaWork.selectedWorkIds, fetchChara.setIsLoading),
 
