@@ -37,7 +37,7 @@ export function sortCharacters(
     const multiplier = order === "asc" ? 1 : -1;
 
     return [...charas].sort((a, b) => {
-        // 1. 名前・本名のソート（kana / real_name_kana があれば優先、空欄は最後尾）
+        // 1. 名前・本名のソート（kana / real_name_kana があれば優先、空欄・記号始まりは最後尾）
         if (field === "name" || field === "real_name") {
             const valA = field === "name" 
                 ? (a.kana || a.name || "") 
@@ -46,8 +46,18 @@ export function sortCharacters(
                 ? (b.kana || b.name || "") 
                 : (b.real_name_kana || b.real_name || "");
 
-            if (valA === "" && valB !== "") return 1;
-            if (valB === "" && valA !== "") return -1;
+            const isTailA = isSymbolOrEmpty(valA);
+            const isTailB = isSymbolOrEmpty(valB);
+
+            if (isTailA && !isTailB) return 1;
+            if (!isTailA && isTailB) return -1;
+            if (isTailA && isTailB) {
+                // 最後尾グループ同士は空欄をさらに後ろにし、記号同士は文字コード順で安定させる
+                if (valA.trim() === "" && valB.trim() !== "") return 1;
+                if (valB.trim() === "" && valA.trim() !== "") return -1;
+                return valA.localeCompare(valB, "ja");
+            }
+
             return valA.localeCompare(valB, "ja") * multiplier;
         }
 
@@ -122,4 +132,14 @@ export function sortCharacters(
 
         return 0;
     });
+}
+
+/**
+ * 空欄、または記号始まり（日本語・英数字以外で始まる）の文字列かどうか判定する
+ */
+function isSymbolOrEmpty(val: string): boolean {
+    const trimmed = val.trim();
+    if (!trimmed) return true;
+    // 先頭がひらがな・カタカナ・漢字・英数字でなければ記号始まりとみなす
+    return !/^[ぁ-んァ-ヶー一-龠々a-zA-Z0-9０-９ａ-ｚＡ-Ｚ]/.test(trimmed);
 }
