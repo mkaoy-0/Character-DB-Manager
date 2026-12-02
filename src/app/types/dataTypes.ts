@@ -94,11 +94,18 @@ export type CharacterWorks = {
 export type Work = {
     id: string;
     title: string;
-    kana?: string;
-    release_date?: string;
-    glossary?: Record<string, string>;
-    image_urls?: string[];
-    logo?: string;
+    kana?: string | null;
+    release_date?: string | null;
+    synopsis?: string | null;
+    details?: string | null;
+    overview?: string | null;
+    logo?: string | null;
+    image_urls?: string[] | null;
+    default_custom_keys?: string[] | null;
+    glossary?: Record<string, string> | null;
+    show_details?: boolean | null;
+    show_synopsis?: boolean | null;
+    show_overview?: boolean | null;
     created_at?: string;
     updated_at?: string;
 };
@@ -117,7 +124,7 @@ export type WorkWritePayload = {
 
     show_details: boolean;
     show_synopsis: boolean;
-    show_overview: boolean;    
+    show_overview: boolean;
 };
 
 export type GlossaryItem = {

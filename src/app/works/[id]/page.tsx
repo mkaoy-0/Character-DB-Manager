@@ -25,7 +25,7 @@ function _ShowWorkDetail() {
 
     const {
         workId,
-        formData,
+        fieldValues,
         glossaryList,
         image_urls,
         created_at,
@@ -99,29 +99,29 @@ function _ShowWorkDetail() {
                 })}
                 <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
                     <p className={`${profilePStyle} font-medium text-2xl text-slate-800`}>
-                        {formData.title || "無題の作品"}
+                        {fieldValues.title || "無題の作品"}
                     </p>
-                    {formData.kana && formData.kana !== formData.title && (
+                    {fieldValues.kana && fieldValues.kana !== fieldValues.title && (
                         <p className={`${profilePStyle} text-xs text-gray-700 ml-1`}>
-                            {formData.kana}
+                            {fieldValues.kana}
                         </p>
                     )}
                 </div>
             </div>
             <div className="mt-3 ml-1">
                 <p className={`${profilePStyle} text-sm text-gray-500 italic`}>
-                    🏳 発足日：{formatReleaseDate(formData.release_date)}
+                    🏳 発足日：{formatReleaseDate(fieldValues.release_date)}
                 </p>
             </div>
         </div>
     );
 
     // あらすじ（未入力時は「-」。非表示設定でも isAdmin なら表示）
-    const synopsisText = formData.synopsis && formData.synopsis.trim() !== ""
-        ? formData.synopsis
+    const synopsisText = fieldValues.synopsis && fieldValues.synopsis.trim() !== ""
+        ? fieldValues.synopsis
         : "-";
-    const hasSynopsis = Boolean(formData.show_synopsis) || isAdmin;
-    const isHiddenSynopsisForPublic = !formData.show_synopsis && isAdmin;
+    const hasSynopsis = Boolean(fieldValues.show_synopsis) || isAdmin;
+    const isHiddenSynopsisForPublic = !fieldValues.show_synopsis && isAdmin;
 
     const synopsisPart = hasSynopsis ? (
         <AccordionSection
@@ -150,7 +150,7 @@ function _ShowWorkDetail() {
 
                 {showLogo ? (
                     <LogoUploader
-                        imageUrl={formData.logo}
+                        imageUrl={fieldValues.logo}
                         readonly={true}
                         className="w-full h-full overflow-hidden"
                     />
@@ -171,14 +171,14 @@ function _ShowWorkDetail() {
     );
 
     // 概要（中身があれば表示。非表示設定でも isAdmin なら表示）
-    const hasOverviewText = Boolean(formData.overview && formData.overview.trim() !== "");
-    const hasOverview = hasOverviewText && (Boolean(formData.show_overview) || isAdmin);
-    const isHiddenOverviewForPublic = hasOverviewText && !formData.show_overview && isAdmin;
+    const hasOverviewText = Boolean(fieldValues.overview && fieldValues.overview.trim() !== "");
+    const hasOverview = hasOverviewText && (Boolean(fieldValues.show_overview) || isAdmin);
+    const isHiddenOverviewForPublic = hasOverviewText && !fieldValues.show_overview && isAdmin;
 
     // 詳細（中身があれば表示。非表示設定でも isAdmin なら表示）
-    const hasDetailsText = Boolean(formData.details && formData.details.trim() !== "");
-    const hasDetails = hasDetailsText && (Boolean(formData.show_details) || isAdmin);
-    const isHiddenDetailsForPublic = hasDetailsText && !formData.show_details && isAdmin;
+    const hasDetailsText = Boolean(fieldValues.details && fieldValues.details.trim() !== "");
+    const hasDetails = hasDetailsText && (Boolean(fieldValues.show_details) || isAdmin);
+    const isHiddenDetailsForPublic = hasDetailsText && !fieldValues.show_details && isAdmin;
 
     // ===============================
     if (isLoading) {
@@ -227,7 +227,7 @@ function _ShowWorkDetail() {
                             iconType="arrow"
                         >
                             <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                                {formData.overview}
+                                {fieldValues.overview}
                             </p>
                         </AccordionSection>
                     )}
@@ -243,7 +243,7 @@ function _ShowWorkDetail() {
                             iconType="arrow"
                         >
                             <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                                {formData.details}
+                                {fieldValues.details}
                             </p>
                         </AccordionSection>
                     )}

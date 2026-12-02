@@ -4,6 +4,19 @@
 
 import { useState } from "react";
 import * as workService from "@/app/services/workService";
+import {
+    WorkFormFieldValues,
+    dbWorkDataToFormFieldValues,
+} from "@/app/works/config/workFields";
+import { GlossaryItem } from "@/app/types/dataTypes";
+
+export interface FetchWorkSetters {
+    setFieldValues: (values: WorkFormFieldValues) => void;
+    setImageUrls: (urls: string[]) => void;
+    setCreatedAt: (value: string | undefined) => void;
+    setUpdatedAt: (value: string | undefined) => void;
+    setGlossaryList: (items: GlossaryItem[]) => void;
+}
 
 export function useFetchWork(workId: string | null) {
     // 作品に登場するキャラ一覧
@@ -15,14 +28,7 @@ export function useFetchWork(workId: string | null) {
     // LoadingUI設定用
     const [isLoading, setIsLoading] = useState(false);
 
-    const fetchWorkData = async (
-        setFormData: Function,
-        setDefault_custom_keys: Function,
-        setImage_urls: Function,
-        setCreated_at: Function,
-        setUpdated_at: Function,
-        setGlossaryList: Function
-    ) => {
+    const fetchWorkData = async (setters: FetchWorkSetters) => {
         if (!workId) return;
         setIsLoading(true);
         try {
@@ -34,55 +40,29 @@ export function useFetchWork(workId: string | null) {
 
             // 作品データが取得できた場合、フォームにセット
             if (data) {
-                // null を空文字に正規化して State にセット（formDataのキー名に合わせて調整してください）
-                setFormData((prev: any) => ({
-                    ...prev,
-                    title: data.title ?? '',
-                    kana: data.kana ?? '',
-                    release_date: data.release_date ?? '',
-                    synopsis: data.synopsis ?? '',
-                    details: data.details ?? '',
-                    overview: data.overview ?? '',
-                    logo: data.logo ?? '',
-
-                    show_details: data.show_details ?? '',
-                    show_synopsis: data.show_synopsis ?? '',
-                    show_overview: data.show_overview ?? '',
-                }));
-
-                if (data.default_custom_keys) {
-                    setDefault_custom_keys(
-                        Array.isArray(data.default_custom_keys)
-                            ? data.default_custom_keys.join('、')
-                            : ''
-                    );
-                } else {
-                    setDefault_custom_keys('');
-                }
+                const convertedFields = dbWorkDataToFormFieldValues(data as Record<string, unknown>);
+                setters.setFieldValues(convertedFields);
 
                 if (data.image_urls) {
-                    setImage_urls(Array.isArray(data.image_urls) ? data.image_urls : []);
+                    setters.setImageUrls(Array.isArray(data.image_urls) ? data.image_urls : []);
                 } else {
-                    setImage_urls([]);
+                    setters.setImageUrls([]);
                 }
 
-                if (data.created_at) {
-                    setCreated_at(data.created_at);
-                }
-
-                if (data.updated_at) {
-                    setUpdated_at(data.updated_at);
-                }
+                setters.setCreatedAt(data.created_at);
+                setters.setUpdatedAt(data.updated_at);
 
                 // 用語集（glossary）の復元：空のときは空行を入れずに [] にする
                 if (data.glossary && typeof data.glossary === 'object') {
-                    const glossaryArray = Object.entries(data.glossary).map(([term, description]) => ({
-                        term,
-                        description: description == null ? '' : String(description),
-                    }));
-                    setGlossaryList(glossaryArray);
+                    const glossaryArray: GlossaryItem[] = Object.entries(data.glossary).map(
+                        ([term, description]) => ({
+                            term,
+                            description: description == null ? '' : String(description),
+                        })
+                    );
+                    setters.setGlossaryList(glossaryArray);
                 } else {
-                    setGlossaryList([]);
+                    setters.setGlossaryList([]);
                 }
             }
 

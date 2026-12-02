@@ -125,7 +125,7 @@ export default function WorksPage() {
             <div className="absolute top-3 right-4 md:right-6 z-20">
                 <AuthTopBar />
             </div>
-            <main className="p-4 pb-20 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
+            <main className="p-4 pb-20 md:p-6 md:pb-20 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
                 <h1 className="text-xl text-slate-800 font-bold mt-1 mb-6">作品一覧 ({displayedWorks.length}作品)</h1>
 
                 <WorkToolbar

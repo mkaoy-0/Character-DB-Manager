@@ -2,75 +2,74 @@
 
 'use client';
 
-import { useState } from "react";
+import React, { useState } from "react";
 import * as workService from "@/app/services/workService";
-
-// 型定義
-type GlossaryItem = {
-    term: string; // 用語
-    description: string; // 説明
-};
+import { GlossaryItem } from "@/app/types/dataTypes";
+import {
+    WORK_FIELD_CONFIGS,
+    WorkFieldKey,
+    WorkFormFieldValues,
+    createInitialWorkFieldValues,
+    workFormFieldValuesToPayloadFields,
+} from "@/app/works/config/workFields";
 
 export function useWorkForm(workId: string | null) {
-    // 入力フォームのState
-    // 単純なテキスト
-    const [formData, setFormData] = useState({
-        title: '',
-        kana: '',
-        release_date: '',
-        synopsis: '',
-        details: '',
-        overview: '',
-        logo: '',
+    // WORK_FIELD_CONFIGS に定義した全項目を1つのStateで管理
+    const [fieldValues, setFieldValues] = useState<WorkFormFieldValues>(() =>
+        createInitialWorkFieldValues()
+    );
 
-        show_details: false,
-        show_synopsis: true,
-        show_overview: false,
-    });
-
-    // 配列
-    const [default_custom_keys, setDefault_custom_keys] = useState<string>('');
-    const splitArray = default_custom_keys.split('、');
-    const trimArray = splitArray.map(k => k.trim()); // 前後の余計なスペース削除
-    const custom_keysArray = trimArray.filter(k => k !== ''); // 空じゃなければ配列に入れる
-
+    // 配列・JSONB など WORK_FIELD_CONFIGS 外で管理するState
     const [image_urls, setImage_urls] = useState<string[]>([]);
-
     const [created_at, setCreated_at] = useState<string>();
     const [updated_at, setUpdated_at] = useState<string>();
-
-    /// JSONB (glossary) 
-    // 送信直前にオブジェクト形式に組み立てる
-    //const glossaryObj = glossaryTerm ? { [glossaryTerm]: glossaryDesc } : {};
-    // リストみたいにして複数管理できるように
     const [glossaryList, setGlossaryList] = useState<GlossaryItem[]>([]);
 
     // =============================
-    // 入力フォームの値が変更されるたびに呼び出される処理
-    // 通常テキスト
+    // 入力ハンドラ群
+
+    // 通常テキスト（input / textarea）
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
-        setFormData((prev) => ({
+        if (!(name in WORK_FIELD_CONFIGS)) return;
+        const key = name as WorkFieldKey;
+        setFieldValues((prev) => ({
             ...prev,
-            [name]: value,
+            [key]: value,
         }));
     };
 
-    // 配列
-    const handleChangeCustomKeys = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        setDefault_custom_keys(e.target.value);
+    // チェックボックス（boolean）
+    const handleToggleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, checked } = e.target;
+        if (!(name in WORK_FIELD_CONFIGS)) return;
+        const key = name as WorkFieldKey;
+        setFieldValues((prev) => ({
+            ...prev,
+            [key]: checked,
+        }));
+    };
+
+    // キー指定で直接値を更新する汎用ハンドラ
+    const handleFieldValueChange = <K extends WorkFieldKey>(
+        key: K,
+        value: WorkFormFieldValues[K]
+    ) => {
+        setFieldValues((prev) => ({
+            ...prev,
+            [key]: value,
+        }));
     };
 
     // =============================
-    // JSONB (glossary) 
-    // 新たな用語が追加されたとき（追加ボタンが押されたとき）
+    // JSONB (glossary)
     const handleAddGlossaryRow = () => {
         setGlossaryList((prev) => [
             { term: '', description: '' },
             ...prev,
         ]);
     };
-    // 行の文字が書き換わったときの処理
+
     const handleGlossaryChange = (index: number, field: 'term' | 'description', value: string) => {
         setGlossaryList((prev) =>
             prev.map((item, idx) =>
@@ -78,52 +77,44 @@ export function useWorkForm(workId: string | null) {
             )
         );
     };
-    
-    // 行が削除されたときの処理
+
     const handleDeleteGlossaryRow = (index: number) => {
         setGlossaryList((prev) => prev.filter((_, idx) => idx !== index));
     };
 
-    // 送信直前に、リストをオブジェクトに変換する処理
     const glossaryObj = glossaryList.reduce(
         (acc, item) => {
-            if (item.term) { // 用語名が空でなければ
-                acc[item.term] = item.description; // 箱に追加する
+            if (item.term) {
+                acc[item.term] = item.description;
             }
             return acc;
         },
-        {} as Record<string, string> // 初期値は空の辞書型オブジェクト
+        {} as Record<string, string>
     );
 
-    // bool変更時
-    const handleToggleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, checked } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [name]: checked,
-        }));
-    };
-
     // =============================
-    // Submitしたときの処理（新規作成 / 更新 共用）
+    // Submit処理
     const handleSubmit = async (
         e: React.FormEvent<HTMLFormElement>,
         charasInWork: any[],
-        setIsLoading: Function
+        setIsLoading: (loading: boolean) => void
     ): Promise<string | undefined> => {
         e.preventDefault();
 
+        const convertedFields = workFormFieldValuesToPayloadFields(fieldValues);
+        const custom_keysArray = Array.isArray(convertedFields.default_custom_keys)
+            ? convertedFields.default_custom_keys
+            : [];
+
         const payload = {
-            ...formData,
-            default_custom_keys: custom_keysArray,
+            ...convertedFields,
             image_urls: image_urls,
             glossary: glossaryObj,
-        };
+        } as any;
 
         try {
             setIsLoading(true);
 
-            // workId があれば更新、なければ新規作成して ID を取得
             let targetWorkId = workId;
             if (targetWorkId) {
                 await workService.updateWork(targetWorkId, payload);
@@ -188,25 +179,22 @@ export function useWorkForm(workId: string | null) {
     };
 
     return {
-        formData,
-        setFormData,
-        default_custom_keys,
-        setDefault_custom_keys,
+        fieldValues,
+        setFieldValues,
         image_urls,
         setImage_urls,
         glossaryList,
         setGlossaryList,
-        custom_keysArray,
         created_at,
         setCreated_at,
         updated_at,
         setUpdated_at,
         handleChange,
-        handleChangeCustomKeys,
+        handleToggleChange,
+        handleFieldValueChange,
         handleAddGlossaryRow,
         handleGlossaryChange,
         handleDeleteGlossaryRow,
-        handleToggleChange,
         handleSubmit,
     };
 }

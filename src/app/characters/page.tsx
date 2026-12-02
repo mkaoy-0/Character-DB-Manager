@@ -191,7 +191,7 @@ export default function CharactersPage() {
             <div className="absolute top-3 right-4 md:right-6 z-20">
                 <AuthTopBar />
             </div>
-            <main className="p-4 pb-20 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
+            <main className="p-4 pb-20 md:p-6 md:pb-20 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
                 <h1 className="text-xl text-slate-800 font-bold mt-1 mb-6">キャラクター一覧 ({filteredCharas.length}人)</h1>
 
                 {/* 検索 ＆ 並べ替え ＆ フィルターコントロールエリア */}

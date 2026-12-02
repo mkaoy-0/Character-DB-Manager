@@ -1,0 +1,114 @@
+// src/app/works/config/workFields.ts
+
+export type WorkFieldKind = "text" | "boolean" | "delimitedList";
+
+export interface WorkTextFieldConfig {
+    kind: "text";
+    defaultValue: string;
+}
+
+export interface WorkBooleanFieldConfig {
+    kind: "boolean";
+    defaultValue: boolean;
+}
+
+export interface WorkDelimitedListFieldConfig {
+    kind: "delimitedList";
+    defaultValue: string;
+    delimiter: string;
+}
+
+export type WorkFieldConfig =
+    | WorkTextFieldConfig
+    | WorkBooleanFieldConfig
+    | WorkDelimitedListFieldConfig;
+
+export const WORK_FIELD_CONFIGS = {
+    title: { kind: "text", defaultValue: "" },
+    kana: { kind: "text", defaultValue: "" },
+    release_date: { kind: "text", defaultValue: "" },
+    synopsis: { kind: "text", defaultValue: "" },
+    details: { kind: "text", defaultValue: "" },
+    overview: { kind: "text", defaultValue: "" },
+    logo: { kind: "text", defaultValue: "" },
+
+    show_details: { kind: "boolean", defaultValue: false },
+    show_synopsis: { kind: "boolean", defaultValue: true },
+    show_overview: { kind: "boolean", defaultValue: false },
+
+    default_custom_keys: { kind: "delimitedList", defaultValue: "", delimiter: "、" },
+} as const satisfies Record<string, WorkFieldConfig>;
+
+export type WorkFieldKey = keyof typeof WORK_FIELD_CONFIGS;
+
+export type WorkFormFieldValues = {
+    [K in WorkFieldKey]: (typeof WORK_FIELD_CONFIGS)[K]["defaultValue"] extends boolean
+        ? boolean
+        : string;
+};
+
+export function createInitialWorkFieldValues(): WorkFormFieldValues {
+    const result = {} as WorkFormFieldValues;
+    (Object.keys(WORK_FIELD_CONFIGS) as WorkFieldKey[]).forEach((key) => {
+        const config: WorkFieldConfig = WORK_FIELD_CONFIGS[key];
+        (result[key] as WorkFormFieldValues[WorkFieldKey]) = config.defaultValue;
+    });
+    return result;
+}
+
+export function dbWorkDataToFormFieldValues(
+    data: Record<string, unknown>
+): WorkFormFieldValues {
+    const result = {} as WorkFormFieldValues;
+
+    (Object.keys(WORK_FIELD_CONFIGS) as WorkFieldKey[]).forEach((key) => {
+        const config: WorkFieldConfig = WORK_FIELD_CONFIGS[key];
+        const raw = data[key];
+
+        if (config.kind === "boolean") {
+            (result[key] as boolean) =
+                typeof raw === "boolean" ? raw : config.defaultValue;
+            return;
+        }
+
+        if (config.kind === "delimitedList") {
+            (result[key] as string) = Array.isArray(raw)
+                ? raw.map((v) => String(v)).join(config.delimiter)
+                : config.defaultValue;
+            return;
+        }
+
+        (result[key] as string) =
+            raw === "" || raw == null ? config.defaultValue : String(raw);
+    });
+
+    return result;
+}
+
+export function workFormFieldValuesToPayloadFields(
+    values: WorkFormFieldValues
+): Record<string, string | boolean | string[]> {
+    const output: Record<string, string | boolean | string[]> = {};
+
+    (Object.keys(WORK_FIELD_CONFIGS) as WorkFieldKey[]).forEach((key) => {
+        const config: WorkFieldConfig = WORK_FIELD_CONFIGS[key];
+        const current = values[key];
+
+        if (config.kind === "boolean") {
+            output[key] = Boolean(current);
+            return;
+        }
+
+        if (config.kind === "delimitedList") {
+            output[key] = String(current)
+                .split(config.delimiter)
+                .map((item) => item.trim())
+                .filter((item) => item !== "");
+            return;
+        }
+
+        output[key] = String(current);
+    });
+
+    return output;
+}

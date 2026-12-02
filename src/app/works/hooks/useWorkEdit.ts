@@ -1,3 +1,5 @@
+// src/app/works/hooks/useWorkEdit.ts
+
 'use client';
 
 import { useEffect } from "react";
@@ -18,14 +20,13 @@ export function useWorkEdit() {
     const fetchWork = useFetchWork(workId);
 
     useEffect(() => {
-        fetchWork.fetchWorkData(
-            workForm.setFormData,
-            workForm.setDefault_custom_keys,
-            workForm.setImage_urls,
-            workForm.setCreated_at,
-            workForm.setUpdated_at,
-            workForm.setGlossaryList
-        );
+        fetchWork.fetchWorkData({
+            setFieldValues: workForm.setFieldValues,
+            setImageUrls: workForm.setImage_urls,
+            setCreatedAt: workForm.setCreated_at,
+            setUpdatedAt: workForm.setUpdated_at,
+            setGlossaryList: workForm.setGlossaryList,
+        });
     }, [workId]);
 
     const characterSubmit = useCharacterSubmit({
@@ -34,8 +35,8 @@ export function useWorkEdit() {
 
     return {
         workId,
-        formData: workForm.formData,
-        default_custom_keys: workForm.default_custom_keys,
+        fieldValues: workForm.fieldValues,
+        setFieldValues: workForm.setFieldValues,
         glossaryList: workForm.glossaryList,
         image_urls: workForm.image_urls,
         setImage_urls: workForm.setImage_urls,
@@ -48,11 +49,11 @@ export function useWorkEdit() {
         addNewCharacter: characterSubmit.addNewCharacter,
         removeDraftCharacter: characterSubmit.removeDraftCharacter,
         handleChange: workForm.handleChange,
-        handleChangeCustomKeys: workForm.handleChangeCustomKeys,
+        handleToggleChange: workForm.handleToggleChange,
+        handleFieldValueChange: workForm.handleFieldValueChange,
         handleAddGlossaryRow: workForm.handleAddGlossaryRow,
         handleGlossaryChange: workForm.handleGlossaryChange,
         handleDeleteGlossaryRow: workForm.handleDeleteGlossaryRow,
-        handleToggleChange: workForm.handleToggleChange,
         handleSubmit: (e: React.FormEvent<HTMLFormElement>, charasToSave = characterSubmit.draftCharas) =>
             workForm.handleSubmit(e, charasToSave, fetchWork.setIsLoading),
     };

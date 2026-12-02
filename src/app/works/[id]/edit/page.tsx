@@ -37,8 +37,7 @@ function CreateWorkForm() {
     // 司令塔フックから必要なものだけをスッキリ受け取る
     const {
         workId,
-        formData,
-        default_custom_keys,
+        fieldValues,
         glossaryList,
         image_urls,
         setImage_urls,
@@ -49,7 +48,7 @@ function CreateWorkForm() {
         addNewCharacter,
         removeDraftCharacter,
         handleChange,
-        handleChangeCustomKeys,
+        handleFieldValueChange,
         handleAddGlossaryRow,
         handleGlossaryChange,
         handleDeleteGlossaryRow,
@@ -83,7 +82,7 @@ function CreateWorkForm() {
     useEffect(() => {
         if (isInitialMount.current || isLoading || isDeletingOrLeavingRef.current) return;
         setIsDirty(true);
-    }, [formData, default_custom_keys, glossaryList, draftCharas]);
+    }, [fieldValues, fieldValues.default_custom_keys, glossaryList, draftCharas]);
 
     const {
         showLeaveConfirmModal,
@@ -114,7 +113,7 @@ function CreateWorkForm() {
             await deleteEntity({
                 type: 'work',
                 id: workId,
-                logo: formData.logo,
+                logo: fieldValues.logo,
                 image_urls: image_urls,
             });
 
@@ -200,14 +199,14 @@ function CreateWorkForm() {
         customClassName = "",
     }: {
         label?: string;
-        name?: keyof typeof formData;
+        name?: keyof typeof fieldValues;
         value?: string;
         onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
         placeholder: string;
         isLong?: boolean;
         customClassName?: string;
     }) => {
-        const val = name ? String(formData[name] ?? "") : (value ?? "");
+        const val = name ? String(fieldValues[name] ?? "") : (value ?? "");
 
         const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
             if (name) {
@@ -297,11 +296,11 @@ function CreateWorkForm() {
             })}
             <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
                 <p className={`${profilePStyle} font-medium text-2xl text-slate-800`}>
-                    {formData.title || "無題の作品"}
+                    {fieldValues.title || "無題の作品"}
                 </p>
-                {formData.kana && formData.kana !== formData.title && (
+                {fieldValues.kana && fieldValues.kana !== fieldValues.title && (
                     <p className={`${profilePStyle} text-xs text-gray-700 ml-1`}>
-                        {formData.kana}
+                        {fieldValues.kana}
                     </p>
                 )}
             </div>
@@ -314,7 +313,7 @@ function CreateWorkForm() {
                 {headingStyle('あらすじ')}
                 {renderDisplaySwitch({
                     name: "show_synopsis",
-                    checked: formData.show_synopsis,
+                    checked: fieldValues.show_synopsis,
                     onChange: handleToggleChange,
                 })}
             </div>
@@ -328,7 +327,7 @@ function CreateWorkForm() {
         <div className="flex flex-col items-center justify-center w-full">
             <div className="relative w-96 h-[240px] max-w-full">
                 <LogoUploader
-                    imageUrl={formData.logo}
+                    imageUrl={fieldValues.logo}
                     onImageChange={(url) => {
                         handleChange({
                             target: { name: 'logo', value: url ?? '' }
@@ -349,7 +348,7 @@ function CreateWorkForm() {
                     {renderTextArea({ label: 'タイトル', name: 'title', placeholder: 'タイトルを入力' })}
                     {renderTextArea({ label: 'ふりがな', name: 'kana', placeholder: 'ふりがなを入力' })}
                     {renderTextArea({ label: '発足日', name: 'release_date', placeholder: '発足日を入力（yyyy-mm-dd）' })}
-                    {renderTextArea({ label: 'カスタム項目', value: default_custom_keys, onChange: handleChangeCustomKeys, placeholder: 'カスタム項目を入力（"、"区切り）' })}
+                    {renderTextArea({ label: 'カスタム項目', value: fieldValues.default_custom_keys, onChange: (e) => handleFieldValueChange('default_custom_keys', e.target.value), placeholder: 'カスタム項目を入力（"、"区切り）' })}
                 </div>
             </div>
         </div>
@@ -403,7 +402,7 @@ function CreateWorkForm() {
                                 {headingStyle('概要')}
                                 {renderDisplaySwitch({
                                     name: "show_overview",
-                                    checked: formData.show_overview,
+                                    checked: fieldValues.show_overview,
                                     onChange: handleToggleChange,
                                 })}
                             </div>
@@ -420,7 +419,7 @@ function CreateWorkForm() {
                                 {headingStyle('詳細')}
                                 {renderDisplaySwitch({
                                     name: "show_details",
-                                    checked: formData.show_details,
+                                    checked: fieldValues.show_details,
                                     onChange: handleToggleChange,
                                 })}
                             </div>
@@ -585,7 +584,7 @@ function CreateWorkForm() {
                 <ConfirmModal
                     isOpen={isDeleteModalOpen}
                     title="作品の削除"
-                    message={`「${formData.title || 'この作品'}」を削除しますか？紐づく画像や関連データも削除されます。`}
+                    message={`「${fieldValues.title || 'この作品'}」を削除しますか？紐づく画像や関連データも削除されます。`}
                     confirmText={isDeleting ? '削除中...' : '削除する'}
                     cancelText="キャンセル"
                     onConfirm={handleConfirmDelete}
