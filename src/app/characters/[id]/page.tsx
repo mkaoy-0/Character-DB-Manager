@@ -38,7 +38,7 @@ import { getPageVisibility, getSectionVisibility, hasNonEmptyText } from "@/app/
 import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlockScreen";
 
 // キャラ編集ページ
-function _ShowCharaForm() {
+function ShowCharaFormMethod() {
     const router = useRouter(); // ページ遷移用
     const { isAdmin } = useAuth();
 
@@ -482,7 +482,7 @@ const pageVis = getPageVisibility(fieldValues.show_character, isAdmin);
 export default function ShowCharaForm() {
     return (
         <Suspense fallback={<div>読み込み中...</div>}>
-            <_ShowCharaForm />
+            <ShowCharaFormMethod />
         </Suspense>
     );
 }

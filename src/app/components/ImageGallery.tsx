@@ -1,3 +1,5 @@
+// src/app/components/imageGallery.tsx
+
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';

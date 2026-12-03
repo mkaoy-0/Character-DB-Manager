@@ -21,7 +21,7 @@ import AuthTopBar from "@/components/AuthTopBar";
 import { getPageVisibility, getSectionVisibility, hasNonEmptyText } from "@/app/utils/visibilityUtils";
 import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlockScreen";
 
-function _ShowWorkDetail() {
+function ShowWorkDetailMethod() {
     const router = useRouter();
     const { isAdmin } = useAuth();
 
@@ -340,7 +340,7 @@ function _ShowWorkDetail() {
 export default function ShowWorkDetail() {
     return (
         <Suspense fallback={<div>読み込み中...</div>}>
-            <_ShowWorkDetail />
+            <ShowWorkDetailMethod />
         </Suspense>
     );
 }

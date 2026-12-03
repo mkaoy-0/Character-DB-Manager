@@ -1,3 +1,5 @@
+// src/app/works/components/LogoUploader.tsx
+
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';

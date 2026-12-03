@@ -1,3 +1,5 @@
+// src/app/hooks/useImageUpload.ts
+
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
