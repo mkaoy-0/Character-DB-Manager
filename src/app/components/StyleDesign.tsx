@@ -111,7 +111,7 @@ export function AccordionSection({
                     })}
                     {isHiddenForPublic && (
                         <span className="shrink-0 text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                            非表示設定（管理者のみ表示）
+                            非公開設定（管理者のみ表示中）
                         </span>
                     )}
                 </div>

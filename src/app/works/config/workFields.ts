@@ -35,6 +35,7 @@ export const WORK_FIELD_CONFIGS = {
     show_details: { kind: "boolean", defaultValue: false },
     show_synopsis: { kind: "boolean", defaultValue: true },
     show_overview: { kind: "boolean", defaultValue: false },
+    show_work: { kind: "boolean", defaultValue: true },
 
     default_custom_keys: { kind: "delimitedList", defaultValue: "", delimiter: "、" },
 } as const satisfies Record<string, WorkFieldConfig>;

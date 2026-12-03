@@ -100,6 +100,10 @@ function _ShowCharaForm() {
         return items;
     }, [isAdmin, router]);
 
+    // 作品全体の公開状態（false のときは管理者のみ閲覧可能）
+    const isCharacterHidden = fieldValues.show_character === false;
+    const isHiddenCharacterForPublic = isCharacterHidden && isAdmin;
+
     // スマホとPCでのレイアウト変更する用に共通部分を外に出す
     // 名前パーツ
     const namePart = (
@@ -229,6 +233,34 @@ function _ShowCharaForm() {
         return <LoadingScreen message="キャラクターデータを読み込み中..." />;
     }
 
+    // 非公開作品かつ管理者でない場合はブロック表示
+    if (isCharacterHidden && !isAdmin) {
+        return (
+            <div className="relative min-h-screen w-full bg-white text-black">
+                <div className="absolute top-10 right-6 md:right-6 z-20">
+                    <AuthTopBar />
+                </div>
+                <main className="min-h-screen flex items-center justify-center px-4">
+                    <div className="max-w-md w-full bg-slate-50 rounded-3xl p-8 text-center shadow-sm border border-slate-200">
+                        <p className="text-lg font-medium text-slate-800">
+                            このキャラクターは現在非公開です
+                        </p>
+                        <p className="mt-2 text-sm text-slate-500">
+                            公開設定がオフになっているため、閲覧できません。
+                        </p>
+                        <button
+                            type="button"
+                            onClick={BackToCharasPage}
+                            className="mt-6 inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition-colors cursor-pointer"
+                        >
+                            キャラクター一覧へ戻る
+                        </button>
+                    </div>
+                </main>
+            </div>
+        );
+    }
+
     return (
         <div className="relative min-h-screen w-full bg-white text-black">
             <div className="absolute top-10 right-6 md:right-6 z-20">
@@ -240,7 +272,12 @@ function _ShowCharaForm() {
             >
                 {/* 全体を包む1つのカードブロック（白の半透明 ＋ 角丸 ＋ 影） */}
                 <div className="max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-12 pb-6">
-
+                    {/* 非公開のときのみ表示 */}
+                    {isHiddenCharacterForPublic && (
+                        <div className="mb-6 px-4 py-2.5 md:py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium flex items-center justify-between">
+                            <span>管理者のみ表示中：このキャラクターは現在非公開に設定されています。</span>
+                        </div>
+                    )}
                     {/* ============================== */}
                     {/* 第一セット：スマホ用レイアウト（縦並び：名前 ➔ 作品タグ ➔ メイン画像 ➔ 紹介文） */}
                     {/* ============================== */}

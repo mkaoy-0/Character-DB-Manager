@@ -51,6 +51,7 @@ export type CharacterWritePayload = {
     show_details: boolean;
     show_introductions: boolean;
     show_sample_voices: boolean;
+    show_character: boolean;
 };
 
 export type Character = {
@@ -81,6 +82,7 @@ export type Character = {
     show_details?: boolean | null;
     show_introductions?: boolean | null;
     show_sample_voices?: boolean | null;
+    show_character?: boolean | null;
     created_at?: string;
     updated_at?: string;
 };
@@ -106,6 +108,7 @@ export type Work = {
     show_details?: boolean | null;
     show_synopsis?: boolean | null;
     show_overview?: boolean | null;
+    show_work?: boolean | null;
     created_at?: string;
     updated_at?: string;
 };
@@ -125,6 +128,7 @@ export type WorkWritePayload = {
     show_details: boolean;
     show_synopsis: boolean;
     show_overview: boolean;
+    show_work: boolean;
 };
 
 export type GlossaryItem = {

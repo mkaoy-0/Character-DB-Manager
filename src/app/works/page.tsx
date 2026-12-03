@@ -44,14 +44,19 @@ export default function WorksPage() {
     const isGlossaryColumnVisible = hasQuery && hasGlossarySearchTarget(selectedTargets);
 
     const displayedWorks = useMemo(() => {
+        // 一般ユーザー（非管理者）には非公開作品を表示しない
+        const visibleWorks = isAdmin
+            ? allWorks
+            : allWorks.filter((work) => work.show_work !== false);
+
         const searched = filterWorksBySearch(
-            allWorks,
+            visibleWorks,
             searchQuery,
             selectedTargets,
             workCharactersMap
         );
         return sortWorks(searched, sortField, sortOrder, randomKey);
-    }, [allWorks, searchQuery, selectedTargets, workCharactersMap, sortField, sortOrder, randomKey]);
+    }, [isAdmin, allWorks, searchQuery, selectedTargets, workCharactersMap, sortField, sortOrder, randomKey]);
 
     const visibleTableColumns = useMemo(() => {
         return createWorkTableColumns({

@@ -86,9 +86,14 @@ export default function CharactersPage() {
     }, [allCharaWorks, workMap]);
 
     const filteredCharas = useMemo(() => {
+        // 0. 一般ユーザー（非管理者）には非公開キャラクターを表示しない
+        const visibleCharas = isAdmin
+            ? allCharas
+            : allCharas.filter((chara) => chara.show_character !== false);
+            
         // 1. 検索機能の適用（searchUtils）
         const searched = filterCharactersBySearch(
-            allCharas,
+            visibleCharas,
             searchQuery,
             searchSelection,
             charaWorksMap
@@ -115,7 +120,7 @@ export default function CharactersPage() {
         // 3. 並べ替えの適用（sortUtils）
         return sortCharacters(filtered, sortField, sortOrder, randomKey);
     }, [
-        allCharas, searchQuery, searchSelection, selectedWorks, selectedGenders, selectedCategories,
+        isAdmin, allCharas, searchQuery, searchSelection, selectedWorks, selectedGenders, selectedCategories,
         isAgeFilterEnabled, minAge, maxAge, isRealAgeFilterEnabled, minRealAge, maxRealAge,
         isHeightFilterEnabled, minHeight, maxHeight, selectedBirthMonths,
         sortField, sortOrder, randomKey, charaWorksMap

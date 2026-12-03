@@ -63,6 +63,7 @@ export const CHARA_FIELD_CONFIGS = {
     show_details: { kind: "boolean", defaultValue: false },
     show_introductions: { kind: "boolean", defaultValue: true },
     show_sample_voices: { kind: "boolean", defaultValue: true },
+    show_character: { kind: "boolean", defaultValue: true },
 
     likes: { kind: "delimitedList", defaultValue: "", delimiter: "、" },
     dislikes: { kind: "delimitedList", defaultValue: "", delimiter: "、" },

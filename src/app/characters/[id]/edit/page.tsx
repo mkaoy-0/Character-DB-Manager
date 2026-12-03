@@ -43,31 +43,31 @@ function CreateCharaForm() {
 
     // 司令塔フックから必要なデータと関数をスッキリ受け取る
     const {
-    charaId,
-    fieldValues,
-    image_urls,
-    customFields,
-    relationships,
-    allWorks,
-    allCharasIdNameImg,
-    selectedWorkIds,
-    isLoading,
-    handleChange,
-    handleFieldValueChange,
-    setImage_urls,
-    handleAddCustomField,
-    handleCustomFieldChange,
-    handleRemoveCustomField,
-    setRelationships,
-    handleWorkChange,
-    handleToggleChange,
-    handleSubmit,
-    GENDER_OPTIONS,
-    genderCategory,
-    genderDetail,
-    handleGenderSelect,
-    handleGenderDetailChange,
-} = useCharaEdit();
+        charaId,
+        fieldValues,
+        image_urls,
+        customFields,
+        relationships,
+        allWorks,
+        allCharasIdNameImg,
+        selectedWorkIds,
+        isLoading,
+        handleChange,
+        handleFieldValueChange,
+        setImage_urls,
+        handleAddCustomField,
+        handleCustomFieldChange,
+        handleRemoveCustomField,
+        setRelationships,
+        handleWorkChange,
+        handleToggleChange,
+        handleSubmit,
+        GENDER_OPTIONS,
+        genderCategory,
+        genderDetail,
+        handleGenderSelect,
+        handleGenderDetailChange,
+    } = useCharaEdit();
 
     // 削除確認モーダルの状態（どのカスタムフィールドのindexを削除するか）
     const [deleteTargetIndex, setDeleteTargetIndex] = useState<number | null>(null);
@@ -332,6 +332,13 @@ function CreateCharaForm() {
                     </p>
                 )}
             </div>
+            {renderDisplaySwitch({
+                name: "show_character",
+                checked: fieldValues.show_character,
+                onChange: handleToggleChange,
+                activeBgColor: themeBgColor,
+                activeTextColor: themeTextColor,
+            })}
         </div>
     );
 

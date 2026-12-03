@@ -351,6 +351,13 @@ function CreateCharaForm() {
                     </p>
                 )}
             </div>
+            {renderDisplaySwitch({
+                name: "show_character",
+                checked: fieldValues.show_character,
+                onChange: handleToggleChange,
+                activeBgColor: activeThemeColor,
+                activeTextColor: activeTextColor,
+            })}
         </div>
     );
 
