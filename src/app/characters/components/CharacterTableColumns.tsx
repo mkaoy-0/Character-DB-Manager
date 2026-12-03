@@ -1,7 +1,7 @@
 // src/app/characters/components/characterTableColumns.tsx
 import { ReactNode } from "react";
 import { Character } from "@/app/types/dataTypes";
-import { TD_CENTER, TD_LEFT, ELEMENT_TEXT, renderTagList_table, renderColorBadge } from "@/app/components/StyleDesign";
+import { TD_CENTER, TD_LEFT, ELEMENT_TEXT, renderTagList_table, renderColorBadge, HiddenIcon } from "@/app/components/StyleDesign";
 import { formatBirthday } from "../utils/birthdayUtils";
 import { COLOR_MAP } from "@/app/types/colorMap";
 import { getMatchedRelationships, isRealNameMatched, SearchSelectionState } from "../utils/searchUtils";
@@ -64,7 +64,10 @@ export function createCharacterTableColumns({
 
                 return (
                     <>
-                        <div className="font-bold">{chara.name}</div>
+                        <div className="font-bold flex items-center gap-3 flex-wrap">
+                            <span>{chara.name}</span>
+                            {chara.show_character === false && <HiddenIcon />}
+                        </div>
                         {subName && subName !== chara.name && (
                             <div className={ELEMENT_TEXT(500)}>{subName}</div>
                         )}

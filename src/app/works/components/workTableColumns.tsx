@@ -1,7 +1,7 @@
 // src/app/works/components/workTableColumns.tsx
 import { ReactNode } from "react";
 import { Work } from "@/app/types/dataTypes";
-import { TD_CENTER, TD_LEFT, ELEMENT_TEXT, renderTagList_table } from "@/app/components/StyleDesign";
+import { TD_CENTER, TD_LEFT, ELEMENT_TEXT, renderTagList_table, HiddenIcon } from "@/app/components/StyleDesign";
 import { formatReleaseDate } from "@/app/works/utils/releaseDateUtils";
 import { formatDateTime } from "@/app/utils/dateUtils";
 import {
@@ -58,14 +58,17 @@ export function createWorkTableColumns({
             key: "title",
             label: "作品名",
             show: true,
-            tdClassName: `${TD_LEFT} !whitespace-normal max-w-[250px] min-w-[200px]`,
+            tdClassName: `${TD_LEFT} max-w-[250px] min-w-[200px]`,
             render: (work: Work) => (
-                <div className="min-w-0 break-words">
-                    <div className="font-bold">{work.title}</div>
+                <>
+                    <div className="font-bold flex items-center gap-3 flex-wrap">
+                        <span>{work.title}</span>
+                        {work.show_work === false && <HiddenIcon />}
+                    </div>
                     {work.kana && work.kana.trim() !== "" && work.kana !== work.title && (
                         <div className={ELEMENT_TEXT(500)}>{work.kana}</div>
                     )}
-                </div>
+                </>
             ),
         },
         {
