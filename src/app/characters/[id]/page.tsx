@@ -34,6 +34,8 @@ import { RenderGenderDisplay } from "../components/RenderGenderDisplay";
 import { formatAgeSuffix } from "../utils/ageUtils";
 import { useAuth } from "@/hooks/useAuth";
 import AuthTopBar from "@/components/AuthTopBar";
+import { getPageVisibility, getSectionVisibility, hasNonEmptyText } from "@/app/utils/visibilityUtils";
+import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlockScreen";
 
 // キャラ編集ページ
 function _ShowCharaForm() {
@@ -57,7 +59,7 @@ function _ShowCharaForm() {
     const [showFullbody, setShowFullbody] = useState(false);
 
     // ==============================
-    // キャラ表示画面に戻る
+    // ページ遷移
     // ==============================
     const GoToEditPage = () => {
         router.push(`/characters/${charaId}/edit`);
@@ -67,6 +69,9 @@ function _ShowCharaForm() {
         router.push(`/characters`);
     };
 
+    // ==============================
+    // メニューボタン
+    // ==============================
     const floatingActionItems = useMemo(() => {
         const items = [];
 
@@ -100,9 +105,39 @@ function _ShowCharaForm() {
         return items;
     }, [isAdmin, router]);
 
-    // 作品全体の公開状態（false のときは管理者のみ閲覧可能）
-    const isCharacterHidden = fieldValues.show_character === false;
-    const isHiddenCharacterForPublic = isCharacterHidden && isAdmin;
+    // ==============================
+    // 公開非公開
+    // ==============================
+// 1. テキスト系セクション
+const detailsVis = getSectionVisibility(
+    hasNonEmptyText(fieldValues.details),
+    fieldValues.show_details,
+    isAdmin
+);
+
+const introVis = getSectionVisibility(
+    hasNonEmptyText(fieldValues.introduction),
+    fieldValues.show_introductions,
+    isAdmin
+);
+
+// 2. サンプルボイス（行配列への整形だけ先にやる）
+const voiceLines = (
+    Array.isArray(fieldValues.sample_voices)
+        ? fieldValues.sample_voices
+        : (fieldValues.sample_voices ?? "").split("\n")
+)
+    .map((v) => v.trim())
+    .filter((v) => v !== "");
+
+const voicesVis = getSectionVisibility(
+    voiceLines.length > 0,
+    fieldValues.show_sample_voices,
+    isAdmin
+);
+
+// 3. ページ全体の公開状態
+const pageVis = getPageVisibility(fieldValues.show_character, isAdmin);
 
     // スマホとPCでのレイアウト変更する用に共通部分を外に出す
     // 名前パーツ
@@ -169,18 +204,12 @@ function _ShowCharaForm() {
     );
 
     // 紹介文パーツ（中身があれば表示。非表示設定でも isAdmin なら表示）
-    const hasIntroductionText =
-        Boolean(fieldValues.introduction && fieldValues.introduction.trim() !== "");
-    const hasIntroduction =
-        hasIntroductionText && (Boolean(fieldValues.show_introductions) || isAdmin);
-    const isHiddenIntroForPublic = hasIntroductionText && !fieldValues.show_introductions && isAdmin;
-
-    const introPart = hasIntroduction ? (
+    const introPart = introVis.isVisible ? (
         <AccordionSection
             title="紹介文"
             headingColor={currentBgThemeColor(fieldValues.theme_category)}
             openOnDesktop={true}
-            isHiddenForPublic={isHiddenIntroForPublic}
+            isHiddenForPublic={introVis.isHiddenForPublic}
         >
             <p className={`${profilePStyle} whitespace-pre-wrap`}>
                 {fieldValues.introduction}
@@ -189,20 +218,9 @@ function _ShowCharaForm() {
     ) : null;
 
     // サンプルボイス（セリフが1行以上あれば表示。非表示設定でも isAdmin なら表示）
-    const voiceLines = Array.isArray(fieldValues.sample_voices)
-        ? fieldValues.sample_voices.map((v) => v.trim()).filter((v) => v !== '')
-        : (fieldValues.sample_voices ?? '')
-            .split('\n')
-            .map((v) => v.trim())
-            .filter((v) => v !== '');
-    const hasSampleVoices =
-        voiceLines.length > 0 && (Boolean(fieldValues.show_sample_voices) || isAdmin);
-    const isHiddenVoicesForPublic =
-        voiceLines.length > 0 && !fieldValues.show_sample_voices && isAdmin;
-
-    const sampleVoicePart = hasSampleVoices ? (
+    const sampleVoicePart = voicesVis.isVisible ? (
         <div className="mx-auto mt-2 w-[95%] max-w-md rounded-xl bg-neutral-100/90 px-4 py-3">
-            {isHiddenVoicesForPublic && (
+            {voicesVis.isHiddenForPublic && (
                 <p className="mb-1.5 text-[11px] text-amber-800">
                     ※ 非公開設定（管理者のみ表示）
                 </p>
@@ -220,45 +238,14 @@ function _ShowCharaForm() {
         </div>
     ) : null;
 
-    // 詳細（中身があれば表示。非表示設定でも isAdmin なら表示）
-    const hasDetailsText =
-        Boolean(fieldValues.details && fieldValues.details.trim() !== "");
-    const hasDetails =
-        hasDetailsText && (Boolean(fieldValues.show_details) || isAdmin);
-    const isHiddenDetailsForPublic =
-        hasDetailsText && !fieldValues.show_details && isAdmin;
-
     // ===============================
     if (isLoading) {
         return <LoadingScreen message="キャラクターデータを読み込み中..." />;
     }
 
     // 非公開作品かつ管理者でない場合はブロック表示
-    if (isCharacterHidden && !isAdmin) {
-        return (
-            <div className="relative min-h-screen w-full bg-white text-black">
-                <div className="absolute top-10 right-6 md:right-6 z-20">
-                    <AuthTopBar />
-                </div>
-                <main className="min-h-screen flex items-center justify-center px-4">
-                    <div className="max-w-md w-full bg-slate-50 rounded-3xl p-8 text-center shadow-sm border border-slate-200">
-                        <p className="text-lg font-medium text-slate-800">
-                            このキャラクターは現在非公開です
-                        </p>
-                        <p className="mt-2 text-sm text-slate-500">
-                            公開設定がオフになっているため、閲覧できません。
-                        </p>
-                        <button
-                            type="button"
-                            onClick={BackToCharasPage}
-                            className="mt-6 inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition-colors cursor-pointer"
-                        >
-                            キャラクター一覧へ戻る
-                        </button>
-                    </div>
-                </main>
-            </div>
-        );
+    if (pageVis.shouldBlock) {
+        return <PrivateBlockScreen str="キャラクター" backToPage={BackToCharasPage} />;
     }
 
     return (
@@ -273,10 +260,8 @@ function _ShowCharaForm() {
                 {/* 全体を包む1つのカードブロック（白の半透明 ＋ 角丸 ＋ 影） */}
                 <div className="max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-12 pb-6">
                     {/* 非公開のときのみ表示 */}
-                    {isHiddenCharacterForPublic && (
-                        <div className="mb-6 px-4 py-2.5 md:py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium flex items-center justify-between">
-                            <span>管理者のみ表示中：このキャラクターは現在非公開に設定されています。</span>
-                        </div>
+                    {pageVis.isHiddenForPublic && (
+                        <PrivateBanner />
                     )}
                     {/* ============================== */}
                     {/* 第一セット：スマホ用レイアウト（縦並び：名前 ➔ 作品タグ ➔ メイン画像 ➔ 紹介文） */}
@@ -446,11 +431,11 @@ function _ShowCharaForm() {
                     </div>
 
                     {/* 詳細（中身が空のときは見出しごと非表示。非表示設定でも isAdmin なら表示） */}
-                    {hasDetails && (
+                    {detailsVis.isVisible && (
                         <AccordionSection
                             title="詳細"
                             headingColor={currentBgThemeColor(fieldValues.theme_category)}
-                            isHiddenForPublic={isHiddenDetailsForPublic}
+                            isHiddenForPublic={detailsVis.isHiddenForPublic}
                         >
                             <p className={`${profilePStyle} whitespace-pre-wrap`}>
                                 {fieldValues.details}

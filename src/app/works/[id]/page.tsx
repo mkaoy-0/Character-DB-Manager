@@ -18,6 +18,8 @@ import { formatDateTime } from "@/app/utils/dateUtils";
 import FloatingActionBar from '@/app/components/FloatingActionBar';
 import { useAuth } from "@/hooks/useAuth";
 import AuthTopBar from "@/components/AuthTopBar";
+import { getPageVisibility, getSectionVisibility, hasNonEmptyText } from "@/app/utils/visibilityUtils";
+import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlockScreen";
 
 function _ShowWorkDetail() {
     const router = useRouter();
@@ -54,6 +56,9 @@ function _ShowWorkDetail() {
     };
 
 
+    // ==============================
+    // メニューボタン
+    // ==============================
     const floatingActionItems = useMemo(() => {
         const items = [];
 
@@ -87,16 +92,33 @@ function _ShowWorkDetail() {
         return items;
     }, [isAdmin, router]);
 
+
+    // ==============================
+    // 公開非公開
+    // ==============================
+    const overviewVis = getSectionVisibility(
+        hasNonEmptyText(fieldValues.overview),
+        fieldValues.show_overview,
+        isAdmin
+    );
+
+    const detailsVis = getSectionVisibility(
+        hasNonEmptyText(fieldValues.details),
+        fieldValues.show_details,
+        isAdmin
+    );
+
+    // あらすじは未入力でも枠を出すので第1引数を true にする
+    const synopsisText = hasNonEmptyText(fieldValues.synopsis) ? fieldValues.synopsis : "-";
+    const synopsisVis = getSectionVisibility(true, fieldValues.show_synopsis, isAdmin);
+
+    // 作品全体の公開状態
+    const pageVis = getPageVisibility(fieldValues.show_work, isAdmin);
+
     // ==============================
     // スマホ・PC共通パーツ
     // ==============================
     // タイトル・ふりがな・発足日
-
-    // 作品全体の公開状態（false のときは管理者のみ閲覧可能）
-    const isWorkHidden = fieldValues.show_work === false;
-    const isHiddenWorkForPublic = isWorkHidden && isAdmin;
-
-
     const titlePart = (
         <div className="flex flex-col gap-2.5 ml-2">
             <div className="flex items-stretch gap-3">
@@ -123,18 +145,12 @@ function _ShowWorkDetail() {
     );
 
     // あらすじ（未入力時は「-」。非表示設定でも isAdmin なら表示）
-    const synopsisText = fieldValues.synopsis && fieldValues.synopsis.trim() !== ""
-        ? fieldValues.synopsis
-        : "-";
-    const hasSynopsis = Boolean(fieldValues.show_synopsis) || isAdmin;
-    const isHiddenSynopsisForPublic = !fieldValues.show_synopsis && isAdmin;
-
-    const synopsisPart = hasSynopsis ? (
+    const synopsisPart = synopsisVis.isVisible ? (
         <AccordionSection
             title="あらすじ"
             headingColor="#303338"
             openOnDesktop={true}
-            isHiddenForPublic={isHiddenSynopsisForPublic}
+            isHiddenForPublic={synopsisVis.isHiddenForPublic}
         >
             <p className={`${profilePStyle} whitespace-pre-wrap`}>
                 {synopsisText}
@@ -176,49 +192,14 @@ function _ShowWorkDetail() {
         (item) => item.term.trim() !== "" || item.description.trim() !== ""
     );
 
-    // 概要（中身があれば表示。非表示設定でも isAdmin なら表示）
-    const hasOverviewText = Boolean(fieldValues.overview && fieldValues.overview.trim() !== "");
-    const hasOverview = hasOverviewText && (Boolean(fieldValues.show_overview) || isAdmin);
-    const isHiddenOverviewForPublic = hasOverviewText && !fieldValues.show_overview && isAdmin;
-
-    // 詳細（中身があれば表示。非表示設定でも isAdmin なら表示）
-    const hasDetailsText = Boolean(fieldValues.details && fieldValues.details.trim() !== "");
-    const hasDetails = hasDetailsText && (Boolean(fieldValues.show_details) || isAdmin);
-    const isHiddenDetailsForPublic = hasDetailsText && !fieldValues.show_details && isAdmin;
-
-
-
     // ===============================
     if (isLoading) {
         return <LoadingScreen message="作品データを読み込み中..." />;
     }
 
     // 非公開作品かつ管理者でない場合はブロック表示
-    if (isWorkHidden && !isAdmin) {
-        return (
-            <div className="relative min-h-screen w-full bg-white text-black">
-                <div className="absolute top-10 right-6 md:right-6 z-20">
-                    <AuthTopBar />
-                </div>
-                <main className="min-h-screen flex items-center justify-center px-4">
-                    <div className="max-w-md w-full bg-slate-50 rounded-3xl p-8 text-center shadow-sm border border-slate-200">
-                        <p className="text-lg font-medium text-slate-800">
-                            この作品は現在非公開です
-                        </p>
-                        <p className="mt-2 text-sm text-slate-500">
-                            公開設定がオフになっているため、閲覧できません。
-                        </p>
-                        <button
-                            type="button"
-                            onClick={BackToWorksPage}
-                            className="mt-6 inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition-colors cursor-pointer"
-                        >
-                            作品一覧へ戻る
-                        </button>
-                    </div>
-                </main>
-            </div>
-        );
+    if (pageVis.shouldBlock) {
+        return <PrivateBlockScreen str="作品" backToPage={BackToWorksPage} />;
     }
 
     return (
@@ -230,10 +211,8 @@ function _ShowWorkDetail() {
                 {/* 全体を包む1つのカードブロック */}
                 <div className="max-w-5xl mx-auto bg-slate-50/90 backdrop-blur-md rounded-3xl p-6 md:p-12 pb-6">
                     {/* 非公開作品にのみ表示 */}
-                    {isHiddenWorkForPublic && (
-                        <div className="mb-6 px-4 py-2.5 md:py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium flex items-center justify-between">
-                            <span>管理者のみ表示中：この作品は現在非公開に設定されています。</span>
-                        </div>
+                    {pageVis.isHiddenForPublic && (
+                        <PrivateBanner />
                     )}
                     {/* ============================== */}
                     {/* 第一セット：スマホ用レイアウト（縦並び） */}
@@ -260,11 +239,11 @@ function _ShowWorkDetail() {
                     {/* ============================== */}
                     {/* 概要（空なら見出しごと非表示。非表示設定でも isAdmin なら表示） */}
                     {/* ============================== */}
-                    {hasOverview && (
+                    {overviewVis.isVisible && (
                         <AccordionSection
                             title="概要"
                             headingColor="#303338"
-                            isHiddenForPublic={isHiddenOverviewForPublic}
+                            isHiddenForPublic={overviewVis.isHiddenForPublic}
                             iconType="arrow"
                         >
                             <p className={`${profilePStyle} whitespace-pre-wrap`}>
@@ -276,11 +255,11 @@ function _ShowWorkDetail() {
                     {/* ============================== */}
                     {/* 詳細（空なら見出しごと非表示。非表示設定でも isAdmin なら表示） */}
                     {/* ============================== */}
-                    {hasDetails && (
+                    {detailsVis.isVisible && (
                         <AccordionSection
                             title="詳細"
                             headingColor="#303338"
-                            isHiddenForPublic={isHiddenDetailsForPublic}
+                            isHiddenForPublic={detailsVis.isHiddenForPublic}
                             iconType="arrow"
                         >
                             <p className={`${profilePStyle} whitespace-pre-wrap`}>
