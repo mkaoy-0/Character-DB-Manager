@@ -19,14 +19,14 @@ export const WORK_SEARCH_TARGET_OPTIONS: WorkSearchTargetOption[] = [
     { value: "title", label: "作品名" },
     { value: "glossary", label: "用語" },
     { value: "character", label: "登場キャラ" },
-    { value: "release_date", label: "リリース日 / 発足日" },
+    { value: "release_date", label: "発足日" },
 ];
 
 const SEARCH_TARGET_LABEL_MAP: Record<WorkSearchTarget, string> = {
     title: "作品名",
     glossary: "用語",
     character: "登場キャラ",
-    release_date: "リリース日 / 発足日",
+    release_date: "発足日",
 };
 
 export function getWorkSearchTargetLabel(target: WorkSearchTarget): string {
