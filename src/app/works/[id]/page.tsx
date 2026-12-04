@@ -21,6 +21,9 @@ import AuthTopBar from "@/components/AuthTopBar";
 import { getPageVisibility, getSectionVisibility, hasNonEmptyText } from "@/app/utils/visibilityUtils";
 import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlockScreen";
 
+// 色
+const themeColor = "#303338";
+
 function ShowWorkDetailMethod() {
     const router = useRouter();
     const { isAdmin } = useAuth();
@@ -123,7 +126,7 @@ function ShowWorkDetailMethod() {
         <div className="flex flex-col gap-2.5 ml-2">
             <div className="flex items-stretch gap-3">
                 {squareDecoration('w-3.5', {
-                    backgroundColor: '#303338'
+                    backgroundColor: themeColor
                 })}
                 <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
                     <p className={`${profilePStyle} font-medium text-2xl text-slate-800`}>
@@ -148,7 +151,7 @@ function ShowWorkDetailMethod() {
     const synopsisPart = synopsisVis.isVisible ? (
         <AccordionSection
             title="あらすじ"
-            headingColor="#303338"
+            headingColor={themeColor}
             openOnDesktop={true}
             isHiddenForPublic={synopsisVis.isHiddenForPublic}
         >
@@ -242,7 +245,7 @@ function ShowWorkDetailMethod() {
                     {overviewVis.isVisible && (
                         <AccordionSection
                             title="概要"
-                            headingColor="#303338"
+                            headingColor={themeColor}
                             isHiddenForPublic={overviewVis.isHiddenForPublic}
                             iconType="arrow"
                         >
@@ -258,7 +261,7 @@ function ShowWorkDetailMethod() {
                     {detailsVis.isVisible && (
                         <AccordionSection
                             title="詳細"
-                            headingColor="#303338"
+                            headingColor={themeColor}
                             isHiddenForPublic={detailsVis.isHiddenForPublic}
                             iconType="arrow"
                         >
@@ -274,7 +277,7 @@ function ShowWorkDetailMethod() {
                     {hasValidGlossary && (
                         <div className="mt-8">
                             {headingStyle('用語・設定', undefined, {
-                                backgroundColor: '#303338'
+                                backgroundColor: themeColor
                             })}
                             <GlossaryAccordion glossaryList={glossaryList} />
                         </div>
@@ -285,7 +288,7 @@ function ShowWorkDetailMethod() {
                     {/* ============================== */}
                     <div className="mt-8">
                         {headingStyle('登場キャラクター', undefined, {
-                            backgroundColor: '#303338'
+                            backgroundColor: themeColor
                         })}
                         <div className="mt-4 ml-4">
                             <WorkCharacterSection
@@ -306,7 +309,7 @@ function ShowWorkDetailMethod() {
                     {image_urls.length > 1 && (
                         <div className="mt-8">
                             {headingStyle('ギャラリー', undefined, {
-                                backgroundColor: '#303338'
+                                backgroundColor: themeColor
                             })}
                             <div className="mt-4 ml-6">
                                 <ImageGallery

@@ -5,12 +5,13 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useImageUpload, useImageCropper } from '@/app/hooks/useImageUpload';
-import ImageCropModal from '@/app/components/ImageCropModal';
+import ImageCropModal, { CropStyleConfig } from '@/app/components/ImageCropModal';
 import ConfirmModal from '@/app/components/ConfirmModal';
 
 interface LogoUploaderProps {
     imageUrl?: string | null;
     readonly?: boolean;
+    cropStyle?: CropStyleConfig;
     onImageChange?: (url: string | null) => void;
     className?: string;
 }
@@ -18,6 +19,7 @@ interface LogoUploaderProps {
 export default function LogoUploader({
     imageUrl,
     readonly = false,
+    cropStyle,
     onImageChange,
     className = "w-full h-full rounded-xl border border-gray-200 shadow-sm bg-slate-50"
 }: LogoUploaderProps) {
@@ -150,6 +152,7 @@ export default function LogoUploader({
                 isSubmitting={isCropping}
                 onConfirm={confirmCrop}
                 onCancel={closeCropper}
+                cropStyle={cropStyle}
             />
 
             {/* 削除確認モーダル */}

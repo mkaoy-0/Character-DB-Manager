@@ -27,6 +27,9 @@ import { renderDisplaySwitch } from "@/app/components/RenderDisplaySwitch";
 import { useDeleteEntity } from "@/app/hooks/useDeleteEntity";
 import AdminGuard from "@/components/AdminGuard";
 
+// 色
+const themeColor = "#303338"; // slate-800
+const themeTextColor = "#ffffff"; // 白
 // 保存確認モーダルの「保存して戻る」ボタンのスタイル（後からここだけ変更可能）
 const SAVE_AND_LEAVE_BUTTON_STYLE = "bg-slate-800 text-white";
 
@@ -292,7 +295,7 @@ function CreateWorkForm() {
     const titlePart = (
         <div className="flex items-stretch gap-3 ml-2">
             {squareDecoration('w-3.5', {
-                backgroundColor: '#303338'
+                backgroundColor: themeColor
             })}
             <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
                 <p className={`${profilePStyle} font-medium text-2xl text-slate-800`}>
@@ -315,7 +318,9 @@ function CreateWorkForm() {
     const synopsisPart = (
         <div className="ml-2">
             <div className="flex flex-wrap items-center gap-2">
-                {headingStyle('あらすじ')}
+                {headingStyle('あらすじ', undefined, {
+                    backgroundColor: themeColor
+                })}
                 {renderDisplaySwitch({
                     name: "show_synopsis",
                     checked: fieldValues.show_synopsis,
@@ -339,6 +344,10 @@ function CreateWorkForm() {
                         } as unknown as React.ChangeEvent<HTMLInputElement>);
                     }}
                     className="w-full h-full overflow-hidden"
+                    cropStyle={{
+                        accentColor: themeColor,
+                        textColor: themeTextColor
+                    }}
                 />
             </div>
         </div>
@@ -347,7 +356,9 @@ function CreateWorkForm() {
     // 作品情報
     const workInfoPart = (
         <div>
-            {headingStyle('作品情報')}
+            {headingStyle('作品情報', undefined, {
+                backgroundColor: themeColor
+            })}
             <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-5 mt-4">
                 <div className={`${profileBlockStyle} max-w-none w-full md:col-span-2`}>
                     {renderTextArea({ label: 'タイトル', name: 'title', placeholder: 'タイトルを入力' })}
@@ -404,7 +415,9 @@ function CreateWorkForm() {
 
                         <div className="mt-8">
                             <div className="flex flex-wrap items-center gap-2">
-                                {headingStyle('概要')}
+                                {headingStyle('概要', undefined, {
+                                    backgroundColor: themeColor
+                                })}
                                 {renderDisplaySwitch({
                                     name: "show_overview",
                                     checked: fieldValues.show_overview,
@@ -421,7 +434,9 @@ function CreateWorkForm() {
                         {/* ============================== */}
                         <div className="mt-8">
                             <div className="flex flex-wrap items-center gap-2">
-                                {headingStyle('詳細')}
+                                {headingStyle('詳細', undefined, {
+                                    backgroundColor: themeColor
+                                })}
                                 {renderDisplaySwitch({
                                     name: "show_details",
                                     checked: fieldValues.show_details,
@@ -438,7 +453,9 @@ function CreateWorkForm() {
                         {/* ============================== */}
                         <div className="mt-8">
                             <div className="flex items-center gap-6 mb-2">
-                                {headingStyle('用語・設定')}
+                                {headingStyle('用語・設定', undefined, {
+                                    backgroundColor: themeColor
+                                })}
                                 <button
                                     type="button"
                                     onClick={handleAddGlossaryRow}
@@ -510,7 +527,9 @@ function CreateWorkForm() {
                         {/* 第五セット：登場キャラクター */}
                         {/* ============================== */}
                         <div className="mt-8">
-                            {headingStyle('登場キャラクター')}
+                            {headingStyle('登場キャラクター', undefined, {
+                                backgroundColor: themeColor
+                            })}
 
                             <div className="mt-4 ml-4">
                                 <WorkCharacterSection
@@ -527,12 +546,18 @@ function CreateWorkForm() {
 
                         {/* 画像 */}
                         <div className="mt-8">
-                            {headingStyle('画像')}
+                            {headingStyle('画像', undefined, {
+                                backgroundColor: themeColor
+                            })}
                             <div className="mt-4 ml-6">
                                 <ImageGallery
                                     initialUrls={image_urls}
                                     onImagesChange={(newUrls) => setImage_urls(newUrls)}
                                     itemClassName="w-32 h-32"
+                                    cropStyle={{
+                                        accentColor: themeColor,
+                                        textColor: themeTextColor
+                                    }}
                                 />
                             </div>
                         </div>

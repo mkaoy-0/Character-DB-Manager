@@ -5,7 +5,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useImageUpload, useImageCropper } from '@/app/hooks/useImageUpload';
-import ImageCropModal from '@/app/components/ImageCropModal';
+import ImageCropModal, { CropStyleConfig } from '@/app/components/ImageCropModal';
 import ConfirmModal from '@/app/components/ConfirmModal';
 
 interface ImageGalleryProps {
@@ -14,6 +14,7 @@ interface ImageGalleryProps {
     readonly?: boolean;
     onImagesChange?: (urls: string[]) => void;
     itemClassName?: string;
+    cropStyle?: CropStyleConfig;
 }
 
 export default function ImageGallery({
@@ -21,7 +22,8 @@ export default function ImageGallery({
     initialUrls = [],
     readonly = false,
     onImagesChange,
-    itemClassName = "w-32 h-32 rounded-xl border border-gray-200 shadow-sm bg-white overflow-hidden"
+    itemClassName = "w-32 h-32 rounded-xl border border-gray-200 shadow-sm bg-white overflow-hidden",
+    cropStyle,
 }: ImageGalleryProps) {
     const safeInitialUrls = Array.isArray(initialUrls) ? initialUrls : [];
     const [image_urls, setImage_urls] = React.useState<string[]>(safeInitialUrls);
@@ -172,9 +174,8 @@ export default function ImageGallery({
                     return (
                         <div
                             key={index}
-                            className={`relative rounded-xl overflow-hidden border shadow-sm group shrink-0 bg-white flex flex-col ${itemClassName} ${
-                                isMain ? 'border-indigo-500 ring-2 ring-indigo-500/20 ring-offset-1' : 'border-gray-200'
-                            }`}
+                            className={`relative rounded-xl overflow-hidden border shadow-sm group shrink-0 bg-white flex flex-col ${itemClassName} ${isMain ? 'border-indigo-500 ring-2 ring-indigo-500/20 ring-offset-1' : 'border-gray-200'
+                                }`}
                         >
                             <div className="relative flex-1 overflow-hidden">
                                 <img src={url} alt={isMain ? 'メイン画像' : `サブ画像 ${index}`} className="w-full h-full object-cover" />
@@ -250,6 +251,7 @@ export default function ImageGallery({
                     closeCropper();
                     setEditingIndex(null);
                 }}
+                cropStyle={cropStyle}
             />
 
             {/* 削除確認モーダル */}

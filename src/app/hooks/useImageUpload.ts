@@ -1,8 +1,14 @@
 // src/app/hooks/useImageUpload.ts
 
 import { useState, useCallback } from 'react';
-import type { Area } from 'react-easy-crop';
 import { supabase } from '@/lib/supabase';
+
+export interface CropPixelRect {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
 
 // Supabaseへのアップロード本体
 export async function uploadImageToSupabase(file: File): Promise<string> {
@@ -116,6 +122,25 @@ export async function deleteImagesFromSupabase(urlsOrPaths: string | string[]): 
     }
 }
 
+// 初期URL群と現在URL群を比較し、外れたURLを抽出する
+export function getRemovedImageUrls(
+    initialUrls: (string | null | undefined)[],
+    currentUrls: (string | null | undefined)[]
+): string[] {
+    const currentSet = new Set(
+        currentUrls.filter((u): u is string => typeof u === 'string' && u.length > 0)
+    );
+
+    const removedSet = new Set<string>();
+    for (const url of initialUrls) {
+        if (typeof url === 'string' && url.length > 0 && !currentSet.has(url)) {
+            removedSet.add(url);
+        }
+    }
+
+    return Array.from(removedSet);
+}
+
 // ==========================================
 // トリミング共通処理（Canvas切り抜き ＋ Supabaseアップロード）
 // ==========================================
@@ -143,34 +168,28 @@ function loadImageElement(source: string | File): Promise<{ img: HTMLImageElemen
 
 export async function cropImageToFile(
     source: string | File,
-    croppedAreaPixels: Area,
+    cropRect: CropPixelRect,
     mimeType = 'image/png'
 ): Promise<File> {
     const { img, revokeUrl } = await loadImageElement(source);
 
     try {
+        // 元画像サイズ内に安全にクランプ
+        const sx = Math.max(0, Math.min(img.naturalWidth - 1, Math.round(cropRect.x)));
+        const sy = Math.max(0, Math.min(img.naturalHeight - 1, Math.round(cropRect.y)));
+        const sw = Math.max(1, Math.min(img.naturalWidth - sx, Math.round(cropRect.width)));
+        const sh = Math.max(1, Math.min(img.naturalHeight - sy, Math.round(cropRect.height)));
+
         const canvas = document.createElement('canvas');
-        const width = Math.max(1, Math.round(croppedAreaPixels.width));
-        const height = Math.max(1, Math.round(croppedAreaPixels.height));
-        canvas.width = width;
-        canvas.height = height;
+        canvas.width = sw;
+        canvas.height = sh;
 
         const ctx = canvas.getContext('2d');
         if (!ctx) {
             throw new Error('Canvasコンテキストの取得に失敗しました');
         }
 
-        ctx.drawImage(
-            img,
-            croppedAreaPixels.x,
-            croppedAreaPixels.y,
-            croppedAreaPixels.width,
-            croppedAreaPixels.height,
-            0,
-            0,
-            width,
-            height
-        );
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
 
         const ext = mimeType === 'image/jpeg' ? 'jpg' : mimeType === 'image/webp' ? 'webp' : 'png';
 
@@ -179,7 +198,7 @@ export async function cropImageToFile(
                 if (result) {
                     resolve(result);
                 } else {
-                    reject(new Error('切り抜き画像の生成に失敗しました（CORS設定を確認してください）'));
+                    reject(new Error('切り抜き画像の生成に失敗しました'));
                 }
             }, mimeType);
         });
@@ -192,9 +211,9 @@ export async function cropImageToFile(
 
 export async function uploadCroppedImageToSupabase(
     source: string | File,
-    croppedAreaPixels: Area
+    cropRect: CropPixelRect
 ): Promise<string> {
-    const file = await cropImageToFile(source, croppedAreaPixels, 'image/png');
+    const file = await cropImageToFile(source, cropRect, 'image/png');
     return uploadImageToSupabase(file);
 }
 
@@ -220,11 +239,11 @@ export function useImageCropper(onCroppedUploaded: (newUrl: string) => void) {
     }, [cropTargetSrc]);
 
     const confirmCrop = useCallback(
-        async (croppedAreaPixels: Area) => {
+        async (cropRect: CropPixelRect) => {
             if (!cropTargetSrc) return;
             try {
                 setIsCropping(true);
-                const newUrl = await uploadCroppedImageToSupabase(cropTargetSrc, croppedAreaPixels);
+                const newUrl = await uploadCroppedImageToSupabase(cropTargetSrc, cropRect);
                 closeCropper();
                 onCroppedUploaded(newUrl);
             } catch (error: any) {
@@ -243,25 +262,4 @@ export function useImageCropper(onCroppedUploaded: (newUrl: string) => void) {
         closeCropper,
         confirmCrop,
     };
-}
-
-// =========================================
-// ロード時と保存時のURL差分を抽出(削除対象のURL取得用）)
-// =========================================
-export function getRemovedImageUrls(
-    initialUrls: (string | null | undefined)[],
-    currentUrls: (string | null | undefined)[]
-): string[] {
-    const currentSet = new Set(
-        currentUrls.filter((u): u is string => typeof u === 'string' && u.length > 0)
-    );
-
-    const removedSet = new Set<string>();
-    for (const url of initialUrls) {
-        if (typeof url === 'string' && url.length > 0 && !currentSet.has(url)) {
-            removedSet.add(url);
-        }
-    }
-
-    return Array.from(removedSet);
 }

@@ -4,11 +4,12 @@ import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useImageCropper, useImageUpload } from '@/app/hooks/useImageUpload';
 import ConfirmModal from '../../components/ConfirmModal';
-import ImageCropModal from '@/app/components/ImageCropModal';
+import ImageCropModal, { CropStyleConfig } from '@/app/components/ImageCropModal';
 
 interface FullbodyUploaderProps {
     imageUrl?: string | null;
     readonly?: boolean;
+    cropStyle?: CropStyleConfig;
     onImageChange?: (url: string | null) => void;
     className?: string;
 }
@@ -16,6 +17,7 @@ interface FullbodyUploaderProps {
 export default function FullbodyUploader({
     imageUrl,
     readonly = false,
+    cropStyle,
     onImageChange,
     className = "w-full h-full rounded-xl border border-gray-200 shadow-sm bg-slate-50"
 }: FullbodyUploaderProps) {
@@ -150,6 +152,7 @@ export default function FullbodyUploader({
                 isSubmitting={isCropping}
                 onConfirm={confirmCrop}
                 onCancel={closeCropper}
+                cropStyle={cropStyle}
             />
 
             {/* 削除確認モーダル */}

@@ -383,6 +383,10 @@ function CreateCharaForm() {
                         } as unknown as React.ChangeEvent<HTMLInputElement>);
                     }}
                     className="w-full h-full overflow-hidden"
+                    cropStyle={{
+                        accentColor: activeThemeColor,
+                        textColor: activeTextColor
+                    }}
                 />
             </div>
         </div>
@@ -739,6 +743,10 @@ function CreateCharaForm() {
                                     initialUrls={image_urls}
                                     onImagesChange={(newUrls: string[]) => setImage_urls(newUrls)}
                                     itemClassName="w-32 h-32"
+                                    cropStyle={{
+                                        accentColor: activeThemeColor,
+                                        textColor: activeTextColor
+                                    }}
                                 />
                             </div>
                         </div>
