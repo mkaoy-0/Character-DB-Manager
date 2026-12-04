@@ -4,22 +4,24 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+    ALL_FIELD_SEARCH_TARGETS,
+    EVERY_SEARCH_TARGETS,
     FIELD_SEARCH_TARGET_OPTIONS,
     INITIAL_SEARCH_SELECTION,
+    OPTIONAL_SEARCH_TARGET_OPTIONS,
+    OPTIONAL_SEARCH_TARGETS,
     RELATIONSHIP_SEARCH_TARGET_OPTIONS,
+    RELATIONSHIP_SEARCH_TARGETS,
+    resolveEffectiveSearchTargets,
     SearchSelectionState,
     SearchTarget,
 } from "../utils/searchUtils";
-import { CHARACTER_UI_COLORS as UI } from "../../components/StyleDesign";
-
-const RELATIONSHIP_TARGETS: SearchTarget[] = [
-    "relationship_target",
-    "relationship_name",
-];
-
-function isRelationshipTarget(target: SearchTarget): boolean {
-    return target === "relationship_target" || target === "relationship_name";
-}
+import {
+    SelectionActionBar,
+    TargetAccordionGroup,
+    TargetCheckbox,
+} from "@/app/components/SearchTargetControls";
+import { CHARACTER_UI_COLORS as UI } from "@/app/components/StyleDesign";
 
 type SearchTargetModalProps = {
     isOpen: boolean;
@@ -35,7 +37,6 @@ export default function SearchTargetModal({
     setSearchSelection,
 }: SearchTargetModalProps) {
     const [mounted, setMounted] = useState(false);
-    const [isRelationshipOpen, setIsRelationshipOpen] = useState(false);
 
     useEffect(() => {
         setMounted(true);
@@ -52,25 +53,59 @@ export default function SearchTargetModal({
         };
     }, [isOpen]);
 
-    const handleSelectAll = () => {
-        setSearchSelection((prev) => {
-            const selectedRelTargets = prev.targets.filter(isRelationshipTarget);
-            if (prev.isAll && selectedRelTargets.length > 0) {
-                return {
-                    isAll: false,
-                    targets: selectedRelTargets,
-                };
-            }
-            return INITIAL_SEARCH_SELECTION;
+    const effectiveTargets = resolveEffectiveSearchTargets(searchSelection);
+
+    const isEveryTargetSelected = EVERY_SEARCH_TARGETS.every((t) =>
+        effectiveTargets.includes(t)
+    );
+
+    const isInitialDefault =
+        searchSelection.isAll && searchSelection.targets.length === 0;
+
+    /** 右上「全選択」：関係性・オプションを含む文字通りの全19項目を選択 */
+    const handleSelectEveryTarget = () => {
+        setSearchSelection({
+            isAll: false,
+            targets: [...EVERY_SEARCH_TARGETS],
         });
     };
 
+    /** 右上「解除」：初期状態（既存10項目のみ＝isAll: true）に戻す */
+    const handleResetToDefault = () => {
+        setSearchSelection(INITIAL_SEARCH_SELECTION);
+    };
+
+    /** 「すべて」行：既存10項目のみオン／オフ切替（追加選択中の関係性・オプションは維持） */
+    const handleToggleAllBasicFields = () => {
+        setSearchSelection((prev) => {
+            const extraTargets = prev.targets.filter(
+                (t) => !(ALL_FIELD_SEARCH_TARGETS as SearchTarget[]).includes(t)
+            );
+
+            if (prev.isAll) {
+                if (extraTargets.length > 0) {
+                    return {
+                        isAll: false,
+                        targets: extraTargets,
+                    };
+                }
+                return INITIAL_SEARCH_SELECTION;
+            }
+
+            return {
+                isAll: true,
+                targets: extraTargets,
+            };
+        });
+    };
+
+    /** 通常10項目の個別トグル */
     const handleToggleFieldTarget = (target: SearchTarget) => {
         setSearchSelection((prev) => {
             if (prev.isAll) {
                 return {
                     isAll: false,
-                    targets: [target],
+                    targets: Array.from(new Set([...prev.targets, target])),
                 };
             }
 
@@ -90,11 +125,12 @@ export default function SearchTargetModal({
         });
     };
 
-    const handleToggleRelationshipChild = (target: SearchTarget) => {
+    /** 関係性・オプションの個別トグル */
+    const handleToggleExtraTarget = (target: SearchTarget) => {
         setSearchSelection((prev) => {
             if (prev.isAll) {
-                const existsInAll = prev.targets.includes(target);
-                const nextTargets = existsInAll
+                const exists = prev.targets.includes(target);
+                const nextTargets = exists
                     ? prev.targets.filter((t) => t !== target)
                     : Array.from(new Set([...prev.targets, target]));
 
@@ -120,26 +156,20 @@ export default function SearchTargetModal({
         });
     };
 
-    const handleToggleRelationshipGroup = () => {
-        const currentRelTargets = searchSelection.targets.filter(isRelationshipTarget);
-        const hasBoth = RELATIONSHIP_TARGETS.every((t) => currentRelTargets.includes(t));
-
+    /** アコーディオングループ一括トグル（関係性4項目 / オプション5項目） */
+    const handleToggleGroup = (groupTargets: SearchTarget[]) => {
         setSearchSelection((prev) => {
-            if (prev.isAll) {
-                const allRelSelected = RELATIONSHIP_TARGETS.every((t) => prev.targets.includes(t));
-                const nextTargets = allRelSelected
-                    ? prev.targets.filter((t) => !RELATIONSHIP_TARGETS.includes(t))
-                    : Array.from(new Set([...prev.targets, ...RELATIONSHIP_TARGETS]));
+            const hasAllInGroup = groupTargets.every((t) => prev.targets.includes(t));
+            const nextTargets = hasAllInGroup
+                ? prev.targets.filter((t) => !groupTargets.includes(t))
+                : Array.from(new Set([...prev.targets, ...groupTargets]));
 
+            if (prev.isAll) {
                 return {
                     isAll: true,
                     targets: nextTargets,
                 };
             }
-
-            const nextTargets = hasBoth
-                ? prev.targets.filter((t) => !RELATIONSHIP_TARGETS.includes(t))
-                : Array.from(new Set([...prev.targets, ...RELATIONSHIP_TARGETS]));
 
             if (nextTargets.length === 0) {
                 return INITIAL_SEARCH_SELECTION;
@@ -150,13 +180,7 @@ export default function SearchTargetModal({
                 targets: nextTargets,
             };
         });
-
-        setIsRelationshipOpen(true);
     };
-
-    const selectedRelCount = RELATIONSHIP_SEARCH_TARGET_OPTIONS.filter((opt) =>
-        searchSelection.targets.includes(opt.value)
-    ).length;
 
     if (!isOpen || !mounted) return null;
 
@@ -174,40 +198,47 @@ export default function SearchTargetModal({
                     <button
                         type="button"
                         onClick={onClose}
-                        className={`${UI.textMuted} hover:text-black text-sm px-2 py-1 rounded-lg ${UI.hoverLight} transition`}
+                        className={`${UI.textMuted} hover:text-black text-sm px-2 py-1 rounded-lg ${UI.hoverLight} transition cursor-pointer`}
                     >
                         ✕
                     </button>
                 </div>
 
-                <div className="p-4 overflow-y-auto space-y-2 text-sm">
-                    {/* 「すべて」行 */}
+                <SelectionActionBar
+                    countText={`選択中: ${effectiveTargets.length}件`}
+                    onSelectAll={handleSelectEveryTarget}
+                    onClearAll={handleResetToDefault}
+                    selectAllDisabled={isEveryTargetSelected}
+                    clearAllDisabled={isInitialDefault}
+                />
+
+                <div className="p-4 pt-2 overflow-y-auto space-y-2 text-sm">
+                    {/* 「すべて」行（既存10項目のみ） */}
                     <button
                         type="button"
-                        onClick={handleSelectAll}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition ${
+                        onClick={handleToggleAllBasicFields}
+                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition cursor-pointer ${
                             searchSelection.isAll
                                 ? `border ${UI.selectedCardBorder} ${UI.selectedRowSoft}`
                                 : `${UI.hoverSoft}`
                         }`}
                     >
-                        <span
-                            className={`w-4 h-4 rounded flex items-center justify-center text-xs shrink-0 ${
-                                searchSelection.isAll
-                                    ? `${UI.accentBg} text-white`
-                                    : `${UI.uncheckedStrongBox}`
-                            }`}
-                        >
-                            {searchSelection.isAll ? "✓" : ""}
-                        </span>
+                        <TargetCheckbox
+                            state={searchSelection.isAll ? "checked" : "unchecked"}
+                            strongUnchecked
+                        />
                         <span>すべて</span>
-                        <span className={`text-[11px] ${UI.textMuted} ml-auto`}>関係性を除く全項目</span>
+                        <span className={`text-[11px] ${UI.textMuted} ml-auto`}>
+                            基本10項目
+                        </span>
                     </button>
 
+                    {/* 基本10項目リスト */}
                     <div className={`border-t ${UI.borderSoft} pt-2 space-y-1`}>
                         {FIELD_SEARCH_TARGET_OPTIONS.map((option) => {
                             const isDirectSelected =
-                                !searchSelection.isAll && searchSelection.targets.includes(option.value);
+                                !searchSelection.isAll &&
+                                searchSelection.targets.includes(option.value);
                             const isIncludedByAll = searchSelection.isAll;
 
                             return (
@@ -215,7 +246,7 @@ export default function SearchTargetModal({
                                     key={option.value}
                                     type="button"
                                     onClick={() => handleToggleFieldTarget(option.value)}
-                                    className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-left transition ${
+                                    className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
                                         isDirectSelected
                                             ? `${UI.textPrimary} ${UI.hoverSoft}`
                                             : isIncludedByAll
@@ -223,90 +254,50 @@ export default function SearchTargetModal({
                                             : `text-gray-600 ${UI.hoverSoft}`
                                     }`}
                                 >
-                                    {isDirectSelected ? (
-                                        <span className={`w-4 h-4 rounded ${UI.accentBg} text-white flex items-center justify-center text-xs shrink-0`}>
-                                            ✓
-                                        </span>
-                                    ) : isIncludedByAll ? (
-                                        <span className={`w-4 h-4 flex items-center justify-center ${UI.accentDot} font-bold text-sm shrink-0`}>
-                                            ・
-                                        </span>
-                                    ) : (
-                                        <span className={`w-4 h-4 rounded ${UI.uncheckedBox} shrink-0`} />
-                                    )}
+                                    <TargetCheckbox
+                                        state={
+                                            isDirectSelected
+                                                ? "checked"
+                                                : isIncludedByAll
+                                                ? "included"
+                                                : "unchecked"
+                                        }
+                                    />
                                     <span>{option.label}</span>
                                 </button>
                             );
                         })}
                     </div>
 
-                    {/* 「関係性」アコーディオン */}
-                    <div className={`border-t ${UI.borderSubtle} pt-2`}>
-                        <div className={`flex items-center justify-between px-3 py-1.5 rounded-lg ${UI.hoverSoft}`}>
-                            <button
-                                type="button"
-                                onClick={handleToggleRelationshipGroup}
-                                className="flex items-center gap-2.5 text-left flex-1"
-                            >
-                                <span
-                                    className={`w-4 h-4 rounded flex items-center justify-center text-xs shrink-0 ${
-                                        selectedRelCount === 2
-                                            ? `${UI.accentBg} text-white`
-                                            : selectedRelCount === 1
-                                            ? UI.partialCheckBox
-                                            : UI.uncheckedBox
-                                    }`}
-                                >
-                                    {selectedRelCount === 2 ? "✓" : selectedRelCount === 1 ? "−" : ""}
-                                </span>
-                                <span className="font-medium">関係性</span>
-                            </button>
+                    {/* 「関係性」アコーディオン（4項目） */}
+                    <TargetAccordionGroup<SearchTarget>
+                        title="関係性"
+                        options={RELATIONSHIP_SEARCH_TARGET_OPTIONS}
+                        selectedValues={searchSelection.targets}
+                        onToggleSubItem={handleToggleExtraTarget}
+                        onToggleGroup={() =>
+                            handleToggleGroup(RELATIONSHIP_SEARCH_TARGETS)
+                        }
+                    />
 
-                            <button
-                                type="button"
-                                onClick={() => setIsRelationshipOpen((prev) => !prev)}
-                                className={`text-xs ${UI.textMuted} hover:text-black px-2 py-1`}
-                                aria-expanded={isRelationshipOpen}
-                            >
-                                {isRelationshipOpen ? "閉じる ▲" : "開く ▼"}
-                            </button>
-                        </div>
-
-                        {isRelationshipOpen && (
-                            <div className={`pl-7 pr-3 py-1 space-y-1 ${UI.surfaceAccordion} rounded-lg mt-1`}>
-                                {RELATIONSHIP_SEARCH_TARGET_OPTIONS.map((subOpt) => {
-                                    const isSubSelected = searchSelection.targets.includes(subOpt.value);
-
-                                    return (
-                                        <button
-                                            key={subOpt.value}
-                                            type="button"
-                                            onClick={() => handleToggleRelationshipChild(subOpt.value)}
-                                            className={`w-full flex items-center gap-2.5 px-2 py-1.5 rounded text-left ${UI.hoverLight} transition`}
-                                        >
-                                            <span
-                                                className={`w-4 h-4 rounded flex items-center justify-center text-xs shrink-0 ${
-                                                    isSubSelected
-                                                        ? `${UI.accentBg} text-white`
-                                                        : UI.uncheckedBox
-                                                }`}
-                                            >
-                                                {isSubSelected ? "✓" : ""}
-                                            </span>
-                                            <span>{subOpt.label}</span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        )}
-                    </div>
+                    {/* 「長文・カスタム」アコーディオン（オプション5項目） */}
+                    <TargetAccordionGroup<SearchTarget>
+                        title="長文・カスタム"
+                        badgeText="オプション"
+                        options={OPTIONAL_SEARCH_TARGET_OPTIONS}
+                        selectedValues={searchSelection.targets}
+                        onToggleSubItem={handleToggleExtraTarget}
+                        onToggleGroup={() =>
+                            handleToggleGroup(OPTIONAL_SEARCH_TARGETS)
+                        }
+                    />
                 </div>
 
                 <div className={`px-4 py-3 border-t ${UI.surfaceSubtle} flex justify-end`}>
                     <button
                         type="button"
                         onClick={onClose}
-                        className={`px-4 py-1.5 rounded-lg ${UI.accentBg} text-white text-sm font-medium ${UI.accentBgHover} transition`}
+                        className={`px-4 py-1.5 rounded-lg ${UI.accentBg} text-white text-sm font-medium ${UI.accentBgHover} transition cursor-pointer`}
                     >
                         完了
                     </button>
