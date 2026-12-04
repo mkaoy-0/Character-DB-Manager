@@ -9,6 +9,7 @@ import { usePersistedWorksViewState } from "./hooks/usePersistedWorksViewState";
 import LoadingScreen from "../components/LoadingScreen";
 import { TH_CENTER, TD_CENTER } from "@/app/components/StyleDesign";
 import { sortWorks } from "./utils/sortWorksUtils";
+import { applyWorkFilters, WorkFilterState } from "./utils/workFilterUtils";
 import { createWorkTableColumns } from "./components/workTableColumns";
 import WorkToolbar from "./components/WorkToolbar";
 import FloatingActionBar from "@/app/components/FloatingActionBar";
@@ -35,6 +36,9 @@ export default function WorksPage() {
         setSortField,
         sortOrder,
         setSortOrder,
+        workFilters,
+        setWorkFilters,
+        resetFilters: handleResetFilter,
     } = usePersistedWorksViewState();
 
     const [randomKey, setRandomKey] = useState(0);
@@ -43,20 +47,47 @@ export default function WorksPage() {
     const isCharacterColumnVisible = hasQuery && hasCharacterSearchTarget(selectedTargets);
     const isGlossaryColumnVisible = hasQuery && hasGlossarySearchTarget(selectedTargets);
 
+    const effectiveWorkFilters = useMemo<WorkFilterState>(
+        () =>
+            isAdmin
+                ? workFilters
+                : {
+                      ...workFilters,
+                      selectedVisibility: [],
+                  },
+        [workFilters, isAdmin]
+    );
+
     const displayedWorks = useMemo(() => {
-        // 一般ユーザー（非管理者）には非公開作品を表示しない
+        // 0. 一般ユーザー（非管理者）には非公開作品を表示しない
         const visibleWorks = isAdmin
             ? allWorks
             : allWorks.filter((work) => work.show_work !== false);
 
+        // 1. 検索機能の適用
         const searched = filterWorksBySearch(
             visibleWorks,
             searchQuery,
             selectedTargets,
             workCharactersMap
         );
-        return sortWorks(searched, sortField, sortOrder, randomKey);
-    }, [isAdmin, allWorks, searchQuery, selectedTargets, workCharactersMap, sortField, sortOrder, randomKey]);
+
+        // 2. 公開状態フィルターの適用
+        const filtered = applyWorkFilters(searched, effectiveWorkFilters);
+
+        // 3. 並べ替えの適用
+        return sortWorks(filtered, sortField, sortOrder, randomKey);
+    }, [
+        isAdmin,
+        allWorks,
+        searchQuery,
+        selectedTargets,
+        workCharactersMap,
+        effectiveWorkFilters,
+        sortField,
+        sortOrder,
+        randomKey,
+    ]);
 
     const visibleTableColumns = useMemo(() => {
         return createWorkTableColumns({
@@ -134,6 +165,7 @@ export default function WorksPage() {
                 <h1 className="text-xl text-slate-800 font-bold mt-1 mb-6">作品一覧 ({displayedWorks.length}作品)</h1>
 
                 <WorkToolbar
+                    isAdmin={isAdmin}
                     searchQuery={searchQuery}
                     setSearchQuery={setSearchQuery}
                     selectedTargets={selectedTargets}
@@ -143,6 +175,9 @@ export default function WorksPage() {
                     sortOrder={sortOrder}
                     setSortOrder={setSortOrder}
                     setRandomKey={setRandomKey}
+                    workFilters={workFilters}
+                    setWorkFilters={setWorkFilters}
+                    onResetFilter={handleResetFilter}
                 />
 
                 {/* テーブル表示 */}

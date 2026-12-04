@@ -9,7 +9,7 @@ import {
 } from "../utils/searchUtils";
 import { SortField, SortOrder } from "../utils/sortUtils";
 import { countActiveDetailFilters, DetailFilterState } from "../utils/filterUtils";
-import FilterPanel, { ColumnVisibility } from "./FilterPanel";
+import FilterPanel, { ColumnVisibility, hasSelectedFilterChips } from "./FilterPanel";
 import SearchTargetModal from "./SearchTargetModal";
 import { CHARACTER_UI_COLORS as UI } from "../../components/StyleDesign";
 
@@ -69,6 +69,7 @@ export default function CharacterToolbar({
     const searchInputRef = useRef<HTMLInputElement>(null);
 
     const activeFilterCount = countActiveDetailFilters(detailFilters);
+    const showResetButton = activeFilterCount > 0 || hasSelectedFilterChips(detailFilters);
 
     const handleSortActionClick = () => {
         if (sortField === "random") {
@@ -259,8 +260,8 @@ export default function CharacterToolbar({
                         )}
                     </div>
 
-                    {/* 絞り込みリセットボタン（フィルター設定中のみ表示） */}
-                    {activeFilterCount > 0 && (
+                    {/* 絞り込みリセットボタン（フィルター設定中・チップ選択中に表示） */}
+                    {showResetButton && (
                         <button
                             type="button"
                             onClick={onResetFilter}

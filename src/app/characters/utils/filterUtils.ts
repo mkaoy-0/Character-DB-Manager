@@ -51,10 +51,7 @@ function matchesRangeFilter(
 }
 
 function isVisibilityFilterActive(selectedVisibility: VisibilityOption[] | undefined): boolean {
-    if (!selectedVisibility || selectedVisibility.length === 0) return false;
-    const hasPublic = selectedVisibility.includes("public");
-    const hasPrivate = selectedVisibility.includes("private");
-    return hasPublic !== hasPrivate;
+    return Boolean(selectedVisibility && selectedVisibility.length > 0);
 }
 
 function matchesVisibilityFilter(

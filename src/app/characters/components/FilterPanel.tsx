@@ -177,6 +177,16 @@ type ArrayFilterKey =
 
 type RangeFilterKey = "ageRange" | "realAgeRange" | "heightRange";
 
+export function hasSelectedFilterChips(filters: DetailFilterState): boolean {
+    return (
+        (filters.selectedWorks?.length ?? 0) > 0 ||
+        (filters.selectedGenders?.length ?? 0) > 0 ||
+        (filters.selectedCategories?.length ?? 0) > 0 ||
+        (filters.selectedBirthMonths?.length ?? 0) > 0 ||
+        (filters.selectedVisibility?.length ?? 0) > 0
+    );
+}
+
 export default function FilterPanel({
     isOpen,
     onClose,
@@ -192,13 +202,8 @@ export default function FilterPanel({
     const [mounted, setMounted] = useState(false);
     const [openAccordions, setOpenAccordions] = useState<{ [key: string]: boolean }>({});
 
-    const categoryOptions = useMemo(() => Object.keys(COLOR_MAP), []);
     const monthOptions = useMemo(
         () => Array.from({ length: 12 }, (_, i) => (i + 1).toString()),
-        []
-    );
-    const visibilityOptionValues = useMemo(
-        () => VISIBILITY_CHIPS.map((opt) => opt.value),
         []
     );
 
@@ -221,18 +226,13 @@ export default function FilterPanel({
         setOpenAccordions((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
-    const toggleArrayItem = (key: ArrayFilterKey, item: string, allOptions: string[]) => {
+    const toggleArrayItem = (key: ArrayFilterKey, item: string) => {
         setDetailFilters((prev) => {
             const currentList = (prev[key] ?? []) as string[];
-            if (currentList.includes(item)) {
-                return { ...prev, [key]: currentList.filter((i) => i !== item) };
-            }
-
-            const nextList = [...currentList, item];
-            const isAllSelected =
-                allOptions.length > 0 && allOptions.every((opt) => nextList.includes(opt));
-
-            return { ...prev, [key]: isAllSelected ? [] : nextList };
+            const nextList = currentList.includes(item)
+                ? currentList.filter((i) => i !== item)
+                : [...currentList, item];
+            return { ...prev, [key]: nextList };
         });
     };
 
@@ -248,6 +248,7 @@ export default function FilterPanel({
     };
 
     const activeFilterCount = countActiveDetailFilters(detailFilters);
+    const showResetButton = activeFilterCount > 0 || hasSelectedFilterChips(detailFilters);
 
     if (!isOpen || !mounted) return null;
 
@@ -372,13 +373,7 @@ export default function FilterPanel({
                                                                 key={opt.value}
                                                                 label={opt.label}
                                                                 checked={(detailFilters.selectedVisibility ?? []).includes(opt.value)}
-                                                                onClick={() =>
-                                                                    toggleArrayItem(
-                                                                        "selectedVisibility",
-                                                                        opt.value,
-                                                                        visibilityOptionValues
-                                                                    )
-                                                                }
+                                                                onClick={() => toggleArrayItem("selectedVisibility", opt.value)}
                                                             />
                                                         ))}
                                                     </div>
@@ -391,7 +386,7 @@ export default function FilterPanel({
                                                                 key={work}
                                                                 label={work}
                                                                 checked={detailFilters.selectedWorks.includes(work)}
-                                                                onClick={() => toggleArrayItem("selectedWorks", work, workOptions)}
+                                                                onClick={() => toggleArrayItem("selectedWorks", work)}
                                                             />
                                                         ))}
                                                     </div>
@@ -404,7 +399,7 @@ export default function FilterPanel({
                                                                 key={gender}
                                                                 label={gender}
                                                                 checked={detailFilters.selectedGenders.includes(gender)}
-                                                                onClick={() => toggleArrayItem("selectedGenders", gender, genderOptions)}
+                                                                onClick={() => toggleArrayItem("selectedGenders", gender)}
                                                             />
                                                         ))}
                                                     </div>
@@ -419,9 +414,7 @@ export default function FilterPanel({
                                                                     key={category}
                                                                     label={category}
                                                                     checked={checked}
-                                                                    onClick={() =>
-                                                                        toggleArrayItem("selectedCategories", category, categoryOptions)
-                                                                    }
+                                                                    onClick={() => toggleArrayItem("selectedCategories", category)}
                                                                     style={{ backgroundColor: hex, color: getContrastTextColor(hex) }}
                                                                     className={checked ? "border-blue-600" : "opacity-90 hover:opacity-100"}
                                                                 />
@@ -465,9 +458,7 @@ export default function FilterPanel({
                                                                 key={monthStr}
                                                                 label={`${monthStr}月`}
                                                                 checked={detailFilters.selectedBirthMonths.includes(monthStr)}
-                                                                onClick={() =>
-                                                                    toggleArrayItem("selectedBirthMonths", monthStr, monthOptions)
-                                                                }
+                                                                onClick={() => toggleArrayItem("selectedBirthMonths", monthStr)}
                                                             />
                                                         ))}
                                                     </div>
@@ -482,7 +473,7 @@ export default function FilterPanel({
                 </div>
 
                 <div className={`flex items-center justify-between px-6 py-3 border-t ${UI.borderLine} ${UI.surfaceSubtle} shrink-0`}>
-                    {activeFilterCount > 0 ? (
+                    {showResetButton ? (
                         <button
                             type="button"
                             onClick={onResetFilter}
