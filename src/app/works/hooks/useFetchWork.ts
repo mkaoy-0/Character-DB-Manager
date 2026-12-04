@@ -25,11 +25,17 @@ export function useFetchWork(workId: string | null) {
     // 全キャラ
     const [allCharasIdName, setAllCharasIdName] = useState<any[]>([]);
 
+    // ロード時に取得した初期画像URL
+    const [initialImageUrls, setInitialImageUrls] = useState<string[]>([]);
+
     // LoadingUI設定用
     const [isLoading, setIsLoading] = useState(false);
 
     const fetchWorkData = async (setters: FetchWorkSetters) => {
-        if (!workId) return;
+        if (!workId) {
+            setInitialImageUrls([]);
+            return;
+        }
         setIsLoading(true);
         try {
             const [data, workData, summaryData] = await Promise.all([
@@ -43,11 +49,14 @@ export function useFetchWork(workId: string | null) {
                 const convertedFields = dbWorkDataToFormFieldValues(data as Record<string, unknown>);
                 setters.setFieldValues(convertedFields);
 
-                if (data.image_urls) {
-                    setters.setImageUrls(Array.isArray(data.image_urls) ? data.image_urls : []);
-                } else {
-                    setters.setImageUrls([]);
+                const loadedGalleryUrls = Array.isArray(data.image_urls) ? data.image_urls : [];
+                setters.setImageUrls(loadedGalleryUrls);
+
+                const snapshotUrls: string[] = [...loadedGalleryUrls];
+                if (typeof convertedFields.logo === 'string' && convertedFields.logo.length > 0) {
+                    snapshotUrls.push(convertedFields.logo);
                 }
+                setInitialImageUrls(snapshotUrls);
 
                 setters.setCreatedAt(data.created_at);
                 setters.setUpdatedAt(data.updated_at);
@@ -91,6 +100,7 @@ export function useFetchWork(workId: string | null) {
     return {
         charasInWork,
         allCharasIdName,
+        initialImageUrls,
         isLoading,
         setIsLoading,
         fetchWorkData,

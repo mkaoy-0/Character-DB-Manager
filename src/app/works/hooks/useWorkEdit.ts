@@ -16,8 +16,8 @@ export function useWorkEdit() {
     const paramId = Array.isArray(rawParamId) ? rawParamId[0] : rawParamId;
     const workId = paramId ?? searchParams.get('id');
 
-    const workForm = useWorkForm(workId);
     const fetchWork = useFetchWork(workId);
+    const workForm = useWorkForm(workId, fetchWork.initialImageUrls);
 
     useEffect(() => {
         fetchWork.fetchWorkData({

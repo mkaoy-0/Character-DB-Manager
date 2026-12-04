@@ -12,8 +12,9 @@ import {
     createInitialWorkFieldValues,
     workFormFieldValuesToPayloadFields,
 } from "@/app/works/config/workFields";
+import { deleteImagesFromSupabase, getRemovedImageUrls } from '@/app/hooks/useImageUpload';
 
-export function useWorkForm(workId: string | null) {
+export function useWorkForm(workId: string | null, initialImageUrls: string[] = []) {
     // WORK_FIELD_CONFIGS に定義した全項目を1つのStateで管理
     const [fieldValues, setFieldValues] = useState<WorkFormFieldValues>(() =>
         createInitialWorkFieldValues()
@@ -166,6 +167,23 @@ export function useWorkForm(workId: string | null) {
             for (const chara of resolvedCharas) {
                 if (!chara.id) continue;
                 await workService.insertChara_WorkByworkId(targetWorkId, chara.id);
+            }
+
+            const currentImageUrls: string[] = [
+                ...(Array.isArray(image_urls) ? image_urls : []),
+                ...(typeof convertedFields.logo === 'string' && convertedFields.logo.length > 0 
+                    ? [convertedFields.logo] 
+                    : []),
+            ];
+
+            const removedUrls = getRemovedImageUrls(initialImageUrls, currentImageUrls);
+            if (removedUrls.length > 0) {
+                try {
+                    await deleteImagesFromSupabase(removedUrls);
+                    console.log("不要画像のストレージ削除完了:", removedUrls);
+                } catch (storageError) {
+                    console.error("不要画像のストレージ削除に失敗しました:", storageError);
+                }
             }
 
             console.log("作品情報・キャラ紐づけの一括保存完了！");

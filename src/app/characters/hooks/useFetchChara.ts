@@ -25,10 +25,16 @@ export function useFetchChara(charaId: string | null) {
     // 軽量全キャラリスト（ID、名前、画像URLのみ）
     const [allCharasIdNameImg, setAllCharasIdNameImg] = useState<any[]>([]);
 
+    // ロード時に取得した初期画像URL
+    const [initialImageUrls, setInitialImageUrls] = useState<string[]>([]);
+
     const [isLoading, setIsLoading] = useState(false); // データ取得中のローディング状態
 
     const fetchCharaData = async (setters: FetchCharaSetters) => {
-        if (!charaId) return;
+        if (!charaId) {
+            setInitialImageUrls([]);
+            return;
+        }
 
         setIsLoading(true);
         try {
@@ -55,8 +61,14 @@ export function useFetchChara(charaId: string | null) {
                 const convertedFields = dbDataToFormFieldValues(data as Record<string, unknown>);
                 setters.setFieldValues(convertedFields);
 
-                // 画像URL配列（CHARA_FIELD_CONFIGS とは別管理）
-                setters.setImageUrls(Array.isArray(data.image_urls) ? data.image_urls : []);
+                const loadedGalleryUrls = Array.isArray(data.image_urls) ? data.image_urls : [];
+                setters.setImageUrls(loadedGalleryUrls);
+
+                const snapshotUrls: string[] = [...loadedGalleryUrls];
+                if (typeof convertedFields.image_url_fullbody === 'string' && convertedFields.image_url_fullbody.length > 0) {
+                    snapshotUrls.push(convertedFields.image_url_fullbody);
+                }
+                setInitialImageUrls(snapshotUrls);
 
                 // タイムスタンプ
                 setters.setCreatedAt(data.created_at);
@@ -98,6 +110,7 @@ export function useFetchChara(charaId: string | null) {
     return {
         allWorks,
         allCharasIdNameImg,
+        initialImageUrls,
         isLoading,
         setIsLoading,
         fetchCharaData,

@@ -4,7 +4,8 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { useImageUpload } from '@/app/hooks/useImageUpload';
+import { useImageUpload, useImageCropper } from '@/app/hooks/useImageUpload';
+import ImageCropModal from '@/app/components/ImageCropModal';
 import ConfirmModal from '@/app/components/ConfirmModal';
 
 interface LogoUploaderProps {
@@ -51,6 +52,17 @@ export default function LogoUploader({
         if (onImageChange) onImageChange(newUrl);
     });
 
+    // トリミング用フック
+    const {
+        cropTargetSrc,
+        isCropping,
+        openCropper,
+        closeCropper,
+        confirmCrop,
+    } = useImageCropper((newUrl) => {
+        if (onImageChange) onImageChange(newUrl);
+    });
+
     if (readonly) {
         const logoImg = imageUrl ? imageUrl : '/no-image.png';
 
@@ -92,14 +104,24 @@ export default function LogoUploader({
                         <img src={imageUrl} alt="ロゴ" className="w-full h-full object-contain" />
 
                         {onImageChange && (
-                            <button
-                                type="button"
-                                onClick={() => setIsDeleteModalOpen(true)}
-                                className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] opacity-80 hover:opacity-100 transition-opacity shadow z-10"
-                                title="削除"
-                            >
-                                ✕
-                            </button>
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={() => openCropper(imageUrl)}
+                                    className="absolute top-1 right-7 bg-slate-800/85 hover:bg-indigo-600 text-white rounded-full px-1.5 h-5 flex items-center justify-center text-[9px] font-medium opacity-85 hover:opacity-100 transition-colors shadow z-10 cursor-pointer"
+                                    title="トリミング"
+                                >
+                                    切抜
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsDeleteModalOpen(true)}
+                                    className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] opacity-80 hover:opacity-100 transition-opacity shadow z-10 cursor-pointer"
+                                    title="削除"
+                                >
+                                    ✕
+                                </button>
+                            </>
                         )}
                     </div>
 
@@ -120,6 +142,15 @@ export default function LogoUploader({
                     <span className="text-[10px] font-medium mt-1">{uploading ? '送信中...' : 'ロゴを追加'}</span>
                 </div>
             )}
+
+            {/* トリミングモーダル */}
+            <ImageCropModal
+                isOpen={Boolean(cropTargetSrc)}
+                imageSrc={cropTargetSrc}
+                isSubmitting={isCropping}
+                onConfirm={confirmCrop}
+                onCancel={closeCropper}
+            />
 
             {/* 削除確認モーダル */}
             <ConfirmModal

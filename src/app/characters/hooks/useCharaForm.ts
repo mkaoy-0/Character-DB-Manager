@@ -17,6 +17,7 @@ import {
     createInitialCharaFieldValues,
     formFieldValuesToPayloadFields,
 } from "@/app/characters/config/charaFields";
+import { deleteImagesFromSupabase, getRemovedImageUrls } from '@/app/hooks/useImageUpload';
 
 const GENDER_OPTIONS: Exclude<GenderCategory, ''>[] = ['男', '女', '不明', 'その他'];
 
@@ -62,7 +63,7 @@ function buildGenderValue(category: GenderCategory, detail: string): string {
     return detail !== '' ? `不明（${detail}）` : '不明';
 }
 
-export function useCharaForm(charaId: string | null) {
+export function useCharaForm(charaId: string | null, initialImageUrls: string[] = []) {
     // CHARA_FIELD_CONFIGS に定義した全項目（テキスト・フラグ・区切り文字配列）を1つのStateで管理
     const [fieldValues, setFieldValues] = useState<CharaFormFieldValues>(() =>
         createInitialCharaFieldValues()
@@ -249,6 +250,23 @@ export function useCharaForm(charaId: string | null) {
             } catch (error) {
                 alert("キャラと作品の紐づけ更新エラー");
                 throw error;
+            }
+
+            const currentImageUrls: string[] = [
+                ...(Array.isArray(image_urls) ? image_urls : []),
+                ...(typeof convertedFields.logo === 'string' && convertedFields.logo.length > 0 
+                    ? [convertedFields.logo] 
+                    : []),
+            ];
+
+            const removedUrls = getRemovedImageUrls(initialImageUrls, currentImageUrls);
+            if (removedUrls.length > 0) {
+                try {
+                    await deleteImagesFromSupabase(removedUrls);
+                    console.log("不要画像のストレージ削除完了:", removedUrls);
+                } catch (storageError) {
+                    console.error("不要画像のストレージ削除に失敗しました:", storageError);
+                }
             }
 
             console.log('保存成功!');

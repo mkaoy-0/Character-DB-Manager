@@ -12,8 +12,8 @@ export function useCharaEdit() {
     const params = useParams(); // URL解析用
     const charaId = params?.id as string | undefined; // [id]フォルダの値を取り出す
 
-    const charaForm = useCharaForm(charaId || null);
     const fetchChara = useFetchChara(charaId || null);
+    const charaForm = useCharaForm(charaId || null, fetchChara.initialImageUrls);
 
     const charaWork = useCharacterWork({
         allWorks: fetchChara.allWorks,

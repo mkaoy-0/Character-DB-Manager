@@ -4,8 +4,9 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { useImageUpload } from '@/app/hooks/useImageUpload';
-import ConfirmModal from '@/app/components/ConfirmModal'; // 共通の確認モーダル
+import { useImageUpload, useImageCropper } from '@/app/hooks/useImageUpload';
+import ImageCropModal from '@/app/components/ImageCropModal';
+import ConfirmModal from '@/app/components/ConfirmModal';
 
 interface ImageGalleryProps {
     mode?: 'main' | 'sub';
@@ -20,7 +21,7 @@ export default function ImageGallery({
     initialUrls = [],
     readonly = false,
     onImagesChange,
-    itemClassName = "w-32 h-32 rounded-xl border border-gray-200 shadow-sm bg-white overflow-hidden" 
+    itemClassName = "w-32 h-32 rounded-xl border border-gray-200 shadow-sm bg-white overflow-hidden"
 }: ImageGalleryProps) {
     const safeInitialUrls = Array.isArray(initialUrls) ? initialUrls : [];
     const [image_urls, setImage_urls] = React.useState<string[]>(safeInitialUrls);
@@ -29,10 +30,13 @@ export default function ImageGallery({
     // 削除確認モーダル用のステート
     const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
 
+    // トリミング対象のインデックス
+    const [editingIndex, setEditingIndex] = useState<number | null>(null);
+
     // 画像拡大プレビュー用のステート（表示用モードでのみ使用）
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-    // SSR（サーバーサイドレンダリング）対策用のマウント状態
+    // SSR対策用のマウント状態
     const [mounted, setMounted] = useState(false);
     useEffect(() => {
         setMounted(true);
@@ -63,6 +67,22 @@ export default function ImageGallery({
         if (onImagesChange) onImagesChange(updatedUrls);
     });
 
+    // トリミング用フック（確定時に該当インデックスのURLを差し替え）
+    const {
+        cropTargetSrc,
+        isCropping,
+        openCropper,
+        closeCropper,
+        confirmCrop,
+    } = useImageCropper((newUrl) => {
+        if (editingIndex === null) return;
+        const updatedUrls = [...image_urls];
+        updatedUrls[editingIndex] = newUrl;
+        setImage_urls(updatedUrls);
+        if (onImagesChange) onImagesChange(updatedUrls);
+        setEditingIndex(null);
+    });
+
     const handleRemoveImage = (indexToRemove: number) => {
         if (readonly || !onImagesChange) return;
         const updatedUrls = image_urls.filter((_, index) => index !== indexToRemove);
@@ -89,7 +109,7 @@ export default function ImageGallery({
             const hasRealMain = image_urls.length > 0;
             const mainImage = hasRealMain ? image_urls[0] : '/no-image.png';
             content = (
-                <div 
+                <div
                     className={`relative flex items-center justify-center cursor-pointer ${itemClassName}`}
                     onClick={() => setPreviewUrl(mainImage)}
                 >
@@ -101,8 +121,8 @@ export default function ImageGallery({
             content = (
                 <div className="flex flex-wrap gap-4 items-center">
                     {subImages.map((url, i) => (
-                        <div 
-                            key={i + 1} 
+                        <div
+                            key={i + 1}
                             className={`relative flex items-center justify-center cursor-pointer ${itemClassName}`}
                             onClick={() => setPreviewUrl(url)}
                         >
@@ -122,7 +142,7 @@ export default function ImageGallery({
     }
 
     // ==========================================
-    // 編集モード（readonly === false） ※プレビューなし
+    // 編集モード（readonly === false）
     // ==========================================
     return (
         <div
@@ -166,16 +186,29 @@ export default function ImageGallery({
                                     </span>
                                 )}
 
-                                {/* 削除ボタン */}
+                                {/* トリミングボタン（×の隣）＆ 削除ボタン */}
                                 {onImagesChange && (
-                                    <button
-                                        type="button"
-                                        onClick={() => setDeleteIndex(index)}
-                                        className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] opacity-80 hover:opacity-100 transition-opacity shadow"
-                                        title="削除"
-                                    >
-                                        ✕
-                                    </button>
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setEditingIndex(index);
+                                                openCropper(url);
+                                            }}
+                                            className="absolute top-1 right-7 bg-slate-800/85 hover:bg-indigo-600 text-white rounded-full px-1.5 h-5 flex items-center justify-center text-[9px] font-medium opacity-85 hover:opacity-100 transition-colors shadow cursor-pointer"
+                                            title="トリミング"
+                                        >
+                                            切抜
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setDeleteIndex(index)}
+                                            className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] opacity-80 hover:opacity-100 transition-opacity shadow cursor-pointer"
+                                            title="削除"
+                                        >
+                                            ✕
+                                        </button>
+                                    </>
                                 )}
                             </div>
 
@@ -207,6 +240,18 @@ export default function ImageGallery({
                 エリア内にドラッグ＆ドロップして画像を追加できます。先頭の画像がメインになります。
             </p>
 
+            {/* トリミングモーダル */}
+            <ImageCropModal
+                isOpen={Boolean(cropTargetSrc)}
+                imageSrc={cropTargetSrc}
+                isSubmitting={isCropping}
+                onConfirm={confirmCrop}
+                onCancel={() => {
+                    closeCropper();
+                    setEditingIndex(null);
+                }}
+            />
+
             {/* 削除確認モーダル */}
             <ConfirmModal
                 isOpen={deleteIndex !== null}
@@ -223,14 +268,13 @@ export default function ImageGallery({
         </div>
     );
 
-    // プレビューモーダルのレンダリング関数（どこをクリックしても閉じるように変更）
     function renderPreviewModal() {
         if (!previewUrl || !mounted) return null;
 
         return createPortal(
             <div
                 className="fixed inset-0 z-[99999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
-                onClick={() => setPreviewUrl(null)} // どこをタップしても閉じる
+                onClick={() => setPreviewUrl(null)}
             >
                 <div className="relative max-w-5xl max-h-[90vh] w-full flex items-center justify-center p-2">
                     <img
