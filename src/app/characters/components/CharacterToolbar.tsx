@@ -8,6 +8,7 @@ import {
     SearchTarget,
 } from "../utils/searchUtils";
 import { SortField, SortOrder } from "../utils/sortUtils";
+import { countActiveDetailFilters, DetailFilterState } from "../utils/filterUtils";
 import FilterPanel, { ColumnVisibility } from "./FilterPanel";
 import SearchTargetModal from "./SearchTargetModal";
 import { CHARACTER_UI_COLORS as UI } from "../../components/StyleDesign";
@@ -34,32 +35,8 @@ type CharacterToolbarProps = {
     setRandomKey: React.Dispatch<React.SetStateAction<number>>;
     workOptions: string[];
     genderOptions: string[];
-    selectedWorks: string[];
-    setSelectedWorks: Setter<string[]>;
-    selectedGenders: string[];
-    setSelectedGenders: Setter<string[]>;
-    selectedCategories: string[];
-    setSelectedCategories: Setter<string[]>;
-    isAgeFilterEnabled: boolean;
-    setIsAgeFilterEnabled: Setter<boolean>;
-    minAge: string;
-    setMinAge: Setter<string>;
-    maxAge: string;
-    setMaxAge: Setter<string>;
-    isRealAgeFilterEnabled: boolean;
-    setIsRealAgeFilterEnabled: Setter<boolean>;
-    minRealAge: string;
-    setMinRealAge: Setter<string>;
-    maxRealAge: string;
-    setMaxRealAge: Setter<string>;
-    isHeightFilterEnabled: boolean;
-    setIsHeightFilterEnabled: Setter<boolean>;
-    minHeight: string;
-    setMinHeight: Setter<string>;
-    maxHeight: string;
-    setMaxHeight: Setter<string>;
-    selectedBirthMonths: string[];
-    setSelectedBirthMonths: Setter<string[]>;
+    detailFilters: DetailFilterState;
+    setDetailFilters: Setter<DetailFilterState>;
     visibleColumns: ColumnVisibility;
     setVisibleColumns: Setter<ColumnVisibility>;
     onResetFilter: () => void;
@@ -78,32 +55,8 @@ export default function CharacterToolbar({
     setRandomKey,
     workOptions,
     genderOptions,
-    selectedWorks,
-    setSelectedWorks,
-    selectedGenders,
-    setSelectedGenders,
-    selectedCategories,
-    setSelectedCategories,
-    isAgeFilterEnabled,
-    setIsAgeFilterEnabled,
-    minAge,
-    setMinAge,
-    maxAge,
-    setMaxAge,
-    isRealAgeFilterEnabled,
-    setIsRealAgeFilterEnabled,
-    minRealAge,
-    setMinRealAge,
-    maxRealAge,
-    setMaxRealAge,
-    isHeightFilterEnabled,
-    setIsHeightFilterEnabled,
-    minHeight,
-    setMinHeight,
-    maxHeight,
-    setMaxHeight,
-    selectedBirthMonths,
-    setSelectedBirthMonths,
+    detailFilters,
+    setDetailFilters,
     visibleColumns,
     setVisibleColumns,
     onResetFilter,
@@ -113,14 +66,7 @@ export default function CharacterToolbar({
 
     const searchInputRef = useRef<HTMLInputElement>(null);
 
-    const activeFilterCount =
-        selectedWorks.length +
-        selectedGenders.length +
-        selectedCategories.length +
-        (isAgeFilterEnabled ? 1 : 0) +
-        (isRealAgeFilterEnabled ? 1 : 0) +
-        (isHeightFilterEnabled ? 1 : 0) +
-        selectedBirthMonths.length;
+    const activeFilterCount = countActiveDetailFilters(detailFilters);
 
     const handleSortActionClick = () => {
         if (sortField === "random") {
@@ -316,7 +262,8 @@ export default function CharacterToolbar({
                         <button
                             type="button"
                             onClick={onResetFilter}
-                            className={`text-xs hover:underline underline-offset-2 ${UI.textMuted} hover:text-black transition shrink-0 cursor-pointer`}                        >
+                            className={`text-xs hover:underline underline-offset-2 ${UI.textMuted} hover:text-black transition shrink-0 cursor-pointer`}
+                        >
                             絞り込みリセット
                         </button>
                     )}
@@ -329,32 +276,8 @@ export default function CharacterToolbar({
                 onClose={() => setIsOpenFilterModal(false)}
                 workOptions={workOptions}
                 genderOptions={genderOptions}
-                selectedWorks={selectedWorks}
-                setSelectedWorks={setSelectedWorks}
-                selectedGenders={selectedGenders}
-                setSelectedGenders={setSelectedGenders}
-                selectedCategories={selectedCategories}
-                setSelectedCategories={setSelectedCategories}
-                isAgeFilterEnabled={isAgeFilterEnabled}
-                setIsAgeFilterEnabled={setIsAgeFilterEnabled}
-                minAge={minAge}
-                setMinAge={setMinAge}
-                maxAge={maxAge}
-                setMaxAge={setMaxAge}
-                isRealAgeFilterEnabled={isRealAgeFilterEnabled}
-                setIsRealAgeFilterEnabled={setIsRealAgeFilterEnabled}
-                minRealAge={minRealAge}
-                setMinRealAge={setMinRealAge}
-                maxRealAge={maxRealAge}
-                setMaxRealAge={setMaxRealAge}
-                isHeightFilterEnabled={isHeightFilterEnabled}
-                setIsHeightFilterEnabled={setIsHeightFilterEnabled}
-                minHeight={minHeight}
-                setMinHeight={setMinHeight}
-                maxHeight={maxHeight}
-                setMaxHeight={setMaxHeight}
-                selectedBirthMonths={selectedBirthMonths}
-                setSelectedBirthMonths={setSelectedBirthMonths}
+                detailFilters={detailFilters}
+                setDetailFilters={setDetailFilters}
                 visibleColumns={visibleColumns}
                 setVisibleColumns={setVisibleColumns}
                 onResetFilter={onResetFilter}

@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { COLOR_MAP } from "@/app/types/colorMap";
 import { getContrastTextColor } from "./ColorPicker";
 import { CHARACTER_UI_COLORS as UI } from "../../components/StyleDesign";
+import { countActiveDetailFilters, DetailFilterState } from "../utils/filterUtils";
 
 export type ColumnVisibility = {
     works: boolean;
@@ -31,32 +32,8 @@ type FilterPanelProps = {
     onClose: () => void;
     workOptions: string[];
     genderOptions: string[];
-    selectedWorks: string[];
-    setSelectedWorks: Setter<string[]>;
-    selectedGenders: string[];
-    setSelectedGenders: Setter<string[]>;
-    selectedCategories: string[];
-    setSelectedCategories: Setter<string[]>;
-    isAgeFilterEnabled: boolean;
-    setIsAgeFilterEnabled: Setter<boolean>;
-    minAge: string;
-    setMinAge: Setter<string>;
-    maxAge: string;
-    setMaxAge: Setter<string>;
-    isRealAgeFilterEnabled: boolean;
-    setIsRealAgeFilterEnabled: Setter<boolean>;
-    minRealAge: string;
-    setMinRealAge: Setter<string>;
-    maxRealAge: string;
-    setMaxRealAge: Setter<string>;
-    isHeightFilterEnabled: boolean;
-    setIsHeightFilterEnabled: Setter<boolean>;
-    minHeight: string;
-    setMinHeight: Setter<string>;
-    maxHeight: string;
-    setMaxHeight: Setter<string>;
-    selectedBirthMonths: string[];
-    setSelectedBirthMonths: Setter<string[]>;
+    detailFilters: DetailFilterState;
+    setDetailFilters: Setter<DetailFilterState>;
     visibleColumns: ColumnVisibility;
     setVisibleColumns: Setter<ColumnVisibility>;
     onResetFilter: () => void;
@@ -93,22 +70,22 @@ type RangeFilterFieldProps = {
     label: string;
     unit: string;
     isEnabled: boolean;
-    setIsEnabled: Setter<boolean>;
+    onToggleEnabled: (enabled: boolean) => void;
     minVal: string;
-    setMinVal: Setter<string>;
+    onChangeMin: (val: string) => void;
     maxVal: string;
-    setMaxVal: Setter<string>;
+    onChangeMax: (val: string) => void;
 };
 
 function RangeFilterField({
     label,
     unit,
     isEnabled,
-    setIsEnabled,
+    onToggleEnabled,
     minVal,
-    setMinVal,
+    onChangeMin,
     maxVal,
-    setMaxVal,
+    onChangeMax,
 }: RangeFilterFieldProps) {
     return (
         <div className={FILTER_LAYOUT.rangeBox}>
@@ -116,7 +93,7 @@ function RangeFilterField({
                 <input
                     type="checkbox"
                     checked={isEnabled}
-                    onChange={(e) => setIsEnabled(e.target.checked)}
+                    onChange={(e) => onToggleEnabled(e.target.checked)}
                     className="sr-only"
                 />
                 <span
@@ -133,7 +110,7 @@ function RangeFilterField({
                         type="number"
                         placeholder="下限"
                         value={minVal}
-                        onChange={(e) => setMinVal(e.target.value)}
+                        onChange={(e) => onChangeMin(e.target.value)}
                         className={FILTER_LAYOUT.rangeInput}
                     />
                     <span>{unit} 〜</span>
@@ -141,7 +118,7 @@ function RangeFilterField({
                         type="number"
                         placeholder="上限"
                         value={maxVal}
-                        onChange={(e) => setMaxVal(e.target.value)}
+                        onChange={(e) => onChangeMax(e.target.value)}
                         className={FILTER_LAYOUT.rangeInput}
                     />
                     <span>{unit}</span>
@@ -181,32 +158,8 @@ export default function FilterPanel({
     onClose,
     workOptions,
     genderOptions,
-    selectedWorks,
-    setSelectedWorks,
-    selectedGenders,
-    setSelectedGenders,
-    selectedCategories,
-    setSelectedCategories,
-    isAgeFilterEnabled,
-    setIsAgeFilterEnabled,
-    minAge,
-    setMinAge,
-    maxAge,
-    setMaxAge,
-    isRealAgeFilterEnabled,
-    setIsRealAgeFilterEnabled,
-    minRealAge,
-    setMinRealAge,
-    maxRealAge,
-    setMaxRealAge,
-    isHeightFilterEnabled,
-    setIsHeightFilterEnabled,
-    minHeight,
-    setMinHeight,
-    maxHeight,
-    setMaxHeight,
-    selectedBirthMonths,
-    setSelectedBirthMonths,
+    detailFilters,
+    setDetailFilters,
     visibleColumns,
     setVisibleColumns,
     onResetFilter,
@@ -233,16 +186,21 @@ export default function FilterPanel({
         setOpenAccordions((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
-    const toggleItem = (
-        item: string,
-        currentList: string[],
-        setter: Setter<string[]>
+    const toggleArrayItem = (
+        key: "selectedWorks" | "selectedGenders" | "selectedCategories" | "selectedBirthMonths",
+        item: string
     ) => {
-        if (currentList.includes(item)) {
-            setter(currentList.filter((i) => i !== item));
-        } else {
-            setter([...currentList, item]);
-        }
+        setDetailFilters((prev) => {
+            const currentList = prev[key];
+            const nextList = currentList.includes(item)
+                ? currentList.filter((i) => i !== item)
+                : [...currentList, item];
+            return { ...prev, [key]: nextList };
+        });
+    };
+
+    const patchDetailFilters = (patch: Partial<DetailFilterState>) => {
+        setDetailFilters((prev) => ({ ...prev, ...patch }));
     };
 
     const toggleColumn = (key: keyof ColumnVisibility) => {
@@ -252,14 +210,7 @@ export default function FilterPanel({
         }));
     };
 
-    const activeFilterCount =
-        selectedWorks.length +
-        selectedGenders.length +
-        selectedCategories.length +
-        (isAgeFilterEnabled ? 1 : 0) +
-        (isRealAgeFilterEnabled ? 1 : 0) +
-        (isHeightFilterEnabled ? 1 : 0) +
-        selectedBirthMonths.length;
+    const activeFilterCount = countActiveDetailFilters(detailFilters);
 
     const months = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -299,12 +250,15 @@ export default function FilterPanel({
                             const isOpen = Boolean(openAccordions[key]);
 
                             let hasActiveSubFilter = false;
-                            if (key === "works") hasActiveSubFilter = selectedWorks.length > 0;
-                            if (key === "gender") hasActiveSubFilter = selectedGenders.length > 0;
-                            if (key === "themeCategory") hasActiveSubFilter = selectedCategories.length > 0;
-                            if (key === "age") hasActiveSubFilter = isAgeFilterEnabled || isRealAgeFilterEnabled;
-                            if (key === "height") hasActiveSubFilter = isHeightFilterEnabled;
-                            if (key === "birthday") hasActiveSubFilter = selectedBirthMonths.length > 0;
+                            if (key === "works") hasActiveSubFilter = detailFilters.selectedWorks.length > 0;
+                            if (key === "gender") hasActiveSubFilter = detailFilters.selectedGenders.length > 0;
+                            if (key === "themeCategory") hasActiveSubFilter = detailFilters.selectedCategories.length > 0;
+                            if (key === "age") {
+                                hasActiveSubFilter =
+                                    detailFilters.isAgeFilterEnabled || detailFilters.isRealAgeFilterEnabled;
+                            }
+                            if (key === "height") hasActiveSubFilter = detailFilters.isHeightFilterEnabled;
+                            if (key === "birthday") hasActiveSubFilter = detailFilters.selectedBirthMonths.length > 0;
 
                             return (
                                 <div key={`${key}-${index}`} className="transition">
@@ -361,8 +315,8 @@ export default function FilterPanel({
                                                         <FilterChip
                                                             key={work}
                                                             label={work}
-                                                            checked={selectedWorks.includes(work)}
-                                                            onClick={() => toggleItem(work, selectedWorks, setSelectedWorks)}
+                                                            checked={detailFilters.selectedWorks.includes(work)}
+                                                            onClick={() => toggleArrayItem("selectedWorks", work)}
                                                         />
                                                     ))}
                                                 </div>
@@ -374,8 +328,8 @@ export default function FilterPanel({
                                                         <FilterChip
                                                             key={gender}
                                                             label={gender}
-                                                            checked={selectedGenders.includes(gender)}
-                                                            onClick={() => toggleItem(gender, selectedGenders, setSelectedGenders)}
+                                                            checked={detailFilters.selectedGenders.includes(gender)}
+                                                            onClick={() => toggleArrayItem("selectedGenders", gender)}
                                                         />
                                                     ))}
                                                 </div>
@@ -384,13 +338,13 @@ export default function FilterPanel({
                                             {key === "themeCategory" && (
                                                 <div className={FILTER_LAYOUT.chipGroup}>
                                                     {Object.entries(COLOR_MAP).map(([category, hex]) => {
-                                                        const checked = selectedCategories.includes(category);
+                                                        const checked = detailFilters.selectedCategories.includes(category);
                                                         return (
                                                             <FilterChip
                                                                 key={category}
                                                                 label={category}
                                                                 checked={checked}
-                                                                onClick={() => toggleItem(category, selectedCategories, setSelectedCategories)}
+                                                                onClick={() => toggleArrayItem("selectedCategories", category)}
                                                                 style={{ backgroundColor: hex, color: getContrastTextColor(hex) }}
                                                                 className={checked ? "border-blue-600" : "opacity-90 hover:opacity-100"}
                                                             />
@@ -404,22 +358,22 @@ export default function FilterPanel({
                                                     <RangeFilterField
                                                         label="年齢で絞り込む"
                                                         unit="歳"
-                                                        isEnabled={isAgeFilterEnabled}
-                                                        setIsEnabled={setIsAgeFilterEnabled}
-                                                        minVal={minAge}
-                                                        setMinVal={setMinAge}
-                                                        maxVal={maxAge}
-                                                        setMaxVal={setMaxAge}
+                                                        isEnabled={detailFilters.isAgeFilterEnabled}
+                                                        onToggleEnabled={(v) => patchDetailFilters({ isAgeFilterEnabled: v })}
+                                                        minVal={detailFilters.minAge}
+                                                        onChangeMin={(v) => patchDetailFilters({ minAge: v })}
+                                                        maxVal={detailFilters.maxAge}
+                                                        onChangeMax={(v) => patchDetailFilters({ maxAge: v })}
                                                     />
                                                     <RangeFilterField
                                                         label="実年齢で絞り込む"
                                                         unit="歳"
-                                                        isEnabled={isRealAgeFilterEnabled}
-                                                        setIsEnabled={setIsRealAgeFilterEnabled}
-                                                        minVal={minRealAge}
-                                                        setMinVal={setMinRealAge}
-                                                        maxVal={maxRealAge}
-                                                        setMaxVal={setMaxRealAge}
+                                                        isEnabled={detailFilters.isRealAgeFilterEnabled}
+                                                        onToggleEnabled={(v) => patchDetailFilters({ isRealAgeFilterEnabled: v })}
+                                                        minVal={detailFilters.minRealAge}
+                                                        onChangeMin={(v) => patchDetailFilters({ minRealAge: v })}
+                                                        maxVal={detailFilters.maxRealAge}
+                                                        onChangeMax={(v) => patchDetailFilters({ maxRealAge: v })}
                                                     />
                                                 </div>
                                             )}
@@ -429,12 +383,12 @@ export default function FilterPanel({
                                                     <RangeFilterField
                                                         label="身長で絞り込む"
                                                         unit="cm"
-                                                        isEnabled={isHeightFilterEnabled}
-                                                        setIsEnabled={setIsHeightFilterEnabled}
-                                                        minVal={minHeight}
-                                                        setMinVal={setMinHeight}
-                                                        maxVal={maxHeight}
-                                                        setMaxVal={setMaxHeight}
+                                                        isEnabled={detailFilters.isHeightFilterEnabled}
+                                                        onToggleEnabled={(v) => patchDetailFilters({ isHeightFilterEnabled: v })}
+                                                        minVal={detailFilters.minHeight}
+                                                        onChangeMin={(v) => patchDetailFilters({ minHeight: v })}
+                                                        maxVal={detailFilters.maxHeight}
+                                                        onChangeMax={(v) => patchDetailFilters({ maxHeight: v })}
                                                     />
                                                 </div>
                                             )}
@@ -447,8 +401,8 @@ export default function FilterPanel({
                                                             <FilterChip
                                                                 key={m}
                                                                 label={`${m}月`}
-                                                                checked={selectedBirthMonths.includes(monthStr)}
-                                                                onClick={() => toggleItem(monthStr, selectedBirthMonths, setSelectedBirthMonths)}
+                                                                checked={detailFilters.selectedBirthMonths.includes(monthStr)}
+                                                                onClick={() => toggleArrayItem("selectedBirthMonths", monthStr)}
                                                             />
                                                         );
                                                     })}

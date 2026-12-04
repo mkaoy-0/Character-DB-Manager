@@ -40,28 +40,14 @@ export default function CharactersPage() {
         searchSelection, setSearchSelection,
         sortField, setSortField,
         sortOrder, setSortOrder,
-        selectedWorks, setSelectedWorks,
-        selectedGenders, setSelectedGenders,
-        selectedCategories, setSelectedCategories,
-        isAgeFilterEnabled, setIsAgeFilterEnabled,
-        minAge, setMinAge,
-        maxAge, setMaxAge,
-        isRealAgeFilterEnabled, setIsRealAgeFilterEnabled,
-        minRealAge, setMinRealAge,
-        maxRealAge, setMaxRealAge,
-        isHeightFilterEnabled, setIsHeightFilterEnabled,
-        minHeight, setMinHeight,
-        maxHeight, setMaxHeight,
-        selectedBirthMonths, setSelectedBirthMonths,
+        detailFilters, setDetailFilters,
         visibleColumns, setVisibleColumns,
         resetFilters: handleResetFilter,
     } = usePersistedCharactersViewState();
 
-
     // 検索条件（関係性検索中かどうか）の判定を定義
     const isRelationshipSearch =
         searchQuery.trim().length > 0 && hasRelationshipSearchTarget(searchSelection);
-
 
     const workOptions = useMemo(() => allWorks?.map(w => w.title) || [], [allWorks]);
 
@@ -90,7 +76,7 @@ export default function CharactersPage() {
         const visibleCharas = isAdmin
             ? allCharas
             : allCharas.filter((chara) => chara.show_character !== false);
-            
+
         // 1. 検索機能の適用（searchUtils）
         const searched = filterCharactersBySearch(
             visibleCharas,
@@ -100,32 +86,21 @@ export default function CharactersPage() {
         );
 
         // 2. 各種詳細フィルターの適用（filterUtils）
-        const filtered = applyDetailFilters(searched, {
-            selectedWorks,
-            selectedGenders,
-            selectedCategories,
-            isAgeFilterEnabled,
-            minAge,
-            maxAge,
-            isRealAgeFilterEnabled,
-            minRealAge,
-            maxRealAge,
-            isHeightFilterEnabled,
-            minHeight,
-            maxHeight,
-            selectedBirthMonths,
-            charaWorksMap,
-        });
+        const filtered = applyDetailFilters(searched, detailFilters, charaWorksMap);
 
         // 3. 並べ替えの適用（sortUtils）
         return sortCharacters(filtered, sortField, sortOrder, randomKey);
     }, [
-        isAdmin, allCharas, searchQuery, searchSelection, selectedWorks, selectedGenders, selectedCategories,
-        isAgeFilterEnabled, minAge, maxAge, isRealAgeFilterEnabled, minRealAge, maxRealAge,
-        isHeightFilterEnabled, minHeight, maxHeight, selectedBirthMonths,
-        sortField, sortOrder, randomKey, charaWorksMap
+        isAdmin,
+        allCharas,
+        searchQuery,
+        searchSelection,
+        detailFilters,
+        sortField,
+        sortOrder,
+        randomKey,
+        charaWorksMap,
     ]);
-
 
     const visibleTableColumns = createCharacterTableColumns({
         visibleColumns,
@@ -136,7 +111,7 @@ export default function CharactersPage() {
     }).filter((col) => col.show);
 
     // ========================
-    // 編集権限（isAdmin）があるときだけ「作品追加」を表示
+    // 編集権限（isAdmin）があるときだけ「キャラ追加」を表示
     const floatingActionItems = useMemo(() => {
         const items = [];
 
@@ -210,32 +185,8 @@ export default function CharactersPage() {
                     setRandomKey={setRandomKey}
                     workOptions={workOptions}
                     genderOptions={GENDER_OPTIONS}
-                    selectedWorks={selectedWorks}
-                    setSelectedWorks={setSelectedWorks}
-                    selectedGenders={selectedGenders}
-                    setSelectedGenders={setSelectedGenders}
-                    selectedCategories={selectedCategories}
-                    setSelectedCategories={setSelectedCategories}
-                    isAgeFilterEnabled={isAgeFilterEnabled}
-                    setIsAgeFilterEnabled={setIsAgeFilterEnabled}
-                    minAge={minAge}
-                    setMinAge={setMinAge}
-                    maxAge={maxAge}
-                    setMaxAge={setMaxAge}
-                    isRealAgeFilterEnabled={isRealAgeFilterEnabled}
-                    setIsRealAgeFilterEnabled={setIsRealAgeFilterEnabled}
-                    minRealAge={minRealAge}
-                    setMinRealAge={setMinRealAge}
-                    maxRealAge={maxRealAge}
-                    setMaxRealAge={setMaxRealAge}
-                    isHeightFilterEnabled={isHeightFilterEnabled}
-                    setIsHeightFilterEnabled={setIsHeightFilterEnabled}
-                    minHeight={minHeight}
-                    setMinHeight={setMinHeight}
-                    maxHeight={maxHeight}
-                    setMaxHeight={setMaxHeight}
-                    selectedBirthMonths={selectedBirthMonths}
-                    setSelectedBirthMonths={setSelectedBirthMonths}
+                    detailFilters={detailFilters}
+                    setDetailFilters={setDetailFilters}
                     visibleColumns={visibleColumns}
                     setVisibleColumns={setVisibleColumns}
                     onResetFilter={handleResetFilter}

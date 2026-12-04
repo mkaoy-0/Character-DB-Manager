@@ -2,7 +2,7 @@
 import { Character } from "@/app/types/dataTypes";
 import { extractNumber } from "./ageUtils";
 
-export type DetailFilterConditions = {
+export type DetailFilterState = {
     selectedWorks: string[];
     selectedGenders: string[];
     selectedCategories: string[];
@@ -16,7 +16,22 @@ export type DetailFilterConditions = {
     minHeight: string;
     maxHeight: string;
     selectedBirthMonths: string[];
-    charaWorksMap: Map<string, string[]>;
+};
+
+export const INITIAL_DETAIL_FILTERS: DetailFilterState = {
+    selectedWorks: [],
+    selectedGenders: [],
+    selectedCategories: [],
+    isAgeFilterEnabled: false,
+    minAge: "",
+    maxAge: "",
+    isRealAgeFilterEnabled: false,
+    minRealAge: "",
+    maxRealAge: "",
+    isHeightFilterEnabled: false,
+    minHeight: "",
+    maxHeight: "",
+    selectedBirthMonths: [],
 };
 
 const STANDARD_GENDERS = ["男", "女", "不明"];
@@ -29,7 +44,6 @@ function matchesGenderFilter(gender: string | null | undefined, selectedGenders:
 
     return selectedGenders.some((selected) => {
         if (selected === OTHER_GENDER_LABEL) {
-            // 「男」「女」「不明」および「不明（...）」以外（「その他」の自由記述や未設定・空文字など）にヒット
             const isUnknown =
                 normalizedGender === "不明" || normalizedGender.startsWith("不明（");
             return !STANDARD_GENDERS.includes(normalizedGender) && !isUnknown;
@@ -39,7 +53,6 @@ function matchesGenderFilter(gender: string | null | undefined, selectedGenders:
             return normalizedGender === "不明" || normalizedGender.startsWith("不明（");
         }
 
-        // 「男」「女」などその他の固定選択肢は完全一致
         return normalizedGender === selected;
     });
 }
@@ -57,9 +70,22 @@ function matchesRangeFilter(
     return true;
 }
 
+export function countActiveDetailFilters(filters: DetailFilterState): number {
+    return (
+        filters.selectedWorks.length +
+        filters.selectedGenders.length +
+        filters.selectedCategories.length +
+        (filters.isAgeFilterEnabled ? 1 : 0) +
+        (filters.isRealAgeFilterEnabled ? 1 : 0) +
+        (filters.isHeightFilterEnabled ? 1 : 0) +
+        filters.selectedBirthMonths.length
+    );
+}
+
 export function applyDetailFilters(
     characters: Character[],
-    conditions: DetailFilterConditions
+    filters: DetailFilterState,
+    charaWorksMap: Map<string, string[]>
 ): Character[] {
     const {
         selectedWorks,
@@ -75,8 +101,7 @@ export function applyDetailFilters(
         minHeight,
         maxHeight,
         selectedBirthMonths,
-        charaWorksMap,
-    } = conditions;
+    } = filters;
 
     return characters.filter((chara) => {
         if (selectedWorks.length > 0) {
