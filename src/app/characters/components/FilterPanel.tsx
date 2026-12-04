@@ -6,7 +6,12 @@ import { createPortal } from "react-dom";
 import { COLOR_MAP } from "@/app/types/colorMap";
 import { getContrastTextColor } from "./ColorPicker";
 import { CHARACTER_UI_COLORS as UI } from "../../components/StyleDesign";
-import { countActiveDetailFilters, DetailFilterState } from "../utils/filterUtils";
+import {
+    countActiveDetailFilters,
+    DetailFilterState,
+    isDetailFilterActive,
+    RangeFilterValue,
+} from "../utils/filterUtils";
 
 export type ColumnVisibility = {
     works: boolean;
@@ -69,56 +74,48 @@ const FILTER_LAYOUT = {
 type RangeFilterFieldProps = {
     label: string;
     unit: string;
-    isEnabled: boolean;
-    onToggleEnabled: (enabled: boolean) => void;
-    minVal: string;
-    onChangeMin: (val: string) => void;
-    maxVal: string;
-    onChangeMax: (val: string) => void;
+    value: RangeFilterValue;
+    onChange: (next: RangeFilterValue) => void;
 };
 
 function RangeFilterField({
     label,
     unit,
-    isEnabled,
-    onToggleEnabled,
-    minVal,
-    onChangeMin,
-    maxVal,
-    onChangeMax,
+    value,
+    onChange,
 }: RangeFilterFieldProps) {
     return (
         <div className={FILTER_LAYOUT.rangeBox}>
             <label className={FILTER_LAYOUT.rangeLabel}>
                 <input
                     type="checkbox"
-                    checked={isEnabled}
-                    onChange={(e) => onToggleEnabled(e.target.checked)}
+                    checked={value.enabled}
+                    onChange={(e) => onChange({ ...value, enabled: e.target.checked })}
                     className="sr-only"
                 />
                 <span
-                    className={`w-4 h-4 rounded flex items-center justify-center text-xs shrink-0 transition ${isEnabled ? `${UI.accentBg} text-white` : UI.uncheckedBox
+                    className={`w-4 h-4 rounded flex items-center justify-center text-xs shrink-0 transition ${value.enabled ? `${UI.accentBg} text-white` : UI.uncheckedBox
                         }`}
                 >
-                    {isEnabled ? "✓" : ""}
+                    {value.enabled ? "✓" : ""}
                 </span>
                 <span>{label}</span>
             </label>
-            {isEnabled && (
+            {value.enabled && (
                 <div className={FILTER_LAYOUT.rangeInputRow}>
                     <input
                         type="number"
                         placeholder="下限"
-                        value={minVal}
-                        onChange={(e) => onChangeMin(e.target.value)}
+                        value={value.min}
+                        onChange={(e) => onChange({ ...value, min: e.target.value })}
                         className={FILTER_LAYOUT.rangeInput}
                     />
                     <span>{unit} 〜</span>
                     <input
                         type="number"
                         placeholder="上限"
-                        value={maxVal}
-                        onChange={(e) => onChangeMax(e.target.value)}
+                        value={value.max}
+                        onChange={(e) => onChange({ ...value, max: e.target.value })}
                         className={FILTER_LAYOUT.rangeInput}
                     />
                     <span>{unit}</span>
@@ -153,6 +150,14 @@ function FilterChip({ label, checked, onClick, style, className }: FilterChipPro
     );
 }
 
+type ArrayFilterKey =
+    | "selectedWorks"
+    | "selectedGenders"
+    | "selectedCategories"
+    | "selectedBirthMonths";
+
+type RangeFilterKey = "ageRange" | "realAgeRange" | "heightRange";
+
 export default function FilterPanel({
     isOpen,
     onClose,
@@ -186,10 +191,7 @@ export default function FilterPanel({
         setOpenAccordions((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
-    const toggleArrayItem = (
-        key: "selectedWorks" | "selectedGenders" | "selectedCategories" | "selectedBirthMonths",
-        item: string
-    ) => {
+    const toggleArrayItem = (key: ArrayFilterKey, item: string) => {
         setDetailFilters((prev) => {
             const currentList = prev[key];
             const nextList = currentList.includes(item)
@@ -199,8 +201,8 @@ export default function FilterPanel({
         });
     };
 
-    const patchDetailFilters = (patch: Partial<DetailFilterState>) => {
-        setDetailFilters((prev) => ({ ...prev, ...patch }));
+    const updateRange = (key: RangeFilterKey, next: RangeFilterValue) => {
+        setDetailFilters((prev) => ({ ...prev, [key]: next }));
     };
 
     const toggleColumn = (key: keyof ColumnVisibility) => {
@@ -250,15 +252,16 @@ export default function FilterPanel({
                             const isOpen = Boolean(openAccordions[key]);
 
                             let hasActiveSubFilter = false;
-                            if (key === "works") hasActiveSubFilter = detailFilters.selectedWorks.length > 0;
-                            if (key === "gender") hasActiveSubFilter = detailFilters.selectedGenders.length > 0;
-                            if (key === "themeCategory") hasActiveSubFilter = detailFilters.selectedCategories.length > 0;
+                            if (key === "works") hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedWorks");
+                            if (key === "gender") hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedGenders");
+                            if (key === "themeCategory") hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedCategories");
                             if (key === "age") {
                                 hasActiveSubFilter =
-                                    detailFilters.isAgeFilterEnabled || detailFilters.isRealAgeFilterEnabled;
+                                    isDetailFilterActive(detailFilters, "ageRange") ||
+                                    isDetailFilterActive(detailFilters, "realAgeRange");
                             }
-                            if (key === "height") hasActiveSubFilter = detailFilters.isHeightFilterEnabled;
-                            if (key === "birthday") hasActiveSubFilter = detailFilters.selectedBirthMonths.length > 0;
+                            if (key === "height") hasActiveSubFilter = isDetailFilterActive(detailFilters, "heightRange");
+                            if (key === "birthday") hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedBirthMonths");
 
                             return (
                                 <div key={`${key}-${index}`} className="transition">
@@ -358,22 +361,14 @@ export default function FilterPanel({
                                                     <RangeFilterField
                                                         label="年齢で絞り込む"
                                                         unit="歳"
-                                                        isEnabled={detailFilters.isAgeFilterEnabled}
-                                                        onToggleEnabled={(v) => patchDetailFilters({ isAgeFilterEnabled: v })}
-                                                        minVal={detailFilters.minAge}
-                                                        onChangeMin={(v) => patchDetailFilters({ minAge: v })}
-                                                        maxVal={detailFilters.maxAge}
-                                                        onChangeMax={(v) => patchDetailFilters({ maxAge: v })}
+                                                        value={detailFilters.ageRange}
+                                                        onChange={(next) => updateRange("ageRange", next)}
                                                     />
                                                     <RangeFilterField
                                                         label="実年齢で絞り込む"
                                                         unit="歳"
-                                                        isEnabled={detailFilters.isRealAgeFilterEnabled}
-                                                        onToggleEnabled={(v) => patchDetailFilters({ isRealAgeFilterEnabled: v })}
-                                                        minVal={detailFilters.minRealAge}
-                                                        onChangeMin={(v) => patchDetailFilters({ minRealAge: v })}
-                                                        maxVal={detailFilters.maxRealAge}
-                                                        onChangeMax={(v) => patchDetailFilters({ maxRealAge: v })}
+                                                        value={detailFilters.realAgeRange}
+                                                        onChange={(next) => updateRange("realAgeRange", next)}
                                                     />
                                                 </div>
                                             )}
@@ -383,12 +378,8 @@ export default function FilterPanel({
                                                     <RangeFilterField
                                                         label="身長で絞り込む"
                                                         unit="cm"
-                                                        isEnabled={detailFilters.isHeightFilterEnabled}
-                                                        onToggleEnabled={(v) => patchDetailFilters({ isHeightFilterEnabled: v })}
-                                                        minVal={detailFilters.minHeight}
-                                                        onChangeMin={(v) => patchDetailFilters({ minHeight: v })}
-                                                        maxVal={detailFilters.maxHeight}
-                                                        onChangeMax={(v) => patchDetailFilters({ maxHeight: v })}
+                                                        value={detailFilters.heightRange}
+                                                        onChange={(next) => updateRange("heightRange", next)}
                                                     />
                                                 </div>
                                             )}

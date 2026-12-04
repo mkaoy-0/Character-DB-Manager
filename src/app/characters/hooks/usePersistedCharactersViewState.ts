@@ -75,6 +75,14 @@ export function usePersistedCharactersViewState() {
 
     const resetFilters = useCallback(() => resetState(["detailFilters"]), [resetState]);
 
+    const detailFilters = useMemo<DetailFilterState>(
+        () => ({
+            ...INITIAL_DETAIL_FILTERS,
+            ...(state.detailFilters ?? {}),
+        }),
+        [state.detailFilters]
+    );
+
     return useMemo(
         () => ({
             isHydrated,
@@ -86,7 +94,7 @@ export function usePersistedCharactersViewState() {
             setSortField,
             sortOrder: state.sortOrder,
             setSortOrder,
-            detailFilters: state.detailFilters,
+            detailFilters: detailFilters,
             setDetailFilters,
             visibleColumns: state.visibleColumns,
             setVisibleColumns,

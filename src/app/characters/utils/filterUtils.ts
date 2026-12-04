@@ -2,36 +2,16 @@
 import { Character } from "@/app/types/dataTypes";
 import { extractNumber } from "./ageUtils";
 
-export type DetailFilterState = {
-    selectedWorks: string[];
-    selectedGenders: string[];
-    selectedCategories: string[];
-    isAgeFilterEnabled: boolean;
-    minAge: string;
-    maxAge: string;
-    isRealAgeFilterEnabled: boolean;
-    minRealAge: string;
-    maxRealAge: string;
-    isHeightFilterEnabled: boolean;
-    minHeight: string;
-    maxHeight: string;
-    selectedBirthMonths: string[];
+export type RangeFilterValue = {
+    enabled: boolean;
+    min: string;
+    max: string;
 };
 
-export const INITIAL_DETAIL_FILTERS: DetailFilterState = {
-    selectedWorks: [],
-    selectedGenders: [],
-    selectedCategories: [],
-    isAgeFilterEnabled: false,
-    minAge: "",
-    maxAge: "",
-    isRealAgeFilterEnabled: false,
-    minRealAge: "",
-    maxRealAge: "",
-    isHeightFilterEnabled: false,
-    minHeight: "",
-    maxHeight: "",
-    selectedBirthMonths: [],
+const EMPTY_RANGE: RangeFilterValue = {
+    enabled: false,
+    min: "",
+    max: "",
 };
 
 const STANDARD_GENDERS = ["男", "女", "不明"];
@@ -59,27 +39,125 @@ function matchesGenderFilter(gender: string | null | undefined, selectedGenders:
 
 function matchesRangeFilter(
     targetNum: number | null,
-    isEnabled: boolean,
-    minStr: string,
-    maxStr: string
+    range: RangeFilterValue | undefined
 ): boolean {
-    if (!isEnabled) return true;
+    if (!range?.enabled) return true;
     if (targetNum === null) return false;
-    if (minStr !== "" && targetNum < Number(minStr)) return false;
-    if (maxStr !== "" && targetNum > Number(maxStr)) return false;
+    if (range.min !== "" && targetNum < Number(range.min)) return false;
+    if (range.max !== "" && targetNum > Number(range.max)) return false;
     return true;
 }
 
+export type FilterMatchContext = {
+    charaWorksMap: Map<string, string[]>;
+};
+
+export type FilterFieldDef<K extends string, V> = {
+    key: K;
+    defaultValue: V;
+    isActive: (value: V) => boolean;
+    matches: (chara: Character, value: V, ctx: FilterMatchContext) => boolean;
+};
+
+function defineFilterField<K extends string, V>(def: FilterFieldDef<K, V>): FilterFieldDef<K, V> {
+    return def;
+}
+
+// 新しいフィルターを足すときは、この配列に1要素追加する（＋filterPanel.tsx側）
+export const DETAIL_FILTER_DEFS = [
+    defineFilterField({
+        key: "selectedWorks",
+        defaultValue: [] as string[],
+        isActive: (v) => v.length > 0,
+        matches: (chara, selectedWorks, { charaWorksMap }) => {
+            if (selectedWorks.length === 0) return true;
+            const charaTitles = charaWorksMap.get(chara.id) || [];
+            return selectedWorks.some((w) => charaTitles.includes(w));
+        },
+    }),
+    defineFilterField({
+        key: "selectedGenders",
+        defaultValue: [] as string[],
+        isActive: (v) => v.length > 0,
+        matches: (chara, selectedGenders) => matchesGenderFilter(chara.gender, selectedGenders),
+    }),
+    defineFilterField({
+        key: "selectedCategories",
+        defaultValue: [] as string[],
+        isActive: (v) => v.length > 0,
+        matches: (chara, selectedCategories) => {
+            if (selectedCategories.length === 0) return true;
+            return Boolean(chara.theme_category && selectedCategories.includes(chara.theme_category));
+        },
+    }),
+    defineFilterField({
+        key: "ageRange",
+        defaultValue: EMPTY_RANGE,
+        isActive: (v) => v.enabled,
+        matches: (chara, range) => matchesRangeFilter(extractNumber(chara.age), range),
+    }),
+    defineFilterField({
+        key: "realAgeRange",
+        defaultValue: EMPTY_RANGE,
+        isActive: (v) => v.enabled,
+        matches: (chara, range) => matchesRangeFilter(extractNumber(chara.real_age), range),
+    }),
+    defineFilterField({
+        key: "heightRange",
+        defaultValue: EMPTY_RANGE,
+        isActive: (v) => v.enabled,
+        matches: (chara, range) => {
+            const num =
+                typeof chara.height === "number"
+                    ? chara.height
+                    : extractNumber(chara.height ?? undefined);
+            return matchesRangeFilter(num, range);
+        },
+    }),
+    defineFilterField({
+        key: "selectedBirthMonths",
+        defaultValue: [] as string[],
+        isActive: (v) => v.length > 0,
+        matches: (chara, selectedBirthMonths) => {
+            if (selectedBirthMonths.length === 0) return true;
+            if (!chara.birthday || chara.birthday.length < 2) return false;
+            const monthNum = parseInt(chara.birthday.slice(0, 2), 10).toString();
+            return selectedBirthMonths.includes(monthNum);
+        },
+    }),
+] as const;
+
+export type DetailFilterDef = (typeof DETAIL_FILTER_DEFS)[number];
+export type DetailFilterKey = DetailFilterDef["key"];
+
+export type DetailFilterState = {
+    [D in DetailFilterDef as D["key"]]: D["defaultValue"];
+};
+
+export const INITIAL_DETAIL_FILTERS = Object.fromEntries(
+    DETAIL_FILTER_DEFS.map((def) => [def.key, def.defaultValue])
+) as DetailFilterState;
+
+export function isDetailFilterActive<K extends DetailFilterKey>(
+    filters: DetailFilterState,
+    key: K
+): boolean {
+    const def = DETAIL_FILTER_DEFS.find((d) => d.key === key) as
+        | FilterFieldDef<K, DetailFilterState[K]>
+        | undefined;
+    if (!def) return false;
+    return def.isActive(filters[key]);
+}
+
 export function countActiveDetailFilters(filters: DetailFilterState): number {
-    return (
-        filters.selectedWorks.length +
-        filters.selectedGenders.length +
-        filters.selectedCategories.length +
-        (filters.isAgeFilterEnabled ? 1 : 0) +
-        (filters.isRealAgeFilterEnabled ? 1 : 0) +
-        (filters.isHeightFilterEnabled ? 1 : 0) +
-        filters.selectedBirthMonths.length
-    );
+    let count = 0;
+    for (const def of DETAIL_FILTER_DEFS) {
+        const fieldDef = def as FilterFieldDef<DetailFilterKey, DetailFilterState[DetailFilterKey]>;
+        if (fieldDef.isActive(filters[fieldDef.key])) {
+            count += 1;
+        }
+    }
+    return count;
 }
 
 export function applyDetailFilters(
@@ -87,63 +165,15 @@ export function applyDetailFilters(
     filters: DetailFilterState,
     charaWorksMap: Map<string, string[]>
 ): Character[] {
-    const {
-        selectedWorks,
-        selectedGenders,
-        selectedCategories,
-        isAgeFilterEnabled,
-        minAge,
-        maxAge,
-        isRealAgeFilterEnabled,
-        minRealAge,
-        maxRealAge,
-        isHeightFilterEnabled,
-        minHeight,
-        maxHeight,
-        selectedBirthMonths,
-    } = filters;
+    const ctx: FilterMatchContext = { charaWorksMap };
 
     return characters.filter((chara) => {
-        if (selectedWorks.length > 0) {
-            const charaTitles = charaWorksMap.get(chara.id) || [];
-            const hasWork = selectedWorks.some((w) => charaTitles.includes(w));
-            if (!hasWork) return false;
-        }
-
-        if (!matchesGenderFilter(chara.gender, selectedGenders)) {
-            return false;
-        }
-
-        if (selectedCategories.length > 0) {
-            if (!chara.theme_category || !selectedCategories.includes(chara.theme_category)) {
+        for (const def of DETAIL_FILTER_DEFS) {
+            const fieldDef = def as FilterFieldDef<DetailFilterKey, DetailFilterState[DetailFilterKey]>;
+            if (!fieldDef.matches(chara, filters[fieldDef.key], ctx)) {
                 return false;
             }
         }
-
-        const charaAgeNum = extractNumber(chara.age);
-        if (!matchesRangeFilter(charaAgeNum, isAgeFilterEnabled, minAge, maxAge)) {
-            return false;
-        }
-
-        const charaRealAgeNum = extractNumber(chara.real_age);
-        if (!matchesRangeFilter(charaRealAgeNum, isRealAgeFilterEnabled, minRealAge, maxRealAge)) {
-            return false;
-        }
-
-        const charaHeightNum =
-            typeof chara.height === "number"
-                ? chara.height
-                : extractNumber(chara.height ?? undefined);
-        if (!matchesRangeFilter(charaHeightNum, isHeightFilterEnabled, minHeight, maxHeight)) {
-            return false;
-        }
-
-        if (selectedBirthMonths.length > 0) {
-            if (!chara.birthday || chara.birthday.length < 2) return false;
-            const monthNum = parseInt(chara.birthday.slice(0, 2), 10).toString();
-            if (!selectedBirthMonths.includes(monthNum)) return false;
-        }
-
         return true;
     });
 }
