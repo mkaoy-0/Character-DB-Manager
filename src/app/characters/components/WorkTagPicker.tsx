@@ -113,6 +113,17 @@ export default function WorkTagPicker({
                         placeholder="作品名を検索して追加..."
                         value={searchTerm}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
+                        onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                            if (e.key !== 'Enter') return;
+                            // フォーム送信は常に止める
+                            e.preventDefault();
+                            // 日本語変換確定のEnterは無視する
+                            if (e.nativeEvent.isComposing) return;
+                            // 候補が1件だけ表示されているときに確定追加（複数候補から選びたい場合は === 1 が安全）
+                            if (filteredWorks.length === 1) {
+                                handleSelect(filteredWorks[0].id);
+                            }
+                        }}
                         onFocus={() => setIsFocused(true)}
                         onBlur={() => setTimeout(() => setIsFocused(false), 200)}
                         className="w-full p-2 box-border rounded-lg border border-slate-300 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] transition-all"
