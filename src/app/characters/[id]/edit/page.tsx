@@ -334,6 +334,7 @@ function CreateCharaForm() {
                 )}
             </div>
             {renderDisplaySwitch({
+                mode: "switch",
                 name: "show_character",
                 checked: fieldValues.show_character,
                 onChange: handleToggleChange,

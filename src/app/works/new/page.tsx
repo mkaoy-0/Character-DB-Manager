@@ -294,6 +294,7 @@ function CreateWorkForm() {
                 )}
             </div>
             {renderDisplaySwitch({
+                mode: "switch",
                 name: "show_work",
                 checked: fieldValues.show_work,
                 onChange: handleToggleChange,
