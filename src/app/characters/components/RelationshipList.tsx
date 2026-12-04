@@ -7,7 +7,7 @@ import { RelationshipSet } from '@/app/types/dataTypes';
 import ConfirmModal from '../../components/ConfirmModal';
 import { getContrastTextColor } from './ColorPicker';
 import { CharaIdNameImg } from '@/app/types/dataTypes';
-
+import { BUTTON_STYLE } from '@/app/components/StyleDesign';
 
 interface RelationshipListProps {
     relationships: RelationshipSet[];
@@ -152,7 +152,7 @@ export default function RelationshipList({
                                     e.stopPropagation();
                                     setDeleteIndex(index);
                                 }}
-                                className="absolute top-3 right-3 w-7 h-7 bg-white/90 hover:bg-red-500 hover:text-white text-slate-500 rounded-full flex items-center justify-center text-xs shadow transition-colors z-10"
+                                className={BUTTON_STYLE.badgeDeleteGhost}
                                 title="削除"
                             >
                                 ✕

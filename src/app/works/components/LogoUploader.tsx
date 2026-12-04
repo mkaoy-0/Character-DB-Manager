@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { useImageUpload, useImageCropper } from '@/app/hooks/useImageUpload';
 import ImageCropModal, { CropStyleConfig } from '@/app/components/ImageCropModal';
 import ConfirmModal from '@/app/components/ConfirmModal';
+import { BUTTON_STYLE, CropTriggerButton } from '@/app/components/StyleDesign';
 
 interface LogoUploaderProps {
     imageUrl?: string | null;
@@ -107,18 +108,16 @@ export default function LogoUploader({
 
                         {onImageChange && (
                             <>
-                                <button
-                                    type="button"
-                                    onClick={() => openCropper(imageUrl)}
-                                    className="absolute top-1 right-7 bg-slate-800/85 hover:bg-indigo-600 text-white rounded-full px-1.5 h-5 flex items-center justify-center text-[9px] font-medium opacity-85 hover:opacity-100 transition-colors shadow z-10 cursor-pointer"
-                                    title="トリミング"
-                                >
-                                    切抜
-                                </button>
+                                <CropTriggerButton
+                                    onClick={() => {
+                                        openCropper(imageUrl);
+                                    }}
+                                    className="absolute top-1 right-7"
+                                />
                                 <button
                                     type="button"
                                     onClick={() => setIsDeleteModalOpen(true)}
-                                    className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] opacity-80 hover:opacity-100 transition-opacity shadow z-10 cursor-pointer"
+                                    className={BUTTON_STYLE.badgeDeleteSolid}
                                     title="削除"
                                 >
                                     ✕

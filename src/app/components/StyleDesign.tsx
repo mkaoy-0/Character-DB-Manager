@@ -7,6 +7,13 @@ import React from 'react';
 import { useState, useEffect, type ReactNode } from 'react';
 import { getContrastTextColor } from "../characters/components/ColorPicker";
 
+
+// ベースカラー（作品側のテーマ色など）
+export const BASE_COLOR = {
+    bgColor: "#303338", // slate-800
+    textColor: "#ffffff", // 白
+}
+
 // 左側の長方形の装飾
 export const squareDecoration = (className?: string, style?: React.CSSProperties) => {
     return (
@@ -24,16 +31,14 @@ export const headingStyle = (text: string, color?: string, style?: React.CSSProp
     )
 };
 
-// ==============================
-// 各種スタイル定数
-// ==============================
+// 基本情報の表のスタイル
 export const mainImageStyle = "w-full h-full overflow-hidden";
 export const profileBlockStyle = "max-w-md p-4 flex flex-col gap-6 mx-4";
 export const profileRowStyle = "flex items-center gap-5 md:gap-14";
 export const profileLabelStyle = "w-24 font-semibold text-gray-500 text-sm shrink-0";
 export const profilePStyle = "w-full px-1 text-gray-600";
 
-// フォーカス時の色を[var(--theme-color)] に変更
+// テキストエリア
 export const profileInputStyle = "w-full bg-transparent resize-none overflow-hidden focus:outline-none px-2.5 py-1.5 rounded-lg border border-gray-300 focus:border-[var(--theme-color)] focus:ring-2 focus:ring-[var(--theme-color)]/20 leading-tight text-gray-600 [word-break:break-word]";
 export const profileInputStyle_long = "w-full bg-transparent resize-none overflow-hidden focus:outline-none pl-3 py-1 leading-tight text-gray-600 [word-break:break-word] border-l-2 border-gray-300 focus:border-[var(--theme-color)]";
 
@@ -66,7 +71,7 @@ export const renderTagList = (text: string | undefined, tagClassName: string, em
     );
 };
 
-
+// 長文のアコーディオンセクション
 type AccordionSectionProps = {
     title: string;
     children: ReactNode;
@@ -81,7 +86,7 @@ type AccordionSectionProps = {
 export function AccordionSection({
     title,
     children,
-    headingColor = '#303338',
+    headingColor = BASE_COLOR.bgColor,
     defaultOpen = false,
     openOnDesktop = false,
     isHiddenForPublic = false,
@@ -142,6 +147,64 @@ export function AccordionSection({
         </div>
     );
 }
+
+// 画像トリミングボタン
+interface CropTriggerButtonProps {
+    onClick: () => void;
+    className?: string;
+}
+export function CropTriggerButton({
+    onClick,
+    className = '',
+}: CropTriggerButtonProps) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            aria-label="トリミング"
+            title="トリミング"
+            className={`w-5 h-5 bg-slate-700/75 hover:bg-slate-700 text-white rounded-full flex items-center justify-center transition-colors shadow cursor-pointer ${className}`}
+        >
+            <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="w-3 h-3"
+                aria-hidden="true"
+            >
+                <path d="M6 2v12h12" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M2 6h12v12" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+        </button>
+    );
+}
+
+// ===============================
+// ボタンスタイル
+export const BASE_BUTTON_STYLE = {
+    actionBtn: 'px-4 py-2 font-medium rounded-lg transition-colors cursor-pointer',
+    iconBtn: 'flex items-center justify-center transition-colors cursor-pointer',
+    iconBtnClose: 'w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100', // モーダル閉じるボタン用
+    roundBadge: 'rounded-full flex items-center justify-center shadow cursor-pointer',
+} as const;
+
+export const BUTTON_STYLE = {
+    cancel: `${BASE_BUTTON_STYLE.actionBtn} text-sm text-slate-600 hover:bg-slate-100`, // キャンセルボタン
+    discard: `${BASE_BUTTON_STYLE.actionBtn} text-xs bg-slate-100 hover:bg-slate-200 text-slate-700`, // 変更を破棄して戻るボタン
+
+    // ×ボタン
+    badgeDeleteSolid: `${BASE_BUTTON_STYLE.roundBadge} absolute top-1 right-1 w-5 h-5 bg-red-600 text-white text-[10px] opacity-80 hover:opacity-100 transition-opacity`, // 画像（透明赤背景→赤背景）
+    badgeDeleteGhost: `${BASE_BUTTON_STYLE.roundBadge} absolute top-2 right-2 w-6.5 h-6.5 bg-white/90 hover:bg-red-500 hover:text-white text-slate-600 text-xs transition-colors z-10`, // 関係性、登場キャラ（白背景→赤背景）
+    textDelete: 'text-red-400 hover:text-red-700 font-bold px-2 py-1 transition-colors shrink-0 cursor-pointer', // 項目（赤文字→濃赤文字）
+    iconRemove: `${BASE_BUTTON_STYLE.iconBtn} absolute top-3 right-3 w-7 h-7 rounded-lg text-slate-400 hover:text-red-600`, // 用語（黒文字→赤文字）
+    iconChipRemove: `${BASE_BUTTON_STYLE.iconBtn} ml-1.5 w-4 h-4 rounded-full text-xs hover:text-red-600`, // 登場作品（黒文字→赤文字）
+    iconClose: `${BASE_BUTTON_STYLE.iconBtn} absolute top-3 right-3 ${BASE_BUTTON_STYLE.iconBtnClose}`, // モーダル閉じるボタン（灰文字→黒文字薄背景）
+    iconClose_imageCrop: `${BASE_BUTTON_STYLE.iconBtn} flex items-center justify-center ${BASE_BUTTON_STYLE.iconBtnClose}`, // 画像トリミングモーダル閉じるボタン（灰文字→黒文字薄背景）
+
+    // 削除ボタン（赤背景）
+    dangerConfirm: `${BASE_BUTTON_STYLE.actionBtn} text-sm text-white bg-red-600 hover:bg-red-700 shadow-sm`,
+} as const;
 
 // ===============================
 // 全キャラ・作品表示用

@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { useCharacterSearch } from '@/app/works/hooks/useCharacterSearch';
 import type { CandidateCharacter, DraftWorkCharacter } from '@/app/works/hooks/useCharacterSubmit';
 import ConfirmModal from '@/app/components/ConfirmModal';
+import { BUTTON_STYLE } from '@/app/components/StyleDesign';
 
 interface WorkCharacterSectionProps {
     readonly?: boolean;
@@ -164,7 +165,7 @@ export default function WorkCharacterSection({
                                                 e.stopPropagation();
                                                 setDeleteTargetIndex(index);
                                             }}
-                                            className="absolute top-1.5 right-1.5 w-6 h-6 bg-white/90 hover:bg-red-500 hover:text-white text-slate-600 rounded-full flex items-center justify-center text-xs shadow transition-colors z-10 cursor-pointer"
+                                            className={BUTTON_STYLE.badgeDeleteGhost}
                                             title="紐づけを削除"
                                         >
                                             ✕

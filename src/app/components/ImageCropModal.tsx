@@ -5,6 +5,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import type { CropPixelRect } from '@/app/hooks/useImageUpload';
+import { BUTTON_STYLE, BASE_BUTTON_STYLE } from '@/app/components/StyleDesign';
 
 // 色
 const DEFAULT_ACCENT_COLOR = '#4f46e5';
@@ -343,7 +344,7 @@ export default function ImageCropModal({
                     <div>
                         <h3 className="text-base font-bold text-slate-800">画像をトリミング</h3>
                         <p className="text-[11px] text-slate-500">
-                            枠の角や辺をドラッグして大きさを調整できます（画像外にはみ出しません）
+                            枠の角や辺をドラッグして大きさを調整できます
                         </p>
                     </div>
                     <button
@@ -351,7 +352,7 @@ export default function ImageCropModal({
                         onClick={onCancel}
                         disabled={isSubmitting}
                         aria-label="閉じる"
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer disabled:opacity-50"
+                        className={BUTTON_STYLE.iconClose_imageCrop}
                     >
                         ✕
                     </button>
@@ -451,7 +452,7 @@ export default function ImageCropModal({
                         type="button"
                         onClick={() => syncImageLayout(true)}
                         disabled={isSubmitting || !imgDisplay}
-                        className="px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                        className={BUTTON_STYLE.cancel}
                     >
                         リセット
                     </button>
@@ -461,7 +462,7 @@ export default function ImageCropModal({
                             type="button"
                             onClick={onCancel}
                             disabled={isSubmitting}
-                            className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                            className={BUTTON_STYLE.cancel}
                         >
                             キャンセル
                         </button>
@@ -473,7 +474,7 @@ export default function ImageCropModal({
                                 backgroundColor: accentColor,
                                 color: textColor,
                             }}
-                            className="px-4 py-2 text-sm font-medium rounded-lg transition-opacity shadow-sm cursor-pointer hover:opacity-90 disabled:opacity-50"
+                            className={`${BASE_BUTTON_STYLE.actionBtn} text-sm transition-opacity shadow-sm hover:opacity-90 disabled:opacity-50`}
                         >
                             {isSubmitting ? 'アップロード中...' : 'トリミング確定'}
                         </button>

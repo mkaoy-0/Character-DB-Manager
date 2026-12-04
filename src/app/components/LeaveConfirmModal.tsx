@@ -4,6 +4,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { BUTTON_STYLE, BASE_BUTTON_STYLE } from './StyleDesign';
 
 interface LeaveConfirmModalProps {
     isOpen: boolean;
@@ -11,7 +12,6 @@ interface LeaveConfirmModalProps {
     message?: string;
     discardText?: string;
     saveText?: string;
-    saveButtonClassName?: string;
     saveButtonStyle?: React.CSSProperties;
     onDiscard: () => void;
     onSave: () => void;
@@ -24,7 +24,6 @@ export default function LeaveConfirmModal({
     message = '変更内容を保存しますか？ 保存せずに戻ると、行った変更が失われます。',
     discardText = '破棄して戻る',
     saveText = '保存して戻る',
-    saveButtonClassName = '',
     saveButtonStyle,
     onDiscard,
     onSave,
@@ -45,7 +44,7 @@ export default function LeaveConfirmModal({
                 <button
                     type="button"
                     onClick={onClose}
-                    className="absolute top-4 right-4 text-slate-400 hover:text-red-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer"
+                    className={BUTTON_STYLE.iconClose}
                     title="キャンセル"
                 >
                     ✕
@@ -65,7 +64,7 @@ export default function LeaveConfirmModal({
                     <button
                         type="button"
                         onClick={onDiscard}
-                        className="px-4 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors cursor-pointer"
+                        className={BUTTON_STYLE.discard}
                     >
                         {discardText}
                     </button>
@@ -73,7 +72,7 @@ export default function LeaveConfirmModal({
                         type="button"
                         onClick={onSave}
                         style={saveButtonStyle}
-                        className={`px-5 py-2 text-xs font-medium rounded-lg transition-colors shadow-sm hover:opacity-90 cursor-pointer ${saveButtonClassName}`}
+                        className={`${BASE_BUTTON_STYLE.actionBtn} px-5 text-xs shadow-sm hover:opacity-90`}
                     >
                         {saveText}
                     </button>

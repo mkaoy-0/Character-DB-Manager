@@ -18,7 +18,8 @@ import {
     profileRowStyle,
     profileLabelStyle,
     profileInputStyle,
-    profileInputStyle_long
+    profileInputStyle_long,
+    BUTTON_STYLE,
 } from "@/app/components/StyleDesign"
 import WorkTagPicker from "@/app/characters/components/WorkTagPicker";
 import ImageUploader from "@/app/components/ImageGallery";
@@ -595,7 +596,7 @@ function CreateCharaForm() {
                                                     <button
                                                         type="button"
                                                         onClick={() => setDeleteTargetIndex(index)}
-                                                        className="text-red-400 hover:text-red-700 font-bold px-2 py-1 transition-colors shrink-0"
+                                                        className={BUTTON_STYLE.textDelete}
                                                         title="削除"
                                                     >
                                                         ×
@@ -649,25 +650,6 @@ function CreateCharaForm() {
                         {/* ============================== */}
                         {/* 下部エリア（詳細・人間関係・サブ画像） */}
                         {/* ============================== */}
-
-                        {/* 詳細 */}
-                        <div className="mt-8">
-                            <div className="flex flex-wrap items-center gap-2">
-                                {headingStyle('詳細', undefined, {
-                                    backgroundColor: themeBgColor
-                                })}
-                                {renderDisplaySwitch({
-                                    name: "show_details",
-                                    checked: fieldValues.show_details,
-                                    onChange: handleToggleChange,
-                                    activeBgColor: themeBgColor,
-                                    activeTextColor: themeTextColor,
-                                })}
-                            </div>
-                            <div className="mt-4 ml-2">
-                                {renderTextArea({ name: 'details', placeholder: '詳細を入力', isLong: true })}
-                            </div>
-                        </div>
 
                         {/* 人間関係 */}
                         <div className="mt-8">
@@ -724,6 +706,25 @@ function CreateCharaForm() {
                                         }}
                                     />
                                 )}
+                            </div>
+                        </div>
+
+                        {/* 詳細 */}
+                        <div className="mt-8">
+                            <div className="flex flex-wrap items-center gap-2">
+                                {headingStyle('詳細', undefined, {
+                                    backgroundColor: themeBgColor
+                                })}
+                                {renderDisplaySwitch({
+                                    name: "show_details",
+                                    checked: fieldValues.show_details,
+                                    onChange: handleToggleChange,
+                                    activeBgColor: themeBgColor,
+                                    activeTextColor: themeTextColor,
+                                })}
+                            </div>
+                            <div className="mt-4 ml-2">
+                                {renderTextArea({ name: 'details', placeholder: '詳細を入力', isLong: true })}
                             </div>
                         </div>
 

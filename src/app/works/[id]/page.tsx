@@ -8,7 +8,7 @@ import { useWorkEdit } from "@/app/works/hooks/useWorkEdit";
 
 import LoadingScreen from "@/app/components/LoadingScreen";
 
-import { squareDecoration, profilePStyle, headingStyle, AccordionSection } from "@/app/components/StyleDesign";
+import { squareDecoration, profilePStyle, headingStyle, AccordionSection, BASE_COLOR } from "@/app/components/StyleDesign";
 import WorkCharacterSection from "@/app/works/components/WorkCharacterSection";
 import ImageGallery from "@/app/components/ImageGallery";
 import LogoUploader from "@/app/works/components/LogoUploader";
@@ -22,7 +22,7 @@ import { getPageVisibility, getSectionVisibility, hasNonEmptyText } from "@/app/
 import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlockScreen";
 
 // 色
-const themeColor = "#303338";
+const themeColor = BASE_COLOR.bgColor;
 
 function ShowWorkDetailMethod() {
     const router = useRouter();

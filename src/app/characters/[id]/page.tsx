@@ -108,36 +108,36 @@ function ShowCharaFormMethod() {
     // ==============================
     // 公開非公開
     // ==============================
-// 1. テキスト系セクション
-const detailsVis = getSectionVisibility(
-    hasNonEmptyText(fieldValues.details),
-    fieldValues.show_details,
-    isAdmin
-);
+    // 1. テキスト系セクション
+    const detailsVis = getSectionVisibility(
+        hasNonEmptyText(fieldValues.details),
+        fieldValues.show_details,
+        isAdmin
+    );
 
-const introVis = getSectionVisibility(
-    hasNonEmptyText(fieldValues.introduction),
-    fieldValues.show_introductions,
-    isAdmin
-);
+    const introVis = getSectionVisibility(
+        hasNonEmptyText(fieldValues.introduction),
+        fieldValues.show_introductions,
+        isAdmin
+    );
 
-// 2. サンプルボイス（行配列への整形だけ先にやる）
-const voiceLines = (
-    Array.isArray(fieldValues.sample_voices)
-        ? fieldValues.sample_voices
-        : (fieldValues.sample_voices ?? "").split("\n")
-)
-    .map((v) => v.trim())
-    .filter((v) => v !== "");
+    // 2. サンプルボイス（行配列への整形だけ先にやる）
+    const voiceLines = (
+        Array.isArray(fieldValues.sample_voices)
+            ? fieldValues.sample_voices
+            : (fieldValues.sample_voices ?? "").split("\n")
+    )
+        .map((v) => v.trim())
+        .filter((v) => v !== "");
 
-const voicesVis = getSectionVisibility(
-    voiceLines.length > 0,
-    fieldValues.show_sample_voices,
-    isAdmin
-);
+    const voicesVis = getSectionVisibility(
+        voiceLines.length > 0,
+        fieldValues.show_sample_voices,
+        isAdmin
+    );
 
-// 3. ページ全体の公開状態
-const pageVis = getPageVisibility(fieldValues.show_character, isAdmin);
+    // 3. ページ全体の公開状態
+    const pageVis = getPageVisibility(fieldValues.show_character, isAdmin);
 
     // スマホとPCでのレイアウト変更する用に共通部分を外に出す
     // 名前パーツ
@@ -415,6 +415,19 @@ const pageVis = getPageVisibility(fieldValues.show_character, isAdmin);
                     {/* 下部エリア（横幅いっぱい） */}
                     {/* ============================== */}
 
+                    {/* 詳細（中身が空のときは見出しごと非表示。非表示設定でも isAdmin なら表示） */}
+                    {detailsVis.isVisible && (
+                        <AccordionSection
+                            title="詳細"
+                            headingColor={currentBgThemeColor(fieldValues.theme_category)}
+                            isHiddenForPublic={detailsVis.isHiddenForPublic}
+                        >
+                            <p className={`${profilePStyle} whitespace-pre-wrap`}>
+                                {fieldValues.details}
+                            </p>
+                        </AccordionSection>
+                    )}
+
                     {/* 人間関係 */}
                     <div className="mt-8">
                         {headingStyle('関係性', undefined, {
@@ -429,19 +442,6 @@ const pageVis = getPageVisibility(fieldValues.show_character, isAdmin);
                             />
                         </div>
                     </div>
-
-                    {/* 詳細（中身が空のときは見出しごと非表示。非表示設定でも isAdmin なら表示） */}
-                    {detailsVis.isVisible && (
-                        <AccordionSection
-                            title="詳細"
-                            headingColor={currentBgThemeColor(fieldValues.theme_category)}
-                            isHiddenForPublic={detailsVis.isHiddenForPublic}
-                        >
-                            <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                                {fieldValues.details}
-                            </p>
-                        </AccordionSection>
-                    )}
 
                     {/* サブ画像 */}
                     {image_urls.length > 1 && (

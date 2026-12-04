@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { useImageUpload, useImageCropper } from '@/app/hooks/useImageUpload';
 import ImageCropModal, { CropStyleConfig } from '@/app/components/ImageCropModal';
 import ConfirmModal from '@/app/components/ConfirmModal';
+import { BUTTON_STYLE, CropTriggerButton } from '@/app/components/StyleDesign';
 
 interface ImageGalleryProps {
     mode?: 'main' | 'sub';
@@ -190,21 +191,17 @@ export default function ImageGallery({
                                 {/* トリミングボタン（×の隣）＆ 削除ボタン */}
                                 {onImagesChange && (
                                     <>
-                                        <button
-                                            type="button"
+                                        <CropTriggerButton
                                             onClick={() => {
                                                 setEditingIndex(index);
                                                 openCropper(url);
                                             }}
-                                            className="absolute top-1 right-7 bg-slate-800/85 hover:bg-indigo-600 text-white rounded-full px-1.5 h-5 flex items-center justify-center text-[9px] font-medium opacity-85 hover:opacity-100 transition-colors shadow cursor-pointer"
-                                            title="トリミング"
-                                        >
-                                            切抜
-                                        </button>
+                                            className="absolute top-1 right-7"
+                                        />
                                         <button
                                             type="button"
                                             onClick={() => setDeleteIndex(index)}
-                                            className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] opacity-80 hover:opacity-100 transition-opacity shadow cursor-pointer"
+                                            className={BUTTON_STYLE.badgeDeleteSolid}
                                             title="削除"
                                         >
                                             ✕

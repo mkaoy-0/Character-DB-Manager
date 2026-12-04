@@ -7,6 +7,7 @@ import { RelationshipSet } from "@/app/types/dataTypes";
 import { getContrastTextColor } from "./ColorPicker";
 import { normalizeText } from "@/app/utils/normalizeTextUtils";
 import { CharaIdNameImg } from "@/app/types/dataTypes";
+import { BUTTON_STYLE, BASE_BUTTON_STYLE } from "@/app/components/StyleDesign";
 
 interface RelationshipAddModalProps {
     charactersList: CharaIdNameImg[];
@@ -170,6 +171,29 @@ export default function RelationshipAddModal({
 
     const displayImage = modalInput.imageUrl || '/no-image.png';
 
+    const actionButtons = (
+        <>
+            <button
+                type="button"
+                onClick={onClose}
+                className={BUTTON_STYLE.cancel}
+            >
+                キャンセル
+            </button>
+            <button
+                type="button"
+                onClick={handleSave}
+                className={`${BASE_BUTTON_STYLE.actionBtn} w-24 text-sm transition-opacity shadow-sm hover:opacity-90`}
+                style={{
+                    backgroundColor: themeColor,
+                    color: getContrastTextColor(themeColor),
+                }}
+            >
+                保存
+            </button>
+        </>
+    );
+
     if (!mounted) return null;
 
     return createPortal(
@@ -177,7 +201,17 @@ export default function RelationshipAddModal({
             className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
             style={{ '--theme-color': themeColor } as React.CSSProperties}
         >
-            <div className="bg-white rounded-2xl p-6 w-[850px] max-w-full shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+            <div className="relative bg-white rounded-2xl p-6 w-[850px] max-w-full shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+                {/* 右上の閉じるボタン */}
+                <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="閉じる"
+                    className={BUTTON_STYLE.iconClose}
+                >
+                    ✕
+                </button>
+
                 <h3 className="text-base font-bold text-slate-800">
                     {isEditing ? '関係性の編集' : '関係性の追加'}
                 </h3>
@@ -188,7 +222,7 @@ export default function RelationshipAddModal({
                     <div className="flex flex-row md:flex-col gap-3 md:gap-3 items-stretch w-full md:w-64 shrink-0">
                         {/* 名前 ＆ 関係性名 */}
                         <div className="flex-1 md:flex-none md:w-full flex flex-col justify-between gap-3">
-                            {/* 1. キャラ名表示・検索・入力欄 */}
+                            {/* キャラ名表示・検索・入力欄 */}
                             <div className="relative">
                                 <label className="block text-xs font-bold text-slate-600 mb-1">
                                     {isActiveLinkedCharaEditing
@@ -238,7 +272,7 @@ export default function RelationshipAddModal({
                                 )}
                             </div>
 
-                            {/* 2. 関係性名 */}
+                            {/* 関係性名 */}
                             <div>
                                 <label className="block text-xs font-bold text-slate-600 mb-1">関係性</label>
                                 <textarea
@@ -290,50 +324,16 @@ export default function RelationshipAddModal({
                             />
                         </div>
 
-                        {/* PC用ボタン群（大きさを w-24 で統一） */}
+                        {/* PC用ボタン群 */}
                         <div className="hidden md:flex justify-end gap-2 pt-2 border-t border-slate-100">
-                            <button
-                                type="button"
-                                onClick={onClose}
-                                className="w-24 py-2 text-sm text-center bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors font-medium"
-                            >
-                                キャンセル
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleSave}
-                                className="w-24 py-2 text-sm text-center rounded-lg transition-colors font-medium shadow-sm hover:opacity-90"
-                                style={{
-                                    backgroundColor: themeColor,
-                                    color: getContrastTextColor(themeColor),
-                                }}
-                            >
-                                保存
-                            </button>
+                            {actionButtons}
                         </div>
                     </div>
                 </div>
 
-                {/* スマホ用ボタン群（大きさを w-24 で統一） */}
+                {/* スマホ用ボタン群 */}
                 <div className="flex md:hidden justify-end gap-2 mt-2 pt-3 border-t border-slate-100">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="w-24 py-2 text-sm text-center bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors font-medium"
-                    >
-                        キャンセル
-                    </button>
-                    <button
-                        type="button"
-                        onClick={handleSave}
-                        className="w-24 py-2 text-sm text-center rounded-lg transition-colors font-medium shadow-sm hover:opacity-90"
-                        style={{
-                            backgroundColor: themeColor,
-                            color: getContrastTextColor(themeColor),
-                        }}
-                    >
-                        保存
-                    </button>
+                    {actionButtons}
                 </div>
             </div>
         </div>,

@@ -3,6 +3,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { BUTTON_STYLE } from './StyleDesign';
 
 type ConfirmModalProps = {
     isOpen: boolean;
@@ -64,7 +65,7 @@ export default function ConfirmModal({
                     onClick={handleClose}
                     aria-label="閉じる"
                     title="閉じる"
-                    className="absolute top-3 right-3 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                    className={BUTTON_STYLE.iconClose}
                 >
                     ✕
                 </button>
@@ -79,14 +80,14 @@ export default function ConfirmModal({
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                        className={BUTTON_STYLE.cancel}
                     >
                         {cancelText}
                     </button>
                     <button
                         type="button"
                         onClick={onConfirm}
-                        className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors shadow-sm cursor-pointer"
+                        className={BUTTON_STYLE.dangerConfirm}
                     >
                         {confirmText}
                     </button>

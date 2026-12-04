@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import ConfirmModal from '../../components/ConfirmModal';
 import { getContrastTextColor } from './ColorPicker';
 import { normalizeText } from '@/app/utils/normalizeTextUtils';
-
+import { BUTTON_STYLE } from '@/app/components/StyleDesign';
 
 interface Work {
     id: string;
@@ -94,8 +94,7 @@ export default function WorkTagPicker({
                                         e.stopPropagation();
                                         setDeleteWorkId(work.id);
                                     }}
-                                    className="ml-1.5 w-4 h-4 rounded-full hover:bg-red-400 hover:text-white flex items-center justify-center text-xs font-bold transition-colors"
-                                    style={{ color: tagTextColor }}
+                                    className={BUTTON_STYLE.iconChipRemove}
                                     title="削除"
                                 >
                                     ×

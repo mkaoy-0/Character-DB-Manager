@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useImageCropper, useImageUpload } from '@/app/hooks/useImageUpload';
 import ConfirmModal from '../../components/ConfirmModal';
 import ImageCropModal, { CropStyleConfig } from '@/app/components/ImageCropModal';
+import { BUTTON_STYLE, CropTriggerButton } from '@/app/components/StyleDesign';
 
 interface FullbodyUploaderProps {
     imageUrl?: string | null;
@@ -106,19 +107,17 @@ export default function FullbodyUploader({
 
                         {onImageChange && (
                             <>
-                                <button
-                                    type="button"
-                                    onClick={() => openCropper(imageUrl)}
-                                    className="absolute top-1 right-7 bg-slate-800/85 hover:bg-indigo-600 text-white rounded-full px-1.5 h-5 flex items-center justify-center text-[9px] font-medium opacity-85 hover:opacity-100 transition-colors shadow z-10 cursor-pointer"
-                                    title="トリミング"
-                                >
-                                    切抜
-                                </button>
+                                <CropTriggerButton
+                                    onClick={() => {
+                                        openCropper(imageUrl);
+                                    }}
+                                    className="absolute top-1 right-7"
+                                />
                                 <button
                                     type="button"
                                     // クリックしたら削除確認モーダルを開く
                                     onClick={() => setIsDeleteModalOpen(true)}
-                                    className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] opacity-80 hover:opacity-100 transition-opacity shadow z-10"
+                                    className={BUTTON_STYLE.badgeDeleteSolid}
                                     title="削除"
                                 >
                                     ✕

@@ -18,7 +18,9 @@ import {
     profileInputStyle_long,
     profileInputStyle,
     profileRowStyle,
-    profileLabelStyle
+    profileLabelStyle,
+    BUTTON_STYLE,
+    BASE_COLOR,
 } from "@/app/components/StyleDesign";
 import FloatingActionBar from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
@@ -28,10 +30,8 @@ import { useDeleteEntity } from "@/app/hooks/useDeleteEntity";
 import AdminGuard from "@/components/AdminGuard";
 
 // 色
-const themeColor = "#303338"; // slate-800
-const themeTextColor = "#ffffff"; // 白
-// 保存確認モーダルの「保存して戻る」ボタンのスタイル（後からここだけ変更可能）
-const SAVE_AND_LEAVE_BUTTON_STYLE = "bg-slate-800 text-white";
+const themeColor = BASE_COLOR.bgColor; // slate-800
+const themeTextColor = BASE_COLOR.textColor; // 白
 
 // 作品追加・編集ページ
 function CreateWorkForm() {
@@ -481,7 +481,7 @@ function CreateWorkForm() {
                                                 onClick={() => setDeletingGlossaryIndex(index)}
                                                 aria-label="用語を削除"
                                                 title="削除する"
-                                                className="absolute top-3 right-3 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                                className={BUTTON_STYLE.iconRemove}
                                             >
                                                 ✕
                                             </button>
@@ -628,17 +628,20 @@ function CreateWorkForm() {
 
                 <LeaveConfirmModal
                     isOpen={showLeaveConfirmModal}
-                    saveButtonClassName={SAVE_AND_LEAVE_BUTTON_STYLE}
                     onDiscard={handleConfirmDiscard}
                     onSave={handleConfirmSave}
                     onClose={handleCancelLeave}
+                    saveButtonStyle={{
+                        backgroundColor: themeColor,
+                        color: themeTextColor,
+                    }}
                 />
             </main>
         </AdminGuard>
     );
 }
 
-export default function CreageWorkPage() {
+export default function CreateWorkPage() {
     return (
         <Suspense fallback={<LoadingScreen message="読み込み中..." />}>
             <CreateWorkForm />

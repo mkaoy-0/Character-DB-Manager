@@ -28,7 +28,8 @@ import {
     profileRowStyle,
     profileLabelStyle,
     profileInputStyle,
-    profileInputStyle_long
+    profileInputStyle_long,
+    BUTTON_STYLE,
 } from "@/app/components/StyleDesign"
 import FloatingActionBar from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
@@ -605,7 +606,7 @@ function CreateCharaForm() {
                                                     <button
                                                         type="button"
                                                         onClick={() => setDeleteTargetIndex(index)}
-                                                        className="text-red-400 hover:text-red-700 font-bold px-2 py-1 transition-colors shrink-0"
+                                                        className={BUTTON_STYLE.textDelete}
                                                         title="削除"
                                                     >
                                                         ×
