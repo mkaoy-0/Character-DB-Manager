@@ -8,6 +8,8 @@ export type RangeFilterValue = {
     max: string;
 };
 
+export type VisibilityOption = "public" | "private";
+
 const EMPTY_RANGE: RangeFilterValue = {
     enabled: false,
     min: "",
@@ -48,6 +50,28 @@ function matchesRangeFilter(
     return true;
 }
 
+function isVisibilityFilterActive(selectedVisibility: VisibilityOption[] | undefined): boolean {
+    if (!selectedVisibility || selectedVisibility.length === 0) return false;
+    const hasPublic = selectedVisibility.includes("public");
+    const hasPrivate = selectedVisibility.includes("private");
+    return hasPublic !== hasPrivate;
+}
+
+function matchesVisibilityFilter(
+    chara: Character,
+    selectedVisibility: VisibilityOption[] | undefined
+): boolean {
+    if (!selectedVisibility || selectedVisibility.length === 0) return true;
+    const hasPublic = selectedVisibility.includes("public");
+    const hasPrivate = selectedVisibility.includes("private");
+
+    // どっちも選択されていない、または両方選択されている場合はすべて表示
+    if (hasPublic === hasPrivate) return true;
+
+    const isPublic = chara.show_character !== false;
+    return hasPublic ? isPublic : !isPublic;
+}
+
 export type FilterMatchContext = {
     charaWorksMap: Map<string, string[]>;
 };
@@ -63,7 +87,6 @@ function defineFilterField<K extends string, V>(def: FilterFieldDef<K, V>): Filt
     return def;
 }
 
-// 新しいフィルターを足すときは、この配列に1要素追加する（＋filterPanel.tsx側）
 export const DETAIL_FILTER_DEFS = [
     defineFilterField({
         key: "selectedWorks",
@@ -93,19 +116,19 @@ export const DETAIL_FILTER_DEFS = [
     defineFilterField({
         key: "ageRange",
         defaultValue: EMPTY_RANGE,
-        isActive: (v) => v.enabled,
+        isActive: (v) => Boolean(v?.enabled),
         matches: (chara, range) => matchesRangeFilter(extractNumber(chara.age), range),
     }),
     defineFilterField({
         key: "realAgeRange",
         defaultValue: EMPTY_RANGE,
-        isActive: (v) => v.enabled,
+        isActive: (v) => Boolean(v?.enabled),
         matches: (chara, range) => matchesRangeFilter(extractNumber(chara.real_age), range),
     }),
     defineFilterField({
         key: "heightRange",
         defaultValue: EMPTY_RANGE,
-        isActive: (v) => v.enabled,
+        isActive: (v) => Boolean(v?.enabled),
         matches: (chara, range) => {
             const num =
                 typeof chara.height === "number"
@@ -124,6 +147,12 @@ export const DETAIL_FILTER_DEFS = [
             const monthNum = parseInt(chara.birthday.slice(0, 2), 10).toString();
             return selectedBirthMonths.includes(monthNum);
         },
+    }),
+    defineFilterField({
+        key: "selectedVisibility",
+        defaultValue: [] as VisibilityOption[],
+        isActive: (v) => isVisibilityFilterActive(v),
+        matches: (chara, selectedVisibility) => matchesVisibilityFilter(chara, selectedVisibility),
     }),
 ] as const;
 

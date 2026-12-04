@@ -23,6 +23,7 @@ function isRelationshipTarget(target: SearchTarget): boolean {
 type Setter<T> = (value: T | ((prev: T) => T)) => void;
 
 type CharacterToolbarProps = {
+    isAdmin?: boolean;
     searchQuery: string;
     setSearchQuery: (query: string) => void;
     searchSelection: SearchSelectionState;
@@ -43,6 +44,7 @@ type CharacterToolbarProps = {
 };
 
 export default function CharacterToolbar({
+    isAdmin = false,
     searchQuery,
     setSearchQuery,
     searchSelection,
@@ -274,6 +276,7 @@ export default function CharacterToolbar({
             <FilterPanel
                 isOpen={isOpenFilterModal}
                 onClose={() => setIsOpenFilterModal(false)}
+                isAdmin={isAdmin}
                 workOptions={workOptions}
                 genderOptions={genderOptions}
                 detailFilters={detailFilters}

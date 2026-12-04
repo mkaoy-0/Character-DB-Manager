@@ -7,7 +7,7 @@ import { useFetchAllChara } from "./hooks/useFetchAllChara";
 import LoadingScreen from "../components/LoadingScreen";
 import { Character, CharacterWorks, Work } from "../types/dataTypes";
 import { TH_CENTER, TD_CENTER } from "@/app/components/StyleDesign";
-import { applyDetailFilters } from "./utils/filterUtils";
+import { applyDetailFilters, DetailFilterState } from "./utils/filterUtils";
 import { sortCharacters } from "./utils/sortUtils";
 import FloatingActionBar from "../components/FloatingActionBar";
 import {
@@ -71,6 +71,17 @@ export default function CharactersPage() {
         return map;
     }, [allCharaWorks, workMap]);
 
+    const effectiveDetailFilters = useMemo<DetailFilterState>(
+        () =>
+            isAdmin
+                ? detailFilters
+                : {
+                      ...detailFilters,
+                      visibility: "all",
+                  },
+        [detailFilters, isAdmin]
+    );
+
     const filteredCharas = useMemo(() => {
         // 0. 一般ユーザー（非管理者）には非公開キャラクターを表示しない
         const visibleCharas = isAdmin
@@ -86,7 +97,7 @@ export default function CharactersPage() {
         );
 
         // 2. 各種詳細フィルターの適用（filterUtils）
-        const filtered = applyDetailFilters(searched, detailFilters, charaWorksMap);
+        const filtered = applyDetailFilters(searched, effectiveDetailFilters, charaWorksMap);
 
         // 3. 並べ替えの適用（sortUtils）
         return sortCharacters(filtered, sortField, sortOrder, randomKey);
@@ -95,7 +106,7 @@ export default function CharactersPage() {
         allCharas,
         searchQuery,
         searchSelection,
-        detailFilters,
+        effectiveDetailFilters,
         sortField,
         sortOrder,
         randomKey,
@@ -173,6 +184,7 @@ export default function CharactersPage() {
 
                 {/* 検索 ＆ 並べ替え ＆ フィルターコントロールエリア */}
                 <CharacterToolbar
+                    isAdmin={isAdmin}
                     searchQuery={searchQuery}
                     setSearchQuery={setSearchQuery}
                     searchSelection={searchSelection}

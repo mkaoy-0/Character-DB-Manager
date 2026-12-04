@@ -1,7 +1,7 @@
 // src/app/characters/components/FilterPanel.tsx
 'use client';
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { COLOR_MAP } from "@/app/types/colorMap";
 import { getContrastTextColor } from "./ColorPicker";
@@ -11,6 +11,7 @@ import {
     DetailFilterState,
     isDetailFilterActive,
     RangeFilterValue,
+    VisibilityOption,
 } from "../utils/filterUtils";
 
 export type ColumnVisibility = {
@@ -35,6 +36,7 @@ type Setter<T> = (value: T | ((prev: T) => T)) => void;
 type FilterPanelProps = {
     isOpen: boolean;
     onClose: () => void;
+    isAdmin?: boolean;
     workOptions: string[];
     genderOptions: string[];
     detailFilters: DetailFilterState;
@@ -44,20 +46,36 @@ type FilterPanelProps = {
     onResetFilter: () => void;
 };
 
-const COLUMN_CONFIGS: { key: keyof ColumnVisibility; label: string; hasFilter: boolean }[] = [
-    { key: "works", label: "登場作品", hasFilter: true },
-    { key: "gender", label: "性別", hasFilter: true },
-    { key: "age", label: "年齢 / 実年齢", hasFilter: true },
-    { key: "height", label: "身長", hasFilter: true },
-    { key: "birthday", label: "誕生日", hasFilter: true },
-    { key: "firstPerson", label: "一人称", hasFilter: false },
-    { key: "secondPerson", label: "二人称", hasFilter: false },
-    { key: "likes", label: "好きなもの", hasFilter: false },
-    { key: "dislikes", label: "嫌いなもの", hasFilter: false },
-    { key: "skills", label: "特技", hasFilter: false },
-    { key: "themeColor", label: "イメージカラー", hasFilter: false },
-    { key: "themeCategory", label: "色分類", hasFilter: true },
-    { key: "timestamps", label: "更新 / 作成日時", hasFilter: false },
+type FilterRowKey = keyof ColumnVisibility | "visibility";
+
+type FilterRowConfig = {
+    key: FilterRowKey;
+    label: string;
+    hasFilter: boolean;
+    hasColumnToggle: boolean;
+    adminOnly?: boolean;
+};
+
+const FILTER_ROW_CONFIGS: FilterRowConfig[] = [
+    { key: "visibility", label: "公開状態", hasFilter: true, hasColumnToggle: false, adminOnly: true },
+    { key: "works", label: "登場作品", hasFilter: true, hasColumnToggle: true },
+    { key: "gender", label: "性別", hasFilter: true, hasColumnToggle: true },
+    { key: "age", label: "年齢 / 実年齢", hasFilter: true, hasColumnToggle: true },
+    { key: "height", label: "身長", hasFilter: true, hasColumnToggle: true },
+    { key: "birthday", label: "誕生日", hasFilter: true, hasColumnToggle: true },
+    { key: "firstPerson", label: "一人称", hasFilter: false, hasColumnToggle: true },
+    { key: "secondPerson", label: "二人称", hasFilter: false, hasColumnToggle: true },
+    { key: "likes", label: "好きなもの", hasFilter: false, hasColumnToggle: true },
+    { key: "dislikes", label: "嫌いなもの", hasFilter: false, hasColumnToggle: true },
+    { key: "skills", label: "特技", hasFilter: false, hasColumnToggle: true },
+    { key: "themeColor", label: "イメージカラー", hasFilter: false, hasColumnToggle: true },
+    { key: "themeCategory", label: "色分類", hasFilter: true, hasColumnToggle: true },
+    { key: "timestamps", label: "更新 / 作成日時", hasFilter: false, hasColumnToggle: true },
+];
+
+const VISIBILITY_CHIPS: { value: VisibilityOption; label: string }[] = [
+    { value: "public", label: "公開のみ" },
+    { value: "private", label: "非公開のみ" },
 ];
 
 const FILTER_LAYOUT = {
@@ -154,13 +172,15 @@ type ArrayFilterKey =
     | "selectedWorks"
     | "selectedGenders"
     | "selectedCategories"
-    | "selectedBirthMonths";
+    | "selectedBirthMonths"
+    | "selectedVisibility";
 
 type RangeFilterKey = "ageRange" | "realAgeRange" | "heightRange";
 
 export default function FilterPanel({
     isOpen,
     onClose,
+    isAdmin = false,
     workOptions,
     genderOptions,
     detailFilters,
@@ -171,6 +191,16 @@ export default function FilterPanel({
 }: FilterPanelProps) {
     const [mounted, setMounted] = useState(false);
     const [openAccordions, setOpenAccordions] = useState<{ [key: string]: boolean }>({});
+
+    const categoryOptions = useMemo(() => Object.keys(COLOR_MAP), []);
+    const monthOptions = useMemo(
+        () => Array.from({ length: 12 }, (_, i) => (i + 1).toString()),
+        []
+    );
+    const visibilityOptionValues = useMemo(
+        () => VISIBILITY_CHIPS.map((opt) => opt.value),
+        []
+    );
 
     useEffect(() => {
         setMounted(true);
@@ -191,13 +221,18 @@ export default function FilterPanel({
         setOpenAccordions((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
-    const toggleArrayItem = (key: ArrayFilterKey, item: string) => {
+    const toggleArrayItem = (key: ArrayFilterKey, item: string, allOptions: string[]) => {
         setDetailFilters((prev) => {
-            const currentList = prev[key];
-            const nextList = currentList.includes(item)
-                ? currentList.filter((i) => i !== item)
-                : [...currentList, item];
-            return { ...prev, [key]: nextList };
+            const currentList = (prev[key] ?? []) as string[];
+            if (currentList.includes(item)) {
+                return { ...prev, [key]: currentList.filter((i) => i !== item) };
+            }
+
+            const nextList = [...currentList, item];
+            const isAllSelected =
+                allOptions.length > 0 && allOptions.every((opt) => nextList.includes(opt));
+
+            return { ...prev, [key]: isAllSelected ? [] : nextList };
         });
     };
 
@@ -213,8 +248,6 @@ export default function FilterPanel({
     };
 
     const activeFilterCount = countActiveDetailFilters(detailFilters);
-
-    const months = Array.from({ length: 12 }, (_, i) => i + 1);
 
     if (!isOpen || !mounted) return null;
 
@@ -247,163 +280,204 @@ export default function FilterPanel({
 
                 <div className="p-6 overflow-y-auto text-sm flex-1">
                     <div className={FILTER_LAYOUT.listContainer}>
-                        {COLUMN_CONFIGS.map(({ key, label, hasFilter }, index) => {
-                            const isVisible = Boolean(visibleColumns[key]);
-                            const isOpen = Boolean(openAccordions[key]);
+                        {FILTER_ROW_CONFIGS.filter((row) => !row.adminOnly || isAdmin).map(
+                            ({ key, label, hasFilter, hasColumnToggle }, index) => {
+                                const isVisible = hasColumnToggle ? Boolean(visibleColumns[key as keyof ColumnVisibility]) : true;
+                                const isOpen = Boolean(openAccordions[key]);
 
-                            let hasActiveSubFilter = false;
-                            if (key === "works") hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedWorks");
-                            if (key === "gender") hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedGenders");
-                            if (key === "themeCategory") hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedCategories");
-                            if (key === "age") {
-                                hasActiveSubFilter =
-                                    isDetailFilterActive(detailFilters, "ageRange") ||
-                                    isDetailFilterActive(detailFilters, "realAgeRange");
-                            }
-                            if (key === "height") hasActiveSubFilter = isDetailFilterActive(detailFilters, "heightRange");
-                            if (key === "birthday") hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedBirthMonths");
+                                let hasActiveSubFilter = false;
+                                if (key === "visibility") {
+                                    hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedVisibility");
+                                }
+                                if (key === "works") {
+                                    hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedWorks");
+                                }
+                                if (key === "gender") {
+                                    hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedGenders");
+                                }
+                                if (key === "themeCategory") {
+                                    hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedCategories");
+                                }
+                                if (key === "age") {
+                                    hasActiveSubFilter =
+                                        isDetailFilterActive(detailFilters, "ageRange") ||
+                                        isDetailFilterActive(detailFilters, "realAgeRange");
+                                }
+                                if (key === "height") {
+                                    hasActiveSubFilter = isDetailFilterActive(detailFilters, "heightRange");
+                                }
+                                if (key === "birthday") {
+                                    hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedBirthMonths");
+                                }
 
-                            return (
-                                <div key={`${key}-${index}`} className="transition">
-                                    <div className={FILTER_LAYOUT.itemHeader}>
-                                        <label className="flex items-center gap-2.5 px-4 py-3 cursor-pointer select-none shrink-0">
-                                            <input
-                                                type="checkbox"
-                                                checked={isVisible}
-                                                onChange={() => toggleColumn(key)}
-                                                className="sr-only"
-                                            />
-                                            <span
-                                                className={`w-4 h-4 rounded flex items-center justify-center text-xs shrink-0 transition ${isVisible ? `${UI.accentBg} text-white` : UI.uncheckedBox
-                                                    }`}
-                                            >
-                                                {isVisible ? "✓" : ""}
-                                            </span>
-                                            <span className={`${isVisible ? UI.textPrimary : `${UI.textSubtle} line-through`}`}>
-                                                {label}
-                                            </span>
-                                        </label>
-
-                                        {hasFilter && (
-                                            <div
-                                                role="button"
-                                                tabIndex={0}
-                                                aria-expanded={isOpen}
-                                                onClick={() => toggleAccordion(key)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === "Enter" || e.key === " ") {
-                                                        e.preventDefault();
-                                                        toggleAccordion(key);
-                                                    }
-                                                }}
-                                                className={`${FILTER_LAYOUT.accordionTrigger} ${UI.rowHover}`}
-                                            >
-                                                {hasActiveSubFilter && (
-                                                    <span className={`${UI.badgeActive} px-2 py-0.5 rounded-full text-[10px] font-medium`}>
-                                                        設定中
+                                return (
+                                    <div key={`${key}-${index}`} className="transition">
+                                        <div className={FILTER_LAYOUT.itemHeader}>
+                                            {hasColumnToggle ? (
+                                                <label className="flex items-center gap-2.5 px-4 py-3 cursor-pointer select-none shrink-0">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={isVisible}
+                                                        onChange={() => toggleColumn(key as keyof ColumnVisibility)}
+                                                        className="sr-only"
+                                                    />
+                                                    <span
+                                                        className={`w-4 h-4 rounded flex items-center justify-center text-xs shrink-0 transition ${isVisible ? `${UI.accentBg} text-white` : UI.uncheckedBox
+                                                            }`}
+                                                    >
+                                                        {isVisible ? "✓" : ""}
                                                     </span>
-                                                )}
-                                                <span className={`inline-flex items-center gap-1 text-xs ${UI.textMuted} hover:text-black px-2 py-1 transition`}>
-                                                    {isOpen ? "閉じる ▲" : "詳細フィルター ▼"}
-                                                </span>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {hasFilter && isOpen && (
-                                        <div className={`px-4 py-4 ${UI.surfaceAccordion} border-t ${UI.borderLine} space-y-3`}>
-                                            {key === "works" && (
-                                                <div className={FILTER_LAYOUT.chipGroup}>
-                                                    {workOptions.map((work) => (
-                                                        <FilterChip
-                                                            key={work}
-                                                            label={work}
-                                                            checked={detailFilters.selectedWorks.includes(work)}
-                                                            onClick={() => toggleArrayItem("selectedWorks", work)}
-                                                        />
-                                                    ))}
+                                                    <span className={`${isVisible ? UI.textPrimary : `${UI.textSubtle} line-through`}`}>
+                                                        {label}
+                                                    </span>
+                                                </label>
+                                            ) : (
+                                                <div className="flex items-center px-4 py-3 select-none shrink-0">
+                                                    <span className={UI.textPrimary}>{label}</span>
                                                 </div>
                                             )}
 
-                                            {key === "gender" && (
-                                                <div className={FILTER_LAYOUT.chipGroup}>
-                                                    {genderOptions.map((gender) => (
-                                                        <FilterChip
-                                                            key={gender}
-                                                            label={gender}
-                                                            checked={detailFilters.selectedGenders.includes(gender)}
-                                                            onClick={() => toggleArrayItem("selectedGenders", gender)}
-                                                        />
-                                                    ))}
-                                                </div>
-                                            )}
-
-                                            {key === "themeCategory" && (
-                                                <div className={FILTER_LAYOUT.chipGroup}>
-                                                    {Object.entries(COLOR_MAP).map(([category, hex]) => {
-                                                        const checked = detailFilters.selectedCategories.includes(category);
-                                                        return (
-                                                            <FilterChip
-                                                                key={category}
-                                                                label={category}
-                                                                checked={checked}
-                                                                onClick={() => toggleArrayItem("selectedCategories", category)}
-                                                                style={{ backgroundColor: hex, color: getContrastTextColor(hex) }}
-                                                                className={checked ? "border-blue-600" : "opacity-90 hover:opacity-100"}
-                                                            />
-                                                        );
-                                                    })}
-                                                </div>
-                                            )}
-
-                                            {key === "age" && (
-                                                <div className="space-y-3">
-                                                    <RangeFilterField
-                                                        label="年齢で絞り込む"
-                                                        unit="歳"
-                                                        value={detailFilters.ageRange}
-                                                        onChange={(next) => updateRange("ageRange", next)}
-                                                    />
-                                                    <RangeFilterField
-                                                        label="実年齢で絞り込む"
-                                                        unit="歳"
-                                                        value={detailFilters.realAgeRange}
-                                                        onChange={(next) => updateRange("realAgeRange", next)}
-                                                    />
-                                                </div>
-                                            )}
-
-                                            {key === "height" && (
-                                                <div className="space-y-3">
-                                                    <RangeFilterField
-                                                        label="身長で絞り込む"
-                                                        unit="cm"
-                                                        value={detailFilters.heightRange}
-                                                        onChange={(next) => updateRange("heightRange", next)}
-                                                    />
-                                                </div>
-                                            )}
-
-                                            {key === "birthday" && (
-                                                <div className={FILTER_LAYOUT.chipGroup}>
-                                                    {months.map((m) => {
-                                                        const monthStr = m.toString();
-                                                        return (
-                                                            <FilterChip
-                                                                key={m}
-                                                                label={`${m}月`}
-                                                                checked={detailFilters.selectedBirthMonths.includes(monthStr)}
-                                                                onClick={() => toggleArrayItem("selectedBirthMonths", monthStr)}
-                                                            />
-                                                        );
-                                                    })}
+                                            {hasFilter && (
+                                                <div
+                                                    role="button"
+                                                    tabIndex={0}
+                                                    aria-expanded={isOpen}
+                                                    onClick={() => toggleAccordion(key)}
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === "Enter" || e.key === " ") {
+                                                            e.preventDefault();
+                                                            toggleAccordion(key);
+                                                        }
+                                                    }}
+                                                    className={`${FILTER_LAYOUT.accordionTrigger} ${UI.rowHover}`}
+                                                >
+                                                    {hasActiveSubFilter && (
+                                                        <span className={`${UI.badgeActive} px-2 py-0.5 rounded-full text-[10px] font-medium`}>
+                                                            設定中
+                                                        </span>
+                                                    )}
+                                                    <span className={`inline-flex items-center gap-1 text-xs ${UI.textMuted} hover:text-black px-2 py-1 transition`}>
+                                                        {isOpen ? "閉じる ▲" : "詳細フィルター ▼"}
+                                                    </span>
                                                 </div>
                                             )}
                                         </div>
-                                    )}
-                                </div>
-                            );
-                        })}
+
+                                        {hasFilter && isOpen && (
+                                            <div className={`px-4 py-4 ${UI.surfaceAccordion} border-t ${UI.borderLine} space-y-3`}>
+                                                {key === "visibility" && (
+                                                    <div className={FILTER_LAYOUT.chipGroup}>
+                                                        {VISIBILITY_CHIPS.map((opt) => (
+                                                            <FilterChip
+                                                                key={opt.value}
+                                                                label={opt.label}
+                                                                checked={(detailFilters.selectedVisibility ?? []).includes(opt.value)}
+                                                                onClick={() =>
+                                                                    toggleArrayItem(
+                                                                        "selectedVisibility",
+                                                                        opt.value,
+                                                                        visibilityOptionValues
+                                                                    )
+                                                                }
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                )}
+
+                                                {key === "works" && (
+                                                    <div className={FILTER_LAYOUT.chipGroup}>
+                                                        {workOptions.map((work) => (
+                                                            <FilterChip
+                                                                key={work}
+                                                                label={work}
+                                                                checked={detailFilters.selectedWorks.includes(work)}
+                                                                onClick={() => toggleArrayItem("selectedWorks", work, workOptions)}
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                )}
+
+                                                {key === "gender" && (
+                                                    <div className={FILTER_LAYOUT.chipGroup}>
+                                                        {genderOptions.map((gender) => (
+                                                            <FilterChip
+                                                                key={gender}
+                                                                label={gender}
+                                                                checked={detailFilters.selectedGenders.includes(gender)}
+                                                                onClick={() => toggleArrayItem("selectedGenders", gender, genderOptions)}
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                )}
+
+                                                {key === "themeCategory" && (
+                                                    <div className={FILTER_LAYOUT.chipGroup}>
+                                                        {Object.entries(COLOR_MAP).map(([category, hex]) => {
+                                                            const checked = detailFilters.selectedCategories.includes(category);
+                                                            return (
+                                                                <FilterChip
+                                                                    key={category}
+                                                                    label={category}
+                                                                    checked={checked}
+                                                                    onClick={() =>
+                                                                        toggleArrayItem("selectedCategories", category, categoryOptions)
+                                                                    }
+                                                                    style={{ backgroundColor: hex, color: getContrastTextColor(hex) }}
+                                                                    className={checked ? "border-blue-600" : "opacity-90 hover:opacity-100"}
+                                                                />
+                                                            );
+                                                        })}
+                                                    </div>
+                                                )}
+
+                                                {key === "age" && (
+                                                    <div className="space-y-3">
+                                                        <RangeFilterField
+                                                            label="年齢で絞り込む"
+                                                            unit="歳"
+                                                            value={detailFilters.ageRange}
+                                                            onChange={(next) => updateRange("ageRange", next)}
+                                                        />
+                                                        <RangeFilterField
+                                                            label="実年齢で絞り込む"
+                                                            unit="歳"
+                                                            value={detailFilters.realAgeRange}
+                                                            onChange={(next) => updateRange("realAgeRange", next)}
+                                                        />
+                                                    </div>
+                                                )}
+
+                                                {key === "height" && (
+                                                    <div className="space-y-3">
+                                                        <RangeFilterField
+                                                            label="身長で絞り込む"
+                                                            unit="cm"
+                                                            value={detailFilters.heightRange}
+                                                            onChange={(next) => updateRange("heightRange", next)}
+                                                        />
+                                                    </div>
+                                                )}
+
+                                                {key === "birthday" && (
+                                                    <div className={FILTER_LAYOUT.chipGroup}>
+                                                        {monthOptions.map((monthStr) => (
+                                                            <FilterChip
+                                                                key={monthStr}
+                                                                label={`${monthStr}月`}
+                                                                checked={detailFilters.selectedBirthMonths.includes(monthStr)}
+                                                                onClick={() =>
+                                                                    toggleArrayItem("selectedBirthMonths", monthStr, monthOptions)
+                                                                }
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            }
+                        )}
                     </div>
                 </div>
 
