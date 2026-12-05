@@ -12,6 +12,9 @@ type AdminGuardProps = {
   backLabel?: string;
 };
 
+const actionButtonClass =
+  "inline-flex items-center justify-center min-w-[104px] h-8 px-3 rounded-lg text-xs font-medium leading-none transition-colors whitespace-nowrap";
+
 export default function AdminGuard({
   children,
   backHref = "/works",
@@ -33,16 +36,16 @@ export default function AdminGuard({
           <p className="text-xs text-gray-500">
             閲覧のみ利用できる状態です。編集する場合はログインしてください。
           </p>
-          <div className="flex justify-center gap-2 pt-1">
+          <div className="flex justify-center items-center gap-2 pt-1">
             <Link
               href={backHref}
-              className="text-xs px-3 py-2 rounded-lg bg-black text-white"
+              className={`${actionButtonClass} bg-black text-white hover:bg-slate-800`}
             >
               {backLabel}
             </Link>
             <Link
               href="/login"
-              className="text-xs px-3 py-2 rounded-lg border border-gray-300 text-gray-700"
+              className={`${actionButtonClass} border border-gray-300 text-gray-700 hover:bg-slate-50`}
             >
               ログイン
             </Link>
