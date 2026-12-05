@@ -15,7 +15,10 @@ import LogoUploader from "@/app/works/components/LogoUploader";
 import GlossaryAccordion from "@/app/works/components/GlossaryAccordion";
 import { formatReleaseDate } from '@/app/works/utils/releaseDateUtils';
 import { formatDateTime } from "@/app/utils/dateUtils";
-import FloatingActionBar from '@/app/components/FloatingActionBar';
+import FloatingActionBar, {
+    FLOATING_ACTION_ICONS,
+    type FloatingActionItem
+} from '@/app/components/FloatingActionBar';
 import { useAuth } from "@/hooks/useAuth";
 import AuthTopBar from "@/components/AuthTopBar";
 import { getPageVisibility, getSectionVisibility, hasNonEmptyText } from "@/app/utils/visibilityUtils";
@@ -58,43 +61,31 @@ function ShowWorkDetailMethod() {
         router.push(`/characters/${charaId}`);
     };
 
-
     // ==============================
     // メニューボタン
     // ==============================
-    const floatingActionItems = useMemo(() => {
-        const items = [];
-
-        if (isAdmin) {
-            items.push({
-                id: "edit",
-                label: "編集",
-                title: "編集する",
-                className: 'text-indigo-600 hover:bg-indigo-50',
-                icon: (
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
-                ),
-                onClick: GoToEditPage,
-            });
-        }
-
-        items.push({
+    const floatingActionItems: FloatingActionItem[] = [
+        ...(isAdmin
+            ? [
+                {
+                    id: "edit",
+                    label: "編集",
+                    title: "編集する",
+                    variant: "edit" as const,
+                    icon: FLOATING_ACTION_ICONS.edit,
+                    onClick: GoToEditPage,
+                },
+            ]
+            : []),
+        {
             id: "list",
             label: "一覧",
             title: "作品一覧",
             variant: "default" as const,
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                </svg>
-            ),
+            icon: FLOATING_ACTION_ICONS.list,
             onClick: BackToWorksPage,
-        });
-        return items;
-    }, [isAdmin, router]);
-
+        },
+    ];
 
     // ==============================
     // 公開非公開

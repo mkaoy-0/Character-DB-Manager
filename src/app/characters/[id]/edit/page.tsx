@@ -32,7 +32,10 @@ import { RelationshipSet } from "@/app/types/dataTypes";
 import RealNameEditor from '@/app/characters/components/RealNameEditor';
 import ConfirmModal from "@/app/components/ConfirmModal";
 import { currentBgThemeColor } from "@/app/types/colorMap"; // カラーマップ関数をインポート
-import FloatingActionBar from "@/app/components/FloatingActionBar";
+import FloatingActionBar, {
+    FLOATING_ACTION_ICONS,
+    type FloatingActionItem,
+} from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 import { renderDisplaySwitch } from "@/app/components/RenderDisplaySwitch";
 import { useDeleteEntity } from "@/app/hooks/useDeleteEntity";
@@ -312,6 +315,40 @@ function CreateCharaForm() {
         };
     }, [isLoading, customFields.length, relationships.length]);
 
+
+    // ==============================
+    // ボタン
+    // ==============================
+    const floatingActionItems: FloatingActionItem[] = [
+        {
+            id: 'save',
+            label: '保存',
+            title: '保存する',
+            type: 'submit',
+            form: 'chara-form',
+            disabled: isDeleting,
+            variant: 'edit',
+            icon: FLOATING_ACTION_ICONS.save,
+        },
+        {
+            id: 'delete',
+            label: '削除',
+            title: 'キャラを削除する',
+            variant: 'danger',
+            disabled: isDeleting,
+            onClick: () => setIsDeleteModalOpen(true),
+            icon: FLOATING_ACTION_ICONS.delete,
+        },
+        {
+            id: 'back',
+            label: '戻る',
+            title: 'キャラ表示へ戻る',
+            disabled: isDeleting,
+            onClick: BackToCharasPage,
+            icon: FLOATING_ACTION_ICONS.back,
+        },
+    ];
+    
     // ==============================
     // 共通パーツの定義（名前・ふりがな、作品タグ、メイン画像、紹介文）
     // ==============================
@@ -766,49 +803,7 @@ function CreateCharaForm() {
                 {/* ============================== */}
                 {/* 右下に常時追従するフローティングメニュー（createPortalでdocument.body直下に描画） */}
                 {/* ============================== */}
-                <FloatingActionBar
-                    items={[
-                        {
-                            id: 'save',
-                            label: '保存',
-                            title: '保存する',
-                            type: 'submit',
-                            form: 'chara-form',
-                            disabled: isDeleting,
-                            className: 'text-indigo-600 hover:bg-indigo-50',
-                            icon: (
-                                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                </svg>
-                            ),
-                        },
-                        {
-                            id: 'delete',
-                            label: '削除',
-                            title: 'キャラを削除する',
-                            variant: 'danger',
-                            disabled: isDeleting,
-                            onClick: () => setIsDeleteModalOpen(true),
-                            icon: (
-                                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            ),
-                        },
-                        {
-                            id: 'back',
-                            label: '戻る',
-                            title: 'キャラ表示へ戻る',
-                            disabled: isDeleting,
-                            onClick: BackToCharasPage,
-                            icon: (
-                                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                                </svg>
-                            ),
-                        },
-                    ]}
-                />
+                <FloatingActionBar items={floatingActionItems} />
 
                 <ConfirmModal
                     isOpen={isDeleteModalOpen}

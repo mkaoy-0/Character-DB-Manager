@@ -22,7 +22,10 @@ import {
     BUTTON_STYLE,
     BASE_COLOR,
 } from "@/app/components/StyleDesign";
-import FloatingActionBar from "@/app/components/FloatingActionBar";
+import FloatingActionBar, {
+    FLOATING_ACTION_ICONS,
+    type FloatingActionItem
+} from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 import ConfirmModal from "@/app/components/ConfirmModal";
 import { renderDisplaySwitch } from "@/app/components/RenderDisplaySwitch";
@@ -132,12 +135,12 @@ function CreateWorkForm() {
     };
 
     // ==============================
-    // 作品一覧に戻る
+    // ページ遷移
     // ==============================
+    // 作品一覧に戻る
     const BackToWorksPage = () => {
         guardNavigate();
     };
-
 
     // 各キャラページへ
     const GoToCharaEditPage = (id: string) => {
@@ -156,6 +159,39 @@ function CreateWorkForm() {
             alert("保存失敗");
         }
     };
+
+    // ==============================
+    // ボタン
+    // ==============================
+    const floatingActionItems: FloatingActionItem[] = [
+        {
+            id: 'save',
+            label: '保存',
+            title: '保存する',
+            type: 'submit',
+            form: 'work-form',
+            disabled: isDeleting,
+            variant: 'edit',
+            icon: FLOATING_ACTION_ICONS.save,
+        },
+        {
+            id: 'delete',
+            label: '削除',
+            title: '作品を削除する',
+            variant: 'danger',
+            disabled: isDeleting,
+            onClick: () => setIsDeleteModalOpen(true),
+            icon: FLOATING_ACTION_ICONS.delete,
+        },
+        {
+            id: 'back',
+            label: '戻る',
+            title: '作品表示へ戻る',
+            disabled: isDeleting,
+            onClick: BackToWorksPage,
+            icon: FLOATING_ACTION_ICONS.back,
+        },
+    ];
 
     // ==============================
     // Ctrl + S での保存ショートカットを有効化
@@ -568,49 +604,7 @@ function CreateWorkForm() {
                 {/* ============================== */}
                 {/* アクションボタン（保存・戻る） */}
                 {/* ============================== */}
-                <FloatingActionBar
-                    items={[
-                        {
-                            id: 'save',
-                            label: '保存',
-                            title: '保存する',
-                            type: 'submit',
-                            form: 'work-form',
-                            disabled: isDeleting,
-                            className: 'text-indigo-600 hover:bg-indigo-50',
-                            icon: (
-                                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                </svg>
-                            ),
-                        },
-                        {
-                            id: 'delete',
-                            label: '削除',
-                            title: '作品を削除する',
-                            variant: 'danger',
-                            disabled: isDeleting,
-                            onClick: () => setIsDeleteModalOpen(true),
-                            icon: (
-                                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            ),
-                        },
-                        {
-                            id: 'back',
-                            label: '戻る',
-                            title: '作品表示ページへ戻る',
-                            disabled: isDeleting,
-                            onClick: BackToWorksPage,
-                            icon: (
-                                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                                </svg>
-                            ),
-                        },
-                    ]}
-                />
+                <FloatingActionBar items={floatingActionItems} />
 
                 <ConfirmModal
                     isOpen={isDeleteModalOpen}

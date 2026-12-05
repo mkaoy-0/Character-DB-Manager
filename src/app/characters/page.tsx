@@ -9,7 +9,10 @@ import { Character, CharacterWorks, Work } from "../types/dataTypes";
 import { TH_CENTER, TD_CENTER } from "@/app/components/StyleDesign";
 import { applyDetailFilters, DetailFilterState } from "./utils/filterUtils";
 import { sortCharacters } from "./utils/sortUtils";
-import FloatingActionBar from "../components/FloatingActionBar";
+import FloatingActionBar, {
+    FLOATING_ACTION_ICONS,
+    type FloatingActionItem
+} from "../components/FloatingActionBar";
 import {
     filterCharactersBySearch,
     hasRelationshipSearchTarget,
@@ -76,9 +79,9 @@ export default function CharactersPage() {
             isAdmin
                 ? detailFilters
                 : {
-                      ...detailFilters,
-                      visibility: "all",
-                  },
+                    ...detailFilters,
+                    visibility: "all",
+                },
         [detailFilters, isAdmin]
     );
 
@@ -123,51 +126,36 @@ export default function CharactersPage() {
 
     // ========================
     // 編集権限（isAdmin）があるときだけ「キャラ追加」を表示
-    const floatingActionItems = useMemo(() => {
-        const items = [];
-
-        if (isAdmin) {
-            items.push({
-                id: "create-character",
-                label: "キャラ追加",
-                title: "キャラを新規追加する",
-                variant: "primary" as const,
-                icon: (
-                    <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M10 4v12M4 10h12" />
-                    </svg>
-                ),
-                onClick: () => router.push("/characters/new"),
-            });
-        }
-
-        items.push({
+    const floatingActionItems: FloatingActionItem[] = [
+        ...(isAdmin
+            ? [
+                {
+                    id: "create-character",
+                    label: "キャラ追加",
+                    title: "キャラを新規追加する",
+                    variant: "add" as const,
+                    icon: FLOATING_ACTION_ICONS.add,
+                    onClick: () => router.push("/characters/new"),
+                },
+            ]
+            : []),
+        {
             id: "go-to-works",
             label: "作品一覧",
             title: "作品一覧へ移動",
             variant: "default" as const,
-            icon: (
-                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 4l3 3-3 3M16 7H7M7 16l-3-3 3-3M4 13h9" />
-                </svg>
-            ),
+            icon: FLOATING_ACTION_ICONS.change,
             onClick: () => router.push("/works"),
-        });
-        items.push({
+        },
+        {
             id: "go-to-top",
             label: "トップページ",
             title: "トップページへ移動",
             variant: "default" as const,
-            icon: (
-                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5L10 4l7 6.5V17a1 1 0 01-1 1h-3.5v-4.5h-5V18H4a1 1 0 01-1-1v-6.5z" />
-                </svg>
-            ),
+            icon: FLOATING_ACTION_ICONS.home,
             onClick: () => router.push("/"),
-        });
-
-        return items;
-    }, [isAdmin, router]);
+        }
+    ];
 
     // ==================================
     if (isLoading) {

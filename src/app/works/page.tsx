@@ -12,7 +12,10 @@ import { sortWorks } from "./utils/sortWorksUtils";
 import { applyWorkFilters, WorkFilterState } from "./utils/workFilterUtils";
 import { createWorkTableColumns } from "./components/workTableColumns";
 import WorkToolbar from "./components/WorkToolbar";
-import FloatingActionBar from "@/app/components/FloatingActionBar";
+import FloatingActionBar, {
+    FLOATING_ACTION_ICONS,
+    type FloatingActionItem
+} from "@/app/components/FloatingActionBar";
 import { useAuth } from "@/hooks/useAuth";
 import {
     filterWorksBySearch,
@@ -52,9 +55,9 @@ export default function WorksPage() {
             isAdmin
                 ? workFilters
                 : {
-                      ...workFilters,
-                      selectedVisibility: [],
-                  },
+                    ...workFilters,
+                    selectedVisibility: [],
+                },
         [workFilters, isAdmin]
     );
 
@@ -106,52 +109,38 @@ export default function WorksPage() {
     ]);
 
     // 編集権限（isAdmin）があるときだけ「作品追加」を表示
-    const floatingActionItems = useMemo(() => {
-        const items = [];
-
-        if (isAdmin) {
-            items.push({
-                id: "create-work",
-                label: "作品追加",
-                title: "作品を新規追加する",
-                variant: "primary" as const,
-                icon: (
-                    <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M10 4v12M4 10h12" />
-                    </svg>
-                ),
-                onClick: () => router.push("/works/new"),
-            });
-        }
-
-        items.push({
+    const floatingActionItems: FloatingActionItem[] = [
+        ...(isAdmin
+            ? [
+                {
+                    id: "create-work",
+                    label: "作品追加",
+                    title: "作品を新規追加する",
+                    variant: "add" as const,
+                    icon: FLOATING_ACTION_ICONS.add,
+                    onClick: () => router.push("/works/new"),
+                },
+            ]
+            : []),
+        {
             id: "go-to-characters",
             label: "キャラ一覧",
             title: "キャラ一覧へ移動",
             variant: "default" as const,
-            icon: (
-                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 4l3 3-3 3M16 7H7M7 16l-3-3 3-3M4 13h9" />
-                </svg>
-            ),
+            icon: FLOATING_ACTION_ICONS.change,
             onClick: () => router.push("/characters"),
-        });
-        items.push({
+        },
+        {
             id: "go-to-top",
             label: "トップページ",
             title: "トップページへ移動",
             variant: "default" as const,
-            icon: (
-                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5L10 4l7 6.5V17a1 1 0 01-1 1h-3.5v-4.5h-5V18H4a1 1 0 01-1-1v-6.5z" />
-            </svg>
-            ),
+            icon: FLOATING_ACTION_ICONS.home,
             onClick: () => router.push("/"),
-        });
+        },
+    ];
 
-        return items;
-    }, [isAdmin, router]);
-
+    // ===================================
     if (isLoading) {
         return <LoadingScreen message="作品データを読み込み中..." />;
     }

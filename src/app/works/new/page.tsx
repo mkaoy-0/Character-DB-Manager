@@ -24,7 +24,10 @@ import {
     BUTTON_STYLE,
     BASE_COLOR,
 } from "@/app/components/StyleDesign";
-import FloatingActionBar from "@/app/components/FloatingActionBar";
+import FloatingActionBar, {
+    FLOATING_ACTION_ICONS,
+    type FloatingActionItem
+} from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 import ConfirmModal from "@/app/components/ConfirmModal";
 import { renderDisplaySwitch } from "@/app/components/RenderDisplaySwitch";
@@ -121,6 +124,9 @@ function CreateWorkForm() {
         },
     });
 
+    // ==============================
+    // ページ遷移
+    // ==============================
     // 作品一覧に戻る
     const BackToWorksPage = () => {
         guardNavigate();
@@ -152,7 +158,34 @@ function CreateWorkForm() {
         }
     };
 
+    // =====================================
+    // ボタン
+    // =====================================
+    const FloatingActionItems: FloatingActionItem[] = [
+        {
+            id: 'save',
+            label: '作成',
+            title: '作品を新規作成する',
+            type: 'submit',
+            form: 'work-create-form',
+            disabled: isSaving,
+            variant: "edit",
+            icon: FLOATING_ACTION_ICONS.save,
+        },
+        {
+            id: 'back',
+            label: '戻る',
+            title: '作品一覧へ戻る',
+            disabled: isSaving,
+            onClick: BackToWorksPage,
+            icon: FLOATING_ACTION_ICONS.back,
+        },
+    ];
+
+    // =====================================
     // Ctrl + S で保存
+    // =====================================
+
     useShortcutSave({
         onSave: () => {
             const form = document.getElementById('work-create-form') as HTMLFormElement | null;
@@ -540,36 +573,7 @@ function CreateWorkForm() {
                 </form>
 
                 {/* アクションボタン（保存・戻る） */}
-                <FloatingActionBar
-                    items={[
-                        {
-                            id: 'save',
-                            label: '作成',
-                            title: '作品を新規作成する',
-                            type: 'submit',
-                            form: 'work-create-form',
-                            disabled: isSaving,
-                            className: 'text-indigo-600 hover:bg-indigo-50',
-                            icon: (
-                                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                </svg>
-                            ),
-                        },
-                        {
-                            id: 'back',
-                            label: '戻る',
-                            title: '作品一覧へ戻る',
-                            disabled: isSaving,
-                            onClick: BackToWorksPage,
-                            icon: (
-                                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                                </svg>
-                            ),
-                        },
-                    ]}
-                />
+                <FloatingActionBar items={FloatingActionItems} />
 
                 <LeaveConfirmModal
                     isOpen={showLeaveConfirmModal}
