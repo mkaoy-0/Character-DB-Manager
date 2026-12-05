@@ -104,6 +104,8 @@ export default function ExportModal({
         }
 
         return {
+            backgroundColor: '#ffffff',
+            color: '#0f172a',
             borderColor: bgColor,
         };
     };
