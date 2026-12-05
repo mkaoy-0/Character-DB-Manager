@@ -154,11 +154,10 @@ export default function ListToolbar<TSortField extends string>({
                         {visibleTags.map((tagLabel, idx) => (
                             <span
                                 key={`${tagLabel}-${idx}`}
-                                className={`px-2 py-0.5 rounded-full border font-medium ${
-                                    highlightAllTag && tagLabel === "すべて"
+                                className={`px-2 py-0.5 rounded-full border font-medium ${highlightAllTag && tagLabel === "すべて"
                                         ? UI.tagAll
                                         : UI.tagDefault
-                                }`}
+                                    }`}
                             >
                                 {tagLabel}
                             </span>
@@ -181,11 +180,10 @@ export default function ListToolbar<TSortField extends string>({
                         <button
                             type="button"
                             onClick={handleSortActionClick}
-                            className={`h-full px-3 border-r ${UI.borderSubtle} transition flex items-center justify-center cursor-pointer ${
-                                isRandom
+                            className={`h-full px-3 border-r ${UI.borderSubtle} transition flex items-center justify-center cursor-pointer ${isRandom
                                     ? UI.accentSoftAction
                                     : `${UI.textSecondary} ${UI.hoverSoft}`
-                            }`}
+                                }`}
                             title={
                                 isRandom
                                     ? "再シャッフル"
@@ -217,9 +215,8 @@ export default function ListToolbar<TSortField extends string>({
                                 </svg>
                             ) : (
                                 <svg
-                                    className={`w-4 h-4 transition-transform duration-150 ${
-                                        sortOrder === "desc" ? `rotate-180 ${UI.accentText}` : ""
-                                    }`}
+                                    className={`w-4 h-4 transition-transform duration-150 ${sortOrder === "desc" ? `rotate-180 ${UI.accentText}` : ""
+                                        }`}
                                     viewBox="0 0 20 20"
                                     fill="none"
                                     stroke="currentColor"
@@ -250,6 +247,7 @@ export default function ListToolbar<TSortField extends string>({
 
                     {rightActions}
 
+                    {/*
                     {showResetButton && onResetFilter && (
                         <button
                             type="button"
@@ -259,6 +257,7 @@ export default function ListToolbar<TSortField extends string>({
                             {resetLabel}
                         </button>
                     )}
+                    */}
                 </div>
             </div>
         </div>
