@@ -23,6 +23,7 @@ import { usePersistedCharactersViewState } from "./hooks/usePersistedCharactersV
 import { useAuth } from "@/hooks/useAuth";
 import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 import { exportDataToJson } from "../utils/exportJsonUtils";
+import { exportDataToCsv } from "../utils/exportCsvUtils";
 
 const GENDER_OPTIONS = ["男", "女", "不明", "その他"];
 
@@ -132,6 +133,21 @@ export default function CharactersPage() {
         ...(authItem ? [authItem] : []),
         ...(isAdmin
             ? [
+                {
+                    id: "export-characters-csv",
+                    label: "CSV保存",
+                    title: "表示中のキャラ一覧をCSVに保存",
+                    variant: "default" as const,
+                    icon: FLOATING_ACTION_ICONS.save,
+                    onClick: () =>
+                        exportDataToCsv({
+                            entityType: "character",
+                            target: filteredCharas,
+                            charactersPool: allCharas,
+                            charaWorks: allCharaWorks,
+                            works: allWorks,
+                        }),
+                },
                 {
                     id: "export-characters-json",
                     label: "JSON保存",

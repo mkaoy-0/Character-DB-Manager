@@ -1,3 +1,5 @@
+// src/app/utils/exportJsonUtils.ts
+
 import type {
   Character,
   CharacterWorks,
@@ -42,7 +44,7 @@ export type JsonExportBundle<T> = {
 };
 
 type SingleCharacterFormSource = {
-  id: string;
+  id: string | null | undefined;
   fieldValues: CharaFormFieldValues;
   imageUrls?: string[] | null;
   customFields?: CustomItem[] | null;
@@ -53,7 +55,7 @@ type SingleCharacterFormSource = {
 };
 
 type SingleWorkFormSource = {
-  id: string;
+  id: string | null | undefined;
   fieldValues: WorkFormFieldValues;
   imageUrls?: string[] | null;
   glossaryList?: GlossaryItem[] | null;
@@ -102,7 +104,9 @@ function createTimestampParts(now = new Date()) {
   };
 }
 
-function toRecord(items?: Array<{ term: string; description: string }> | null): Record<string, string> {
+function toRecord(
+  items?: Array<{ term: string; description: string }> | null
+): Record<string, string> {
   return (items ?? []).reduce<Record<string, string>>((acc, item) => {
     if (item.term) {
       acc[item.term] = item.description ?? "";
@@ -114,7 +118,9 @@ function toRecord(items?: Array<{ term: string; description: string }> | null): 
 function buildCharacterFromForm(source: SingleCharacterFormSource): {
   character: Character;
   workIds: string[];
-} {
+} | null {
+  if (!source.id) return null;
+
   const payload = formFieldValuesToPayloadFields(source.fieldValues);
 
   const character: Character = {
@@ -137,7 +143,9 @@ function buildCharacterFromForm(source: SingleCharacterFormSource): {
 function buildWorkFromForm(source: SingleWorkFormSource): {
   work: Work;
   characterIds: string[];
-} {
+} | null {
+  if (!source.id) return null;
+
   const payload = workFormFieldValuesToPayloadFields(source.fieldValues);
 
   const work: Work = {
@@ -208,11 +216,22 @@ function triggerJsonDownload(payload: unknown, filename: string) {
 }
 
 export function exportDataToJson(params: ExportJsonParams): boolean {
+  if ("singleSource" in params && !params.singleSource.id) {
+    console.warn("出力対象のIDが存在しません。");
+    return false;
+  }
+
   const { filePrefix, compactTimestamp, iso } = createTimestampParts();
 
   if (params.entityType === "work") {
     if ("singleSource" in params) {
-      const { work, characterIds } = buildWorkFromForm(params.singleSource);
+      const built = buildWorkFromForm(params.singleSource);
+      if (!built) {
+        console.warn("出力対象の作品IDが存在しません。");
+        return false;
+      }
+
+      const { work, characterIds } = built;
       const exportedWork = sanitizeWork(work, characterIds);
       const bundle: JsonExportBundle<ExportedWork> = {
         exportedAt: iso,
@@ -273,7 +292,13 @@ export function exportDataToJson(params: ExportJsonParams): boolean {
   }
 
   if ("singleSource" in params) {
-    const { character, workIds } = buildCharacterFromForm(params.singleSource);
+    const built = buildCharacterFromForm(params.singleSource);
+    if (!built) {
+      console.warn("出力対象のキャラIDが存在しません。");
+      return false;
+    }
+
+    const { character, workIds } = built;
     const exportedCharacter = sanitizeCharacter(character, workIds);
     const bundle: JsonExportBundle<ExportedCharacter> = {
       exportedAt: iso,

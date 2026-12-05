@@ -42,8 +42,7 @@ import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlock
 import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 
 import { exportDataToJson } from "@/app/utils/exportJsonUtils";
-import { formFieldValuesToPayloadFields } from "@/app/characters/config/charaFields";
-import type { Character } from "@/app/types/dataTypes";
+import { exportDataToCsv } from "@/app/utils/exportCsvUtils";
 
 // キャラ編集ページ
 function ShowCharaFormMethod() {
@@ -78,11 +77,9 @@ function ShowCharaFormMethod() {
     };
 
     // ==============================
-    // JSON保存
+    // 出力
     // ==============================
     const handleExportJson = () => {
-        if (!charaId) return;
-
         exportDataToJson({
             entityType: "character",
             singleSource: {
@@ -98,6 +95,23 @@ function ShowCharaFormMethod() {
         });
     };
 
+    const handleExportCsv = () => {
+        exportDataToCsv({
+            entityType: "character",
+            singleSource: {
+                id: charaId,
+                fieldValues,
+                imageUrls: image_urls,
+                customFields,
+                relationships,
+                workIds: selectedWorkIds,
+                works: allWorks,
+                createdAt: created_at,
+                updatedAt: updated_at,
+            },
+        });
+    };
+
     // ==============================
     // メニューボタン
     // ==============================
@@ -107,9 +121,17 @@ function ShowCharaFormMethod() {
         ...(isAdmin
             ? [
                 {
+                    id: "export-characters-csv",
+                    label: "CSV保存",
+                    title: "表示中のキャラをCSVに保存",
+                    variant: "default" as const,
+                    icon: FLOATING_ACTION_ICONS.save,
+                    onClick: handleExportCsv
+                },
+                {
                     id: "export-characters-json",
                     label: "JSON保存",
-                    title: "表示中のキャラ一覧をJSONで保存",
+                    title: "表示中のキャラをJSONで保存",
                     variant: "default" as const,
                     icon: FLOATING_ACTION_ICONS.save,
                     onClick: handleExportJson,

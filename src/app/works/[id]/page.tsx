@@ -26,8 +26,7 @@ import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlock
 import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 
 import { exportDataToJson } from "@/app/utils/exportJsonUtils";
-import { workFormFieldValuesToPayloadFields } from "@/app/works/config/workFields";
-import type { Work } from "@/app/types/dataTypes";
+import { exportDataToCsv } from "@/app/utils/exportCsvUtils";
 
 // 色
 const themeColor = BASE_COLOR.bgColor;
@@ -67,11 +66,9 @@ function ShowWorkDetailMethod() {
     };
 
     // ==============================
-    // JSON保存
+    // 出力
     // ==============================
     const handleExportJson = () => {
-        if (!workId) return;
-
         const characterIds = (draftCharas ?? [])
             .map((c: { id?: string | null; character_id?: string | null }) => c.id ?? c.character_id)
             .filter((id): id is string => typeof id === "string" && id.length > 0);
@@ -90,6 +87,26 @@ function ShowWorkDetailMethod() {
         });
     };
 
+    const handleExportCsv = () => {
+        const characterIds = (draftCharas ?? [])
+            .map((c: { id?: string | null; character_id?: string | null }) => c.id ?? c.character_id)
+            .filter((id): id is string => typeof id === "string" && id.length > 0);
+
+        exportDataToCsv({
+            entityType: "work",
+            singleSource: {
+                id: workId,
+                fieldValues,
+                imageUrls: image_urls,
+                glossaryList,
+                characterIds,
+                characters: draftCharas,
+                createdAt: created_at,
+                updatedAt: updated_at,
+            },
+        });
+    };
+
     // ==============================
     // メニューボタン
     // ==============================
@@ -99,9 +116,17 @@ function ShowWorkDetailMethod() {
         ...(isAdmin
             ? [
                 {
+                    id: "export-works-csv",
+                    label: "CSV保存",
+                    title: "表示中の作品をCSVに保存",
+                    variant: "default" as const,
+                    icon: FLOATING_ACTION_ICONS.save,
+                    onClick: handleExportCsv,
+                },
+                {
                     id: "export-works-json",
                     label: "JSON保存",
-                    title: "表示中の作品一覧をJSONで保存",
+                    title: "表示中の作品をJSONで保存",
                     variant: "default" as const,
                     icon: FLOATING_ACTION_ICONS.save,
                     onClick: handleExportJson,

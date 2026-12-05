@@ -24,6 +24,7 @@ import {
 } from "./utils/workSearchUtils";
 import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 import { exportDataToJson } from "../utils/exportJsonUtils";
+import { exportDataToCsv } from "../utils/exportCsvUtils";
 
 export default function WorksPage() {
     const router = useRouter();
@@ -115,6 +116,20 @@ export default function WorksPage() {
         ...(authItem ? [authItem] : []),
         ...(isAdmin
             ? [
+                {
+                    id: "export-works-csv",
+                    label: "CSV保存",
+                    title: "表示中の作品一覧をCSVに保存",
+                    variant: "default" as const,
+                    icon: FLOATING_ACTION_ICONS.save,
+                    onClick: () =>
+                        exportDataToCsv({
+                            entityType: "work",
+                            target: displayedWorks,
+                            worksPool: allWorks,
+                            workCharactersMap,
+                        }),
+                },
                 {
                     id: "export-works-json",
                     label: "JSON保存",
