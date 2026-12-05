@@ -7,10 +7,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import ConfirmModal from '@/app/components/ConfirmModal';
-import {
-    FLOATING_ACTION_ICONS,
-    type FloatingActionItem,
-} from '@/app/components/FloatingActionBar';
+import { type FloatingActionItem } from '@/app/components/FloatingActionBar';
 
 const loginIcon = (
     <svg
