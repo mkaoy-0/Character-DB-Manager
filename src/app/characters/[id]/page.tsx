@@ -1,3 +1,4 @@
+// src/app/characters/[id]/page.tsx
 // キャラ編集ページ
 
 'use client';
@@ -40,6 +41,10 @@ import { getPageVisibility, getSectionVisibility, hasNonEmptyText } from "@/app/
 import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlockScreen";
 import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 
+import { exportDataToJson } from "@/app/utils/exportJsonUtils";
+import { formFieldValuesToPayloadFields } from "@/app/characters/config/charaFields";
+import type { Character } from "@/app/types/dataTypes";
+
 // キャラ編集ページ
 function ShowCharaFormMethod() {
     const router = useRouter(); // ページ遷移用
@@ -73,6 +78,27 @@ function ShowCharaFormMethod() {
     };
 
     // ==============================
+    // JSON保存
+    // ==============================
+    const handleExportJson = () => {
+        if (!charaId) return;
+
+        exportDataToJson({
+            entityType: "character",
+            singleSource: {
+                id: charaId,
+                fieldValues,
+                imageUrls: image_urls,
+                customFields,
+                relationships,
+                workIds: selectedWorkIds,
+                createdAt: created_at,
+                updatedAt: updated_at,
+            },
+        });
+    };
+
+    // ==============================
     // メニューボタン
     // ==============================
     const { authItem, logoutConfirmModal } = useAuthActionModal();
@@ -80,6 +106,14 @@ function ShowCharaFormMethod() {
         ...(authItem ? [authItem] : []),
         ...(isAdmin
             ? [
+                {
+                    id: "export-characters-json",
+                    label: "JSON保存",
+                    title: "表示中のキャラ一覧をJSONで保存",
+                    variant: "default" as const,
+                    icon: FLOATING_ACTION_ICONS.save,
+                    onClick: handleExportJson,
+                },
                 {
                     id: 'edit',
                     label: '編集',

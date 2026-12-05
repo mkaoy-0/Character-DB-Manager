@@ -1,3 +1,4 @@
+// src/app/works/[id]/page.tsx
 // 作品表示ページ
 
 'use client';
@@ -23,6 +24,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { getPageVisibility, getSectionVisibility, hasNonEmptyText } from "@/app/utils/visibilityUtils";
 import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlockScreen";
 import { useAuthActionModal } from "@/hooks/useAuthActionModal";
+
+import { exportDataToJson } from "@/app/utils/exportJsonUtils";
+import { workFormFieldValuesToPayloadFields } from "@/app/works/config/workFields";
+import type { Work } from "@/app/types/dataTypes";
 
 // 色
 const themeColor = BASE_COLOR.bgColor;
@@ -62,6 +67,30 @@ function ShowWorkDetailMethod() {
     };
 
     // ==============================
+    // JSON保存
+    // ==============================
+    const handleExportJson = () => {
+        if (!workId) return;
+
+        const characterIds = (draftCharas ?? [])
+            .map((c: { id?: string | null; character_id?: string | null }) => c.id ?? c.character_id)
+            .filter((id): id is string => typeof id === "string" && id.length > 0);
+
+        exportDataToJson({
+            entityType: "work",
+            singleSource: {
+                id: workId,
+                fieldValues,
+                imageUrls: image_urls,
+                glossaryList,
+                characterIds,
+                createdAt: created_at,
+                updatedAt: updated_at,
+            },
+        });
+    };
+
+    // ==============================
     // メニューボタン
     // ==============================
     const { authItem, logoutConfirmModal } = useAuthActionModal();
@@ -69,6 +98,14 @@ function ShowWorkDetailMethod() {
         ...(authItem ? [authItem] : []),
         ...(isAdmin
             ? [
+                {
+                    id: "export-works-json",
+                    label: "JSON保存",
+                    title: "表示中の作品一覧をJSONで保存",
+                    variant: "default" as const,
+                    icon: FLOATING_ACTION_ICONS.save,
+                    onClick: handleExportJson,
+                },
                 {
                     id: "edit",
                     label: "編集",

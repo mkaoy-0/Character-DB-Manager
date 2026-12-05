@@ -22,6 +22,7 @@ import { createCharacterTableColumns } from "./components/CharacterTableColumns"
 import { usePersistedCharactersViewState } from "./hooks/usePersistedCharactersViewState";
 import { useAuth } from "@/hooks/useAuth";
 import { useAuthActionModal } from "@/hooks/useAuthActionModal";
+import { exportDataToJson } from "../utils/exportJsonUtils";
 
 const GENDER_OPTIONS = ["男", "女", "不明", "その他"];
 
@@ -131,6 +132,20 @@ export default function CharactersPage() {
         ...(authItem ? [authItem] : []),
         ...(isAdmin
             ? [
+                {
+                    id: "export-characters-json",
+                    label: "JSON保存",
+                    title: "表示中のキャラ一覧をJSONで保存",
+                    variant: "default" as const,
+                    icon: FLOATING_ACTION_ICONS.save,
+                    onClick: () =>
+                        exportDataToJson({
+                            entityType: "character",
+                            target: filteredCharas,
+                            charactersPool: allCharas,
+                            charaWorks: allCharaWorks,
+                        }),
+                },
                 {
                     id: "create-character",
                     label: "キャラ追加",
