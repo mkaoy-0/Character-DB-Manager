@@ -34,6 +34,7 @@ import {
 import FloatingActionBar, {
     FLOATING_ACTION_ICONS,
     type FloatingActionItem,
+    FLOATING_ACTION_LABELS,
 } from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 import ConfirmModal from "@/app/components/ConfirmModal";
@@ -226,7 +227,7 @@ function CreateCharaForm() {
         },
         {
             id: 'back',
-            label: '戻る',
+            label: FLOATING_ACTION_LABELS.back,
             title: 'キャラ一覧へ戻る',
             disabled: isSaving,
             onClick: BackToCharasPage,

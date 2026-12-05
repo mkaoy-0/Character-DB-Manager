@@ -14,6 +14,7 @@ import { createWorkTableColumns } from "./components/workTableColumns";
 import WorkToolbar from "./components/WorkToolbar";
 import FloatingActionBar, {
     FLOATING_ACTION_ICONS,
+    FLOATING_ACTION_LABELS,
     type FloatingActionItem
 } from "@/app/components/FloatingActionBar";
 import { useAuth } from "@/hooks/useAuth";
@@ -25,6 +26,7 @@ import {
 import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 import { exportDataToJson } from "../utils/exportJsonUtils";
 import { exportDataToCsv } from "../utils/exportCsvUtils";
+import ExportModal from "../components/ExportModal";
 
 export default function WorksPage() {
     const router = useRouter();
@@ -110,39 +112,39 @@ export default function WorksPage() {
         workCharactersMap,
     ]);
 
+    // ==================================
+    const handleExportJson = () => {
+        exportDataToJson({
+            entityType: "work",
+            target: displayedWorks,
+            worksPool: allWorks,
+            workCharactersMap,
+        });
+    };
+
+    const handleExportCsv = () => {
+        exportDataToCsv({
+            entityType: "work",
+            target: displayedWorks,
+            worksPool: allWorks,
+            workCharactersMap,
+        });
+    };
+
     // 編集権限（isAdmin）があるときだけ「作品追加」を表示
     const { authItem, logoutConfirmModal } = useAuthActionModal();
+    const [isExportModalOpen, setIsExportModalOpen] = useState(false);
     const floatingActionItems: FloatingActionItem[] = [
         ...(authItem ? [authItem] : []),
         ...(isAdmin
             ? [
                 {
-                    id: "export-works-csv",
-                    label: "CSV保存",
-                    title: "表示中の作品一覧をCSVに保存",
+                    id: "export-works",
+                    label: FLOATING_ACTION_LABELS.export,
+                    title: "表示中の作品一覧を出力",
                     variant: "default" as const,
-                    icon: FLOATING_ACTION_ICONS.save,
-                    onClick: () =>
-                        exportDataToCsv({
-                            entityType: "work",
-                            target: displayedWorks,
-                            worksPool: allWorks,
-                            workCharactersMap,
-                        }),
-                },
-                {
-                    id: "export-works-json",
-                    label: "JSON保存",
-                    title: "表示中の作品一覧をJSONで保存",
-                    variant: "default" as const,
-                    icon: FLOATING_ACTION_ICONS.save,
-                    onClick: () =>
-                        exportDataToJson({
-                            entityType: "work",
-                            target: displayedWorks,
-                            worksPool: allWorks,
-                            workCharactersMap,
-                        }),
+                    icon: FLOATING_ACTION_ICONS.export,
+                    onClick: () => setIsExportModalOpen(true),
                 },
                 {
                     id: "create-work",
@@ -164,7 +166,7 @@ export default function WorksPage() {
         },
         {
             id: "go-to-top",
-            label: "トップページ",
+            label: FLOATING_ACTION_LABELS.home,
             title: "トップページへ移動",
             variant: "default" as const,
             icon: FLOATING_ACTION_ICONS.home,
@@ -233,6 +235,15 @@ export default function WorksPage() {
                 {/* ============================== */}
                 <FloatingActionBar items={floatingActionItems} />
                 {logoutConfirmModal}
+
+                <ExportModal
+                    isOpen={isExportModalOpen}
+                    title="作品データの出力"
+                    message="表示中の作品一覧をどの形式で保存しますか？"
+                    onClose={() => setIsExportModalOpen(false)}
+                    onExportCsv={handleExportCsv}
+                    onExportJson={handleExportJson}
+                />
             </main>
         </div>
     );

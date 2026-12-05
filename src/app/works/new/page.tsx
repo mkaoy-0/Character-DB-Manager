@@ -26,6 +26,7 @@ import {
 } from "@/app/components/StyleDesign";
 import FloatingActionBar, {
     FLOATING_ACTION_ICONS,
+    FLOATING_ACTION_LABELS,
     type FloatingActionItem
 } from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
@@ -174,7 +175,7 @@ function CreateWorkForm() {
         },
         {
             id: 'back',
-            label: '戻る',
+            label: FLOATING_ACTION_LABELS.back,
             title: '作品一覧へ戻る',
             disabled: isSaving,
             onClick: BackToWorksPage,

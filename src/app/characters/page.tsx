@@ -11,7 +11,8 @@ import { applyDetailFilters, DetailFilterState } from "./utils/filterUtils";
 import { sortCharacters } from "./utils/sortUtils";
 import FloatingActionBar, {
     FLOATING_ACTION_ICONS,
-    type FloatingActionItem
+    type FloatingActionItem,
+    FLOATING_ACTION_LABELS,
 } from "../components/FloatingActionBar";
 import {
     filterCharactersBySearch,
@@ -24,6 +25,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 import { exportDataToJson } from "../utils/exportJsonUtils";
 import { exportDataToCsv } from "../utils/exportCsvUtils";
+import ExportModal from "../components/ExportModal";
 
 const GENDER_OPTIONS = ["男", "女", "不明", "その他"];
 
@@ -126,41 +128,40 @@ export default function CharactersPage() {
         sortField,
     }).filter((col) => col.show);
 
+    // =============================
+    const handleExportJson = () => {
+        exportDataToJson({
+            entityType: "character",
+            target: filteredCharas,
+            charactersPool: allCharas,
+            charaWorks: allCharaWorks,
+        });
+    };
+
+    const handleExportCsv = () => {
+        exportDataToCsv({
+            entityType: "character",
+            target: filteredCharas,
+            charactersPool: allCharas,
+            charaWorks: allCharaWorks,
+            works: allWorks,
+        });
+    };
     // ========================
     // 編集権限（isAdmin）があるときだけ「キャラ追加」を表示
     const { authItem, logoutConfirmModal } = useAuthActionModal(); // ログインボタン用
+    const [isExportModalOpen, setIsExportModalOpen] = useState(false);
     const floatingActionItems: FloatingActionItem[] = [
         ...(authItem ? [authItem] : []),
         ...(isAdmin
             ? [
                 {
-                    id: "export-characters-csv",
-                    label: "CSV保存",
-                    title: "表示中のキャラ一覧をCSVに保存",
+                    id: "export-characters",
+                    label: FLOATING_ACTION_LABELS.export,
+                    title: "表示中のキャラ一覧を出力",
                     variant: "default" as const,
-                    icon: FLOATING_ACTION_ICONS.save,
-                    onClick: () =>
-                        exportDataToCsv({
-                            entityType: "character",
-                            target: filteredCharas,
-                            charactersPool: allCharas,
-                            charaWorks: allCharaWorks,
-                            works: allWorks,
-                        }),
-                },
-                {
-                    id: "export-characters-json",
-                    label: "JSON保存",
-                    title: "表示中のキャラ一覧をJSONで保存",
-                    variant: "default" as const,
-                    icon: FLOATING_ACTION_ICONS.save,
-                    onClick: () =>
-                        exportDataToJson({
-                            entityType: "character",
-                            target: filteredCharas,
-                            charactersPool: allCharas,
-                            charaWorks: allCharaWorks,
-                        }),
+                    icon: FLOATING_ACTION_ICONS.export,
+                    onClick: () => setIsExportModalOpen(true),
                 },
                 {
                     id: "create-character",
@@ -182,7 +183,7 @@ export default function CharactersPage() {
         },
         {
             id: "go-to-top",
-            label: "トップページ",
+            label: FLOATING_ACTION_LABELS.home,
             title: "トップページへ移動",
             variant: "default" as const,
             icon: FLOATING_ACTION_ICONS.home,
@@ -260,6 +261,15 @@ export default function CharactersPage() {
                 {/* ============================== */}
                 <FloatingActionBar items={floatingActionItems} />
                 {logoutConfirmModal}
+
+                <ExportModal
+                    isOpen={isExportModalOpen}
+                    title="キャラクターデータの出力"
+                    message="表示中のキャラ一覧をどの形式で保存しますか？"
+                    onClose={() => setIsExportModalOpen(false)}
+                    onExportCsv={handleExportCsv}
+                    onExportJson={handleExportJson}
+                />
             </main>
         </div>
     );

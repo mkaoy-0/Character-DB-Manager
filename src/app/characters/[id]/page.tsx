@@ -29,10 +29,12 @@ import FullbodyUploader from "@/app/characters/components/FullbodyUploader";
 import RelationshipList from "@/app/characters/components/RelationshipList";
 import ColorPicker from "@/app/characters/components/ColorPicker";
 import { currentBgThemeColor } from "@/app/types/colorMap";
+import { getContrastTextColor } from "@/app/characters/components/ColorPicker";
 import { formatDateTime } from "../../utils/dateUtils";
 import FloatingActionBar, {
     FLOATING_ACTION_ICONS,
     type FloatingActionItem,
+    FLOATING_ACTION_LABELS
 } from '@/app/components/FloatingActionBar';
 import { RenderGenderDisplay } from "../components/RenderGenderDisplay";
 import { formatAgeSuffix } from "../utils/ageUtils";
@@ -43,6 +45,7 @@ import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 
 import { exportDataToJson } from "@/app/utils/exportJsonUtils";
 import { exportDataToCsv } from "@/app/utils/exportCsvUtils";
+import ExportModal from "@/app/components/ExportModal";
 
 // キャラ編集ページ
 function ShowCharaFormMethod() {
@@ -116,29 +119,22 @@ function ShowCharaFormMethod() {
     // メニューボタン
     // ==============================
     const { authItem, logoutConfirmModal } = useAuthActionModal();
+    const [isExportModalOpen, setIsExportModalOpen] = useState(false);
     const floatingActionItems: FloatingActionItem[] = [
         ...(authItem ? [authItem] : []),
         ...(isAdmin
             ? [
                 {
-                    id: "export-characters-csv",
-                    label: "CSV保存",
-                    title: "表示中のキャラをCSVに保存",
+                    id: "export-characters",
+                    label: FLOATING_ACTION_LABELS.export,
+                    title: "表示中のキャラを出力",
                     variant: "default" as const,
-                    icon: FLOATING_ACTION_ICONS.save,
-                    onClick: handleExportCsv
-                },
-                {
-                    id: "export-characters-json",
-                    label: "JSON保存",
-                    title: "表示中のキャラをJSONで保存",
-                    variant: "default" as const,
-                    icon: FLOATING_ACTION_ICONS.save,
-                    onClick: handleExportJson,
+                    icon: FLOATING_ACTION_ICONS.export,
+                    onClick: () => setIsExportModalOpen(true),
                 },
                 {
                     id: 'edit',
-                    label: '編集',
+                    label: FLOATING_ACTION_LABELS.edit,
                     title: '編集する',
                     variant: 'edit' as const,
                     icon: FLOATING_ACTION_ICONS.edit,
@@ -148,7 +144,7 @@ function ShowCharaFormMethod() {
             : []),
         {
             id: 'list',
-            label: '一覧',
+            label: FLOATING_ACTION_LABELS.list,
             title: 'キャラ一覧',
             variant: 'default' as const,
             icon: FLOATING_ACTION_ICONS.list,
@@ -190,12 +186,18 @@ function ShowCharaFormMethod() {
     // 3. ページ全体の公開状態
     const pageVis = getPageVisibility(fieldValues.show_character, isAdmin);
 
+    // ==============================================
+    // 色
+    const themeBgColor = currentBgThemeColor(fieldValues.theme_category);
+    const themeTextColor = getContrastTextColor(themeBgColor);
+
+    // ==============================================
     // スマホとPCでのレイアウト変更する用に共通部分を外に出す
     // 名前パーツ
     const namePart = (
         <div className="flex items-stretch gap-3 ml-2">
             {squareDecoration('w-3.5', {
-                backgroundColor: currentBgThemeColor(fieldValues.theme_category)
+                backgroundColor: themeBgColor
             })}
             <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
                 <p className={`${profilePStyle} font-medium text-2xl`}>
@@ -216,7 +218,7 @@ function ShowCharaFormMethod() {
                 allWorks={allWorks}
                 selectedWorkIds={selectedWorkIds}
                 readonly={true}
-                themeColor={currentBgThemeColor(fieldValues.theme_category)}
+                themeColor={themeBgColor}
             />
         </div>
     );
@@ -258,7 +260,7 @@ function ShowCharaFormMethod() {
     const introPart = introVis.isVisible ? (
         <AccordionSection
             title="紹介文"
-            headingColor={currentBgThemeColor(fieldValues.theme_category)}
+            headingColor={themeBgColor}
             openOnDesktop={true}
             isHiddenForPublic={introVis.isHiddenForPublic}
         >
@@ -302,7 +304,7 @@ function ShowCharaFormMethod() {
     return (
         <div className="min-h-screen w-full bg-white text-black">
             <main
-                style={{ backgroundColor: currentBgThemeColor(fieldValues.theme_category) }}
+                style={{ backgroundColor: themeBgColor }}
                 className="py-8 px-4 md:px-8 transition-colors duration-300"
             >
                 {/* 全体を包む1つのカードブロック（白の半透明 ＋ 角丸 ＋ 影） */}
@@ -345,7 +347,7 @@ function ShowCharaFormMethod() {
                     <div className="mt-8">
                         {/* 全体の大きな見出し */}
                         {headingStyle('プロフィール', undefined, {
-                            backgroundColor: currentBgThemeColor(fieldValues.theme_category)
+                            backgroundColor: themeBgColor
                         })}
                         <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-10 mt-4">
 
@@ -467,7 +469,7 @@ function ShowCharaFormMethod() {
                     {detailsVis.isVisible && (
                         <AccordionSection
                             title="詳細"
-                            headingColor={currentBgThemeColor(fieldValues.theme_category)}
+                            headingColor={themeBgColor}
                             isHiddenForPublic={detailsVis.isHiddenForPublic}
                         >
                             <p className={`${profilePStyle} whitespace-pre-wrap`}>
@@ -479,14 +481,14 @@ function ShowCharaFormMethod() {
                     {/* 人間関係 */}
                     <div className="mt-8">
                         {headingStyle('関係性', undefined, {
-                            backgroundColor: currentBgThemeColor(fieldValues.theme_category)
+                            backgroundColor: themeBgColor
                         })}
                         <div className="mt-4 w-full">
                             <RelationshipList
                                 relationships={relationships}
                                 charactersList={allCharasIdNameImg}
                                 readonly={true}
-                                themeColor={currentBgThemeColor(fieldValues.theme_category)}
+                                themeColor={themeBgColor}
                             />
                         </div>
                     </div>
@@ -495,7 +497,7 @@ function ShowCharaFormMethod() {
                     {image_urls.length > 1 && (
                         <div className="mt-8">
                             {headingStyle('ギャラリー', undefined, {
-                                backgroundColor: currentBgThemeColor(fieldValues.theme_category)
+                                backgroundColor: themeBgColor
                             })}
                             <div className="mt-4 ml-6">
                                 <ImageGallery
@@ -522,6 +524,23 @@ function ShowCharaFormMethod() {
                 {/* ============================== */}
                 <FloatingActionBar items={floatingActionItems} />
                 {logoutConfirmModal}
+
+                <ExportModal
+                    isOpen={isExportModalOpen}
+                    title="キャラクターデータの出力"
+                    message="表示中のキャラクターをどの形式で保存しますか？"
+                    onClose={() => setIsExportModalOpen(false)}
+                    onExportCsv={handleExportCsv}
+                    onExportJson={handleExportJson}
+                    csvButtonStyle={{
+                        backgroundColor: themeBgColor,
+                        color: themeTextColor,
+                    }}
+                    jsonButtonStyle={{
+                        backgroundColor: themeBgColor,
+                        color: themeTextColor,
+                    }}
+                />
             </main>
         </div>
     );

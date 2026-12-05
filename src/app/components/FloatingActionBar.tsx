@@ -2,6 +2,18 @@
 
 import React, { useState } from 'react';
 
+export const FLOATING_ACTION_LABELS = {
+    menu: "メニュー",
+    close: "閉じる",
+    home: "トップページ",
+    edit: "編集",
+    list: "一覧",
+    save: "保存",
+    delete: "削除",
+    back: "戻る",
+    export: "エクスポート",
+} as const;
+
 export const FLOATING_ACTION_ICONS = {
     menu: (
         <svg
@@ -151,6 +163,22 @@ export const FLOATING_ACTION_ICONS = {
             <path d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
     ),
+    export: (
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="w-4 h-4"
+            aria-hidden="true"
+        >
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+        </svg>
+    ),
 } as const;
 
 export type FloatingActionItem = {
@@ -201,8 +229,8 @@ export default function FloatingActionBar({
                 <div
                     aria-hidden={!isOpen}
                     className={`flex flex-col items-end gap-2.5 transition-all duration-200 ease-out origin-bottom ${isOpen
-                            ? 'opacity-100 translate-y-0 pointer-events-auto'
-                            : 'opacity-0 translate-y-2 pointer-events-none'
+                        ? 'opacity-100 translate-y-0 pointer-events-auto'
+                        : 'opacity-0 translate-y-2 pointer-events-none'
                         }`}
                 >
                     {items.map((item) => (

@@ -187,23 +187,24 @@ export const BASE_BUTTON_STYLE = {
     iconBtn: 'flex items-center justify-center transition-colors cursor-pointer',
     iconBtnClose: 'w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100', // モーダル閉じるボタン用
     roundBadge: 'rounded-full flex items-center justify-center shadow cursor-pointer',
+    disabled: 'disabled:opacity-50 disabled:pointer-events-none',
 } as const;
 
 export const BUTTON_STYLE = {
-    cancel: `${BASE_BUTTON_STYLE.actionBtn} text-sm text-slate-600 hover:bg-slate-100`, // キャンセルボタン
-    discard: `${BASE_BUTTON_STYLE.actionBtn} text-xs bg-slate-100 hover:bg-slate-200 text-slate-700`, // 変更を破棄して戻るボタン
+    cancel: `${BASE_BUTTON_STYLE.actionBtn} text-sm text-slate-600 hover:bg-slate-100 ${BASE_BUTTON_STYLE.disabled}`, // キャンセルボタン
+    discard: `${BASE_BUTTON_STYLE.actionBtn} text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 ${BASE_BUTTON_STYLE.disabled}`, // 変更を破棄して戻るボタン
 
     // ×ボタン
-    badgeDeleteSolid: `${BASE_BUTTON_STYLE.roundBadge} absolute top-1 right-1 w-5 h-5 bg-red-600 text-white text-[10px] opacity-80 hover:opacity-100 transition-opacity`, // 画像（透明赤背景→赤背景）
-    badgeDeleteGhost: `${BASE_BUTTON_STYLE.roundBadge} absolute top-2 right-2 w-6.5 h-6.5 bg-white/90 hover:bg-red-500 hover:text-white text-slate-600 text-xs transition-colors z-10`, // 関係性、登場キャラ（白背景→赤背景）
-    textDelete: 'text-red-400 hover:text-red-700 font-bold px-2 py-1 transition-colors shrink-0 cursor-pointer', // 項目（赤文字→濃赤文字）
-    iconRemove: `${BASE_BUTTON_STYLE.iconBtn} absolute top-3 right-3 w-7 h-7 rounded-lg text-slate-400 hover:text-red-600`, // 用語（黒文字→赤文字）
-    iconChipRemove: `${BASE_BUTTON_STYLE.iconBtn} ml-1.5 w-4 h-4 rounded-full text-xs hover:text-red-600`, // 登場作品（黒文字→赤文字）
-    iconClose: `${BASE_BUTTON_STYLE.iconBtn} absolute top-3 right-3 ${BASE_BUTTON_STYLE.iconBtnClose}`, // モーダル閉じるボタン（灰文字→黒文字薄背景）
-    iconClose_imageCrop: `${BASE_BUTTON_STYLE.iconBtn} flex items-center justify-center ${BASE_BUTTON_STYLE.iconBtnClose}`, // 画像トリミングモーダル閉じるボタン（灰文字→黒文字薄背景）
+    badgeDeleteSolid: `${BASE_BUTTON_STYLE.roundBadge} absolute top-1 right-1 w-5 h-5 bg-red-600 text-white text-[10px] opacity-80 hover:opacity-100 transition-opacity ${BASE_BUTTON_STYLE.disabled}`, // 画像（透明赤背景→赤背景）
+    badgeDeleteGhost: `${BASE_BUTTON_STYLE.roundBadge} absolute top-2 right-2 w-6.5 h-6.5 bg-white/90 hover:bg-red-500 hover:text-white text-slate-600 text-xs transition-colors z-10 ${BASE_BUTTON_STYLE.disabled}`, // 関係性、登場キャラ（白背景→赤背景）
+    textDelete: 'text-red-400 hover:text-red-700 font-bold px-2 py-1 transition-colors shrink-0 cursor-pointer ${BASE_BUTTON_STYLE.disabled}', // 項目（赤文字→濃赤文字）
+    iconRemove: `${BASE_BUTTON_STYLE.iconBtn} absolute top-3 right-3 w-7 h-7 rounded-lg text-slate-400 hover:text-red-600 ${BASE_BUTTON_STYLE.disabled}`, // 用語（黒文字→赤文字）
+    iconChipRemove: `${BASE_BUTTON_STYLE.iconBtn} ml-1.5 w-4 h-4 rounded-full text-xs hover:text-red-600 ${BASE_BUTTON_STYLE.disabled}`, // 登場作品（黒文字→赤文字）
+    iconClose: `${BASE_BUTTON_STYLE.iconBtn} absolute top-3 right-3 ${BASE_BUTTON_STYLE.iconBtnClose} ${BASE_BUTTON_STYLE.disabled}`, // モーダル閉じるボタン（灰文字→黒文字薄背景）
+    iconClose_imageCrop: `${BASE_BUTTON_STYLE.iconBtn} flex items-center justify-center ${BASE_BUTTON_STYLE.iconBtnClose} ${BASE_BUTTON_STYLE.disabled}`, // 画像トリミングモーダル閉じるボタン（灰文字→黒文字薄背景）
 
     // 削除ボタン（赤背景）
-    dangerConfirm: `${BASE_BUTTON_STYLE.actionBtn} text-sm text-white bg-red-600 hover:bg-red-700 shadow-sm`,
+    dangerConfirm: `${BASE_BUTTON_STYLE.actionBtn} text-sm text-white bg-red-600 hover:bg-red-700 shadow-sm ${BASE_BUTTON_STYLE.disabled}`,
 } as const;
 
 // ===============================

@@ -35,6 +35,7 @@ import { currentBgThemeColor } from "@/app/types/colorMap"; // カラーマッ�
 import FloatingActionBar, {
     FLOATING_ACTION_ICONS,
     type FloatingActionItem,
+    FLOATING_ACTION_LABELS,
 } from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 import { renderDisplaySwitch } from "@/app/components/RenderDisplaySwitch";
@@ -322,7 +323,7 @@ function CreateCharaForm() {
     const floatingActionItems: FloatingActionItem[] = [
         {
             id: 'save',
-            label: '保存',
+            label: FLOATING_ACTION_LABELS.save,
             title: '保存する',
             type: 'submit',
             form: 'chara-form',
@@ -332,7 +333,7 @@ function CreateCharaForm() {
         },
         {
             id: 'delete',
-            label: '削除',
+            label: FLOATING_ACTION_LABELS.delete,
             title: 'キャラを削除する',
             variant: 'danger',
             disabled: isDeleting,
@@ -341,7 +342,7 @@ function CreateCharaForm() {
         },
         {
             id: 'back',
-            label: '戻る',
+            label: FLOATING_ACTION_LABELS.back,
             title: 'キャラ表示へ戻る',
             disabled: isDeleting,
             onClick: BackToCharasPage,

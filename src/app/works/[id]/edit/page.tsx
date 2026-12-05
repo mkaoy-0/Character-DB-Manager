@@ -24,7 +24,8 @@ import {
 } from "@/app/components/StyleDesign";
 import FloatingActionBar, {
     FLOATING_ACTION_ICONS,
-    type FloatingActionItem
+    type FloatingActionItem,
+    FLOATING_ACTION_LABELS,
 } from "@/app/components/FloatingActionBar";
 import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 import ConfirmModal from "@/app/components/ConfirmModal";
@@ -166,7 +167,7 @@ function CreateWorkForm() {
     const floatingActionItems: FloatingActionItem[] = [
         {
             id: 'save',
-            label: '保存',
+            label: FLOATING_ACTION_LABELS.save,
             title: '保存する',
             type: 'submit',
             form: 'work-form',
@@ -176,7 +177,7 @@ function CreateWorkForm() {
         },
         {
             id: 'delete',
-            label: '削除',
+            label: FLOATING_ACTION_LABELS.delete,
             title: '作品を削除する',
             variant: 'danger',
             disabled: isDeleting,
@@ -185,7 +186,7 @@ function CreateWorkForm() {
         },
         {
             id: 'back',
-            label: '戻る',
+            label: FLOATING_ACTION_LABELS.back,
             title: '作品表示へ戻る',
             disabled: isDeleting,
             onClick: BackToWorksPage,

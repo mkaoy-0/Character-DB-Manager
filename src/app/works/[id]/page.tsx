@@ -18,6 +18,7 @@ import { formatReleaseDate } from '@/app/works/utils/releaseDateUtils';
 import { formatDateTime } from "@/app/utils/dateUtils";
 import FloatingActionBar, {
     FLOATING_ACTION_ICONS,
+    FLOATING_ACTION_LABELS,
     type FloatingActionItem
 } from '@/app/components/FloatingActionBar';
 import { useAuth } from "@/hooks/useAuth";
@@ -27,9 +28,11 @@ import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 
 import { exportDataToJson } from "@/app/utils/exportJsonUtils";
 import { exportDataToCsv } from "@/app/utils/exportCsvUtils";
+import ExportModal from "@/app/components/ExportModal";
 
 // 色
 const themeColor = BASE_COLOR.bgColor;
+const themeTextColor = BASE_COLOR.textColor;
 
 function ShowWorkDetailMethod() {
     const router = useRouter();
@@ -111,29 +114,22 @@ function ShowWorkDetailMethod() {
     // メニューボタン
     // ==============================
     const { authItem, logoutConfirmModal } = useAuthActionModal();
+    const [isExportModalOpen, setIsExportModalOpen] = useState(false);
     const floatingActionItems: FloatingActionItem[] = [
         ...(authItem ? [authItem] : []),
         ...(isAdmin
             ? [
                 {
-                    id: "export-works-csv",
-                    label: "CSV保存",
-                    title: "表示中の作品をCSVに保存",
+                    id: "export-works",
+                    label: FLOATING_ACTION_LABELS.export,
+                    title: "表示中の作品を出力",
                     variant: "default" as const,
-                    icon: FLOATING_ACTION_ICONS.save,
-                    onClick: handleExportCsv,
-                },
-                {
-                    id: "export-works-json",
-                    label: "JSON保存",
-                    title: "表示中の作品をJSONで保存",
-                    variant: "default" as const,
-                    icon: FLOATING_ACTION_ICONS.save,
-                    onClick: handleExportJson,
+                    icon: FLOATING_ACTION_ICONS.export,
+                    onClick: () => setIsExportModalOpen(true),
                 },
                 {
                     id: "edit",
-                    label: "編集",
+                    label: FLOATING_ACTION_LABELS.edit,
                     title: "編集する",
                     variant: "edit" as const,
                     icon: FLOATING_ACTION_ICONS.edit,
@@ -143,7 +139,7 @@ function ShowWorkDetailMethod() {
             : []),
         {
             id: "list",
-            label: "一覧",
+            label: FLOATING_ACTION_LABELS.list,
             title: "作品一覧",
             variant: "default" as const,
             icon: FLOATING_ACTION_ICONS.list,
@@ -388,6 +384,23 @@ function ShowWorkDetailMethod() {
                 {/* ============================== */}
                 <FloatingActionBar items={floatingActionItems} />
                 {logoutConfirmModal}
+
+                <ExportModal
+                    isOpen={isExportModalOpen}
+                    title="作品データの出力"
+                    message="表示中の作品をどの形式で保存しますか？"
+                    onClose={() => setIsExportModalOpen(false)}
+                    onExportCsv={handleExportCsv}
+                    onExportJson={handleExportJson}
+                    csvButtonStyle={{
+                        backgroundColor: themeColor,
+                        color: themeTextColor,
+                    }}
+                    jsonButtonStyle={{
+                        backgroundColor: themeColor,
+                        color: themeTextColor,
+                    }}
+                />
             </main>
         </div>
     );
