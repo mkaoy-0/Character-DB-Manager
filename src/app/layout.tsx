@@ -15,15 +15,21 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "創世アーカイブ",
   description: "オリジナル作品とキャラクターの設定・記録をまとめたデータベース",
+  other: {
+    google: "notranslate",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="ja"
+      translate="no"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col notranslate">
+        {children}
+      </body>
     </html>
   );
 }
