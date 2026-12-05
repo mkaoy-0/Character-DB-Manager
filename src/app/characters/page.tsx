@@ -21,7 +21,7 @@ import CharacterToolbar from "./components/CharacterToolbar";
 import { createCharacterTableColumns } from "./components/CharacterTableColumns";
 import { usePersistedCharactersViewState } from "./hooks/usePersistedCharactersViewState";
 import { useAuth } from "@/hooks/useAuth";
-import AuthTopBar from "@/components/AuthTopBar";
+import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 
 const GENDER_OPTIONS = ["男", "女", "不明", "その他"];
 
@@ -126,7 +126,9 @@ export default function CharactersPage() {
 
     // ========================
     // 編集権限（isAdmin）があるときだけ「キャラ追加」を表示
+    const { authItem, logoutConfirmModal } = useAuthActionModal(); // ログインボタン用
     const floatingActionItems: FloatingActionItem[] = [
+        ...(authItem ? [authItem] : []),
         ...(isAdmin
             ? [
                 {
@@ -154,7 +156,7 @@ export default function CharactersPage() {
             variant: "default" as const,
             icon: FLOATING_ACTION_ICONS.home,
             onClick: () => router.push("/"),
-        }
+        },
     ];
 
     // ==================================
@@ -163,10 +165,7 @@ export default function CharactersPage() {
     }
 
     return (
-        <div className="relative min-h-screen w-full bg-white text-black">
-            <div className="absolute top-3 right-4 md:right-6 z-20">
-                <AuthTopBar />
-            </div>
+        <div className="min-h-screen w-full bg-white text-black">
             <main className="p-4 pb-20 md:p-6 md:pb-20 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
                 <h1 className="text-xl text-slate-800 font-bold mt-1 mb-6">キャラクター一覧 ({filteredCharas.length}人)</h1>
 
@@ -229,6 +228,7 @@ export default function CharactersPage() {
                 {/* 右下に常時追従するフローティングメニュー */}
                 {/* ============================== */}
                 <FloatingActionBar items={floatingActionItems} />
+                {logoutConfirmModal}
             </main>
         </div>
     );

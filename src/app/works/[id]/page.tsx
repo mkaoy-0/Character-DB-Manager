@@ -20,9 +20,9 @@ import FloatingActionBar, {
     type FloatingActionItem
 } from '@/app/components/FloatingActionBar';
 import { useAuth } from "@/hooks/useAuth";
-import AuthTopBar from "@/components/AuthTopBar";
 import { getPageVisibility, getSectionVisibility, hasNonEmptyText } from "@/app/utils/visibilityUtils";
 import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlockScreen";
+import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 
 // 色
 const themeColor = BASE_COLOR.bgColor;
@@ -64,7 +64,9 @@ function ShowWorkDetailMethod() {
     // ==============================
     // メニューボタン
     // ==============================
+    const { authItem, logoutConfirmModal } = useAuthActionModal();
     const floatingActionItems: FloatingActionItem[] = [
+        ...(authItem ? [authItem] : []),
         ...(isAdmin
             ? [
                 {
@@ -197,10 +199,7 @@ function ShowWorkDetailMethod() {
     }
 
     return (
-        <div className="relative min-h-screen w-full bg-white text-black">
-            <div className="absolute top-10 right-6 md:right-6 z-20">
-                <AuthTopBar />
-            </div>
+        <div className="min-h-screen w-full bg-white text-black">
             <main className="bg-white py-8 px-4 md:px-8 transition-colors duration-300">
                 {/* 全体を包む1つのカードブロック */}
                 <div className="max-w-5xl mx-auto bg-slate-50/90 backdrop-blur-md rounded-3xl p-6 md:p-12 pb-6">
@@ -326,6 +325,7 @@ function ShowWorkDetailMethod() {
                 {/* 右下に常時追従するフローティングメニュー */}
                 {/* ============================== */}
                 <FloatingActionBar items={floatingActionItems} />
+                {logoutConfirmModal}
             </main>
         </div>
     );

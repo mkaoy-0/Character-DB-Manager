@@ -13,8 +13,8 @@ interface LeaveConfirmModalProps {
     discardText?: string;
     saveText?: string;
     saveButtonStyle?: React.CSSProperties;
-    onDiscard: () => void;
-    onSave: () => void;
+    onDiscard: () => void | Promise<void>;
+    onSave: () => void | Promise<void>;
     onClose: () => void;
 }
 
@@ -30,12 +30,34 @@ export default function LeaveConfirmModal({
     onClose,
 }: LeaveConfirmModalProps) {
     const [mounted, setMounted] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
         setMounted(true);
     }, []);
 
+    useEffect(() => {
+        if (!isOpen) {
+            setIsSubmitting(false);
+        }
+    }, [isOpen]);
+
     if (!isOpen || !mounted) return null;
+
+    const runAction = async (action: () => void | Promise<void>) => {
+        if (isSubmitting) return;
+        setIsSubmitting(true);
+        try {
+            await action();
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleClose = () => {
+        if (isSubmitting) return;
+        onClose();
+    };
 
     return createPortal(
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[10000] p-4">
@@ -43,8 +65,9 @@ export default function LeaveConfirmModal({
                 {/* 右上の×ボタン（キャンセル） */}
                 <button
                     type="button"
-                    onClick={onClose}
-                    className={BUTTON_STYLE.iconClose}
+                    disabled={isSubmitting}
+                    onClick={handleClose}
+                    className={`${BUTTON_STYLE.iconClose} disabled:opacity-50 disabled:pointer-events-none`}
                     title="キャンセル"
                 >
                     ✕
@@ -63,16 +86,18 @@ export default function LeaveConfirmModal({
                 <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
                     <button
                         type="button"
-                        onClick={onDiscard}
-                        className={BUTTON_STYLE.discard}
+                        disabled={isSubmitting}
+                        onClick={() => runAction(onDiscard)}
+                        className={`${BUTTON_STYLE.discard} disabled:opacity-50 disabled:pointer-events-none`}
                     >
                         {discardText}
                     </button>
                     <button
                         type="button"
-                        onClick={onSave}
+                        disabled={isSubmitting}
+                        onClick={() => runAction(onSave)}
                         style={saveButtonStyle}
-                        className={`${BASE_BUTTON_STYLE.actionBtn} px-5 text-xs shadow-sm hover:opacity-90`}
+                        className={`${BASE_BUTTON_STYLE.actionBtn} px-5 text-xs shadow-sm hover:opacity-90 disabled:opacity-50 disabled:pointer-events-none`}
                     >
                         {saveText}
                     </button>

@@ -36,9 +36,9 @@ import FloatingActionBar, {
 import { RenderGenderDisplay } from "../components/RenderGenderDisplay";
 import { formatAgeSuffix } from "../utils/ageUtils";
 import { useAuth } from "@/hooks/useAuth";
-import AuthTopBar from "@/components/AuthTopBar";
 import { getPageVisibility, getSectionVisibility, hasNonEmptyText } from "@/app/utils/visibilityUtils";
 import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlockScreen";
+import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 
 // キャラ編集ページ
 function ShowCharaFormMethod() {
@@ -75,7 +75,9 @@ function ShowCharaFormMethod() {
     // ==============================
     // メニューボタン
     // ==============================
+    const { authItem, logoutConfirmModal } = useAuthActionModal();
     const floatingActionItems: FloatingActionItem[] = [
+        ...(authItem ? [authItem] : []),
         ...(isAdmin
             ? [
                 {
@@ -242,10 +244,7 @@ function ShowCharaFormMethod() {
     }
 
     return (
-        <div className="relative min-h-screen w-full bg-white text-black">
-            <div className="absolute top-10 right-6 md:right-6 z-20">
-                <AuthTopBar />
-            </div>
+        <div className="min-h-screen w-full bg-white text-black">
             <main
                 style={{ backgroundColor: currentBgThemeColor(fieldValues.theme_category) }}
                 className="py-8 px-4 md:px-8 transition-colors duration-300"
@@ -466,6 +465,7 @@ function ShowCharaFormMethod() {
                 {/* 右下に常時追従するフローティングメニュー */}
                 {/* ============================== */}
                 <FloatingActionBar items={floatingActionItems} />
+                {logoutConfirmModal}
             </main>
         </div>
     );

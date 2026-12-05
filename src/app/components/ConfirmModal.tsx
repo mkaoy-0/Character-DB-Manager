@@ -1,4 +1,4 @@
-// components/ConfirmModal.tsx
+// src/app/components/ConfirmModal.tsx
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -11,7 +11,7 @@ type ConfirmModalProps = {
     message: string;
     confirmText?: string;
     cancelText?: string;
-    onConfirm: () => void;
+    onConfirm: () => void | Promise<void>;
     onCancel: () => void;
     onClose?: () => void;
 };
@@ -27,10 +27,17 @@ export default function ConfirmModal({
     onClose,
 }: ConfirmModalProps) {
     const [mounted, setMounted] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
         setMounted(true);
     }, []);
+
+    useEffect(() => {
+        if (!isOpen) {
+            setIsSubmitting(false);
+        }
+    }, [isOpen]);
 
     // スクロールロック処理
     useEffect(() => {
@@ -48,7 +55,18 @@ export default function ConfirmModal({
 
     if (!isOpen || !mounted) return null;
 
+    const handleConfirmClick = async () => {
+        if (isSubmitting) return;
+        setIsSubmitting(true);
+        try {
+            await onConfirm();
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
     const handleClose = () => {
+        if (isSubmitting) return;
         if (onClose) {
             onClose();
         } else {
@@ -56,16 +74,21 @@ export default function ConfirmModal({
         }
     };
 
-    // createPortalでDOMの最上位（body直下）に強制描画する
+    const handleCancelClick = () => {
+        if (isSubmitting) return;
+        onCancel();
+    };
+
     return createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
             <div className="relative bg-white rounded-xl p-6 w-full max-w-sm shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
                 <button
                     type="button"
+                    disabled={isSubmitting}
                     onClick={handleClose}
                     aria-label="閉じる"
                     title="閉じる"
-                    className={BUTTON_STYLE.iconClose}
+                    className={`${BUTTON_STYLE.iconClose} disabled:opacity-50 disabled:pointer-events-none`}
                 >
                     ✕
                 </button>
@@ -79,15 +102,17 @@ export default function ConfirmModal({
                 <div className="flex justify-end gap-3">
                     <button
                         type="button"
-                        onClick={onCancel}
-                        className={BUTTON_STYLE.cancel}
+                        disabled={isSubmitting}
+                        onClick={handleCancelClick}
+                        className={`${BUTTON_STYLE.cancel} disabled:opacity-50 disabled:pointer-events-none`}
                     >
                         {cancelText}
                     </button>
                     <button
                         type="button"
-                        onClick={onConfirm}
-                        className={BUTTON_STYLE.dangerConfirm}
+                        disabled={isSubmitting}
+                        onClick={handleConfirmClick}
+                        className={`${BUTTON_STYLE.dangerConfirm} disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                         {confirmText}
                     </button>

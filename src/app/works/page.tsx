@@ -22,7 +22,7 @@ import {
     hasCharacterSearchTarget,
     hasGlossarySearchTarget,
 } from "./utils/workSearchUtils";
-import AuthTopBar from "@/components/AuthTopBar";
+import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 
 export default function WorksPage() {
     const router = useRouter();
@@ -109,7 +109,9 @@ export default function WorksPage() {
     ]);
 
     // 編集権限（isAdmin）があるときだけ「作品追加」を表示
+    const { authItem, logoutConfirmModal } = useAuthActionModal();
     const floatingActionItems: FloatingActionItem[] = [
+        ...(authItem ? [authItem] : []),
         ...(isAdmin
             ? [
                 {
@@ -146,10 +148,7 @@ export default function WorksPage() {
     }
 
     return (
-        <div className="relative min-h-screen w-full bg-white text-black">
-            <div className="absolute top-3 right-4 md:right-6 z-20">
-                <AuthTopBar />
-            </div>
+        <div className="min-h-screen w-full bg-white text-black">
             <main className="p-4 pb-20 md:p-6 md:pb-20 max-w-7xl mx-auto w-full overflow-x-hidden text-black bg-white">
                 <h1 className="text-xl text-slate-800 font-bold mt-1 mb-6">作品一覧 ({displayedWorks.length}作品)</h1>
 
@@ -203,6 +202,7 @@ export default function WorksPage() {
                 {/* 右下に常時追従するフローティングメニュー */}
                 {/* ============================== */}
                 <FloatingActionBar items={floatingActionItems} />
+                {logoutConfirmModal}
             </main>
         </div>
     );
