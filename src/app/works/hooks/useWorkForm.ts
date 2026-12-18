@@ -63,15 +63,31 @@ export function useWorkForm(workId: string | null, initialImageUrls: string[] = 
     };
 
     // =============================
-    // JSONB (glossary)
+    // JSONB (glossary - 親・子入れ子)
     const handleAddGlossaryRow = () => {
         setGlossaryList((prev) => [
-            { term: '', description: '' },
+            { term: '', description: '', children: [] },
             ...prev,
         ]);
     };
 
-    const handleGlossaryChange = (index: number, field: 'term' | 'description', value: string) => {
+    const handleSaveGlossaryEntry = (
+        nextEntry: GlossaryItem,
+        targetIndex?: number
+    ) => {
+        setGlossaryList((prev) => {
+            if (targetIndex === undefined) {
+                return [nextEntry, ...prev];
+            }
+            return prev.map((item, idx) => (idx === targetIndex ? nextEntry : item));
+        });
+    };
+
+    const handleGlossaryChange = (
+        index: number,
+        field: 'term' | 'description',
+        value: string
+    ) => {
         setGlossaryList((prev) =>
             prev.map((item, idx) =>
                 idx === index ? { ...item, [field]: value } : item
@@ -83,15 +99,51 @@ export function useWorkForm(workId: string | null, initialImageUrls: string[] = 
         setGlossaryList((prev) => prev.filter((_, idx) => idx !== index));
     };
 
-    const glossaryObj = glossaryList.reduce(
-        (acc, item) => {
-            if (item.term) {
-                acc[item.term] = item.description;
-            }
-            return acc;
-        },
-        {} as Record<string, string>
-    );
+    const handleAddGlossaryChild = (parentIndex: number) => {
+        setGlossaryList((prev) =>
+            prev.map((item, idx) =>
+                idx === parentIndex
+                    ? {
+                        ...item,
+                        children: [...item.children, { term: '', description: '' }],
+                    }
+                    : item
+            )
+        );
+    };
+
+    const handleGlossaryChildChange = (
+        parentIndex: number,
+        childIndex: number,
+        field: 'term' | 'description',
+        value: string
+    ) => {
+        setGlossaryList((prev) =>
+            prev.map((item, idx) =>
+                idx === parentIndex
+                    ? {
+                        ...item,
+                        children: item.children.map((child, cIdx) =>
+                            cIdx === childIndex ? { ...child, [field]: value } : child
+                        ),
+                    }
+                    : item
+            )
+        );
+    };
+
+    const handleDeleteGlossaryChild = (parentIndex: number, childIndex: number) => {
+        setGlossaryList((prev) =>
+            prev.map((item, idx) =>
+                idx === parentIndex
+                    ? {
+                        ...item,
+                        children: item.children.filter((_, cIdx) => cIdx !== childIndex),
+                    }
+                    : item
+            )
+        );
+    };
 
     // =============================
     // Submit処理
@@ -110,7 +162,7 @@ export function useWorkForm(workId: string | null, initialImageUrls: string[] = 
         const payload = {
             ...convertedFields,
             image_urls: image_urls,
-            glossary: glossaryObj,
+            glossary: glossaryList,
         } as any;
 
         try {
@@ -171,8 +223,8 @@ export function useWorkForm(workId: string | null, initialImageUrls: string[] = 
 
             const currentImageUrls: string[] = [
                 ...(Array.isArray(image_urls) ? image_urls : []),
-                ...(typeof convertedFields.logo === 'string' && convertedFields.logo.length > 0 
-                    ? [convertedFields.logo] 
+                ...(typeof convertedFields.logo === 'string' && convertedFields.logo.length > 0
+                    ? [convertedFields.logo]
                     : []),
             ];
 
@@ -211,8 +263,12 @@ export function useWorkForm(workId: string | null, initialImageUrls: string[] = 
         handleToggleChange,
         handleFieldValueChange,
         handleAddGlossaryRow,
+        handleSaveGlossaryEntry,
         handleGlossaryChange,
         handleDeleteGlossaryRow,
+        handleAddGlossaryChild,
+        handleGlossaryChildChange,
+        handleDeleteGlossaryChild,
         handleSubmit,
     };
 }

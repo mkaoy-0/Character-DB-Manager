@@ -52,8 +52,12 @@ export function useWorkEdit() {
         handleToggleChange: workForm.handleToggleChange,
         handleFieldValueChange: workForm.handleFieldValueChange,
         handleAddGlossaryRow: workForm.handleAddGlossaryRow,
+        handleSaveGlossaryEntry: workForm.handleSaveGlossaryEntry,
         handleGlossaryChange: workForm.handleGlossaryChange,
         handleDeleteGlossaryRow: workForm.handleDeleteGlossaryRow,
+        handleAddGlossaryChild: workForm.handleAddGlossaryChild,
+        handleGlossaryChildChange: workForm.handleGlossaryChildChange,
+        handleDeleteGlossaryChild: workForm.handleDeleteGlossaryChild,
         handleSubmit: (e: React.FormEvent<HTMLFormElement>, charasToSave = characterSubmit.draftCharas) =>
             workForm.handleSubmit(e, charasToSave, fetchWork.setIsLoading),
     };

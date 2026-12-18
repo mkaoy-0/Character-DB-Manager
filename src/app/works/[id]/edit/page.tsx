@@ -8,7 +8,7 @@ import { useShortcutSave } from "@/app/hooks/useShortcutSave";
 import LogoUploader from "../../components/LogoUploader";
 import ImageGallery from "@/app/components/ImageGallery";
 import WorkCharacterSection from "../../components/WorkCharacterSection";
-
+import GlossaryEditModal, { GlossaryModalState } from "../../components/GlossaryEditModal";
 import LoadingScreen from "@/app/components/LoadingScreen";
 import {
     squareDecoration,
@@ -56,8 +56,7 @@ function CreateWorkForm() {
         removeDraftCharacter,
         handleChange,
         handleFieldValueChange,
-        handleAddGlossaryRow,
-        handleGlossaryChange,
+        handleSaveGlossaryEntry,
         handleDeleteGlossaryRow,
         handleToggleChange,
         handleSubmit,
@@ -310,21 +309,17 @@ function CreateWorkForm() {
     }, [isLoading, glossaryList.length, draftCharas.length]);
 
     // ==============================
-    // 用語削除用
+    // 用語用
+    const [glossaryModalState, setGlossaryModalState] = useState<GlossaryModalState>(null);
     const [deletingGlossaryIndex, setDeletingGlossaryIndex] = useState<number | null>(null);
+    const deletingGlossaryItem =
+        deletingGlossaryIndex !== null ? glossaryList[deletingGlossaryIndex] : undefined;
 
     const handleConfirmDeleteGlossary = () => {
         if (deletingGlossaryIndex === null) return;
         handleDeleteGlossaryRow(deletingGlossaryIndex);
         setDeletingGlossaryIndex(null);
     };
-
-    const trimmedTerm =
-        deletingGlossaryIndex !== null
-            ? glossaryList[deletingGlossaryIndex]?.term?.trim()
-            : '';
-
-    const targetGlossaryLabel = trimmedTerm ? `「${trimmedTerm}」` : 'この用語';
 
     // ==============================
     // ヘッダーパーツ（タイトル・ふりがな・概要）
@@ -492,18 +487,18 @@ function CreateWorkForm() {
                         <div className="mt-8">
                             <div className="flex items-center gap-6 mb-2">
                                 {headingStyle('用語・設定', undefined, {
-                                    backgroundColor: themeColor
+                                    backgroundColor: themeColor,
                                 })}
                                 <button
                                     type="button"
-                                    onClick={handleAddGlossaryRow}
+                                    onClick={() => setGlossaryModalState({ mode: 'create' })}
                                     className="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white transition-colors hover:opacity-90 shadow-sm cursor-pointer"
                                 >
                                     + 用語を追加
                                 </button>
                             </div>
 
-                            <div className="mt-4 flex flex-col gap-4 max-w-4xl">
+                            <div className="mt-4 flex flex-col gap-2 max-w-4xl">
                                 {glossaryList.length === 0 ? (
                                     <p className="ml-2 text-sm text-gray-400">
                                         用語が登録されていません
@@ -511,48 +506,43 @@ function CreateWorkForm() {
                                 ) : (
                                     glossaryList.map((item, index) => (
                                         <div
-                                            key={index}
-                                            className="relative bg-slate-50/80 border border-slate-200 rounded-2xl p-5 flex flex-col gap-4"
+                                            key={`${index}-${item.term}`}
+                                            className="flex items-center justify-between gap-2 rounded-xl bg-slate-50/80 border border-slate-200 hover:bg-slate-100 transition-colors pr-2"
                                         >
+                                            <button
+                                                type="button"
+                                                onClick={() => setGlossaryModalState({ mode: 'edit', index })}
+                                                className="flex-1 min-w-0 text-left px-4 py-3 font-bold text-slate-800 cursor-pointer"
+                                            >
+                                                {item.term || '（無題の用語）'}
+                                            </button>
                                             <button
                                                 type="button"
                                                 onClick={() => setDeletingGlossaryIndex(index)}
                                                 aria-label="用語を削除"
                                                 title="削除する"
-                                                className={BUTTON_STYLE.iconRemove}
+                                                className="shrink-0 w-8 h-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 font-bold flex items-center justify-center transition-colors cursor-pointer"
                                             >
                                                 ✕
                                             </button>
-
-                                            <div className="flex items-center gap-3 pr-8">
-                                                {squareDecoration('w-1.5 h-6 bg-slate-800')}
-                                                <div className="flex-1 min-w-0">
-                                                    {renderTextArea({
-                                                        value: item.term,
-                                                        onChange: (e) => handleGlossaryChange(index, 'term', e.target.value),
-                                                        placeholder: '用語名',
-                                                        customClassName: `${profilePStyle} text-lg font-bold text-slate-800 pt-2 pb-1 resize-none overflow-hidden focus:outline-none leading-normal`,
-                                                    })}
-                                                </div>
-                                            </div>
-
-                                            <div className="ml-4 mt-1">
-                                                {renderTextArea({
-                                                    value: item.description,
-                                                    onChange: (e) => handleGlossaryChange(index, 'description', e.target.value),
-                                                    placeholder: `${item.term || '用語'}の説明を入力`,
-                                                    isLong: true,
-                                                })}
-                                            </div>
                                         </div>
                                     ))
                                 )}
                             </div>
 
+                            <GlossaryEditModal
+                                modalState={glossaryModalState}
+                                glossaryList={glossaryList}
+                                renderTextArea={renderTextArea}
+                                profilePStyle={profilePStyle}
+                                onSave={handleSaveGlossaryEntry}
+                                onClose={() => setGlossaryModalState(null)}
+                            />
+
                             <ConfirmModal
                                 isOpen={deletingGlossaryIndex !== null}
                                 title="用語の削除"
-                                message={`${targetGlossaryLabel}を削除しますか？`}
+                                message={`${deletingGlossaryItem?.term?.trim() ? `「${deletingGlossaryItem.term.trim()}」` : 'この用語'}を削除しますか？`}
                                 confirmText="削除する"
                                 cancelText="キャンセル"
                                 onConfirm={handleConfirmDeleteGlossary}
@@ -560,6 +550,7 @@ function CreateWorkForm() {
                                 onClose={() => setDeletingGlossaryIndex(null)}
                             />
                         </div>
+
 
                         {/* ============================== */}
                         {/* 第五セット：登場キャラクター */}

@@ -7,6 +7,7 @@ import * as workService from "@/app/services/workService";
 import {
     WorkFormFieldValues,
     dbWorkDataToFormFieldValues,
+    normalizeGlossaryList,
 } from "@/app/works/config/workFields";
 import { GlossaryItem } from "@/app/types/dataTypes";
 
@@ -61,18 +62,7 @@ export function useFetchWork(workId: string | null) {
                 setters.setCreatedAt(data.created_at);
                 setters.setUpdatedAt(data.updated_at);
 
-                // 用語集（glossary）の復元：空のときは空行を入れずに [] にする
-                if (data.glossary && typeof data.glossary === 'object') {
-                    const glossaryArray: GlossaryItem[] = Object.entries(data.glossary).map(
-                        ([term, description]) => ({
-                            term,
-                            description: description == null ? '' : String(description),
-                        })
-                    );
-                    setters.setGlossaryList(glossaryArray);
-                } else {
-                    setters.setGlossaryList([]);
-                }
+                setters.setGlossaryList(normalizeGlossaryList(data.glossary));
             }
 
             // 作品に紐づくキャラ一覧を取得

@@ -93,6 +93,19 @@ export type CharacterWorks = {
 };
 
 // 作品マスタの型
+export type GlossaryChildItem = {
+    term: string;
+    description: string;
+};
+
+export type GlossaryItem = {
+    term: string;
+    description: string;
+    children: GlossaryChildItem[];
+};
+
+export type WorkGlossaryValue = GlossaryItem[] | Record<string, string>;
+
 export type Work = {
     id: string;
     title: string;
@@ -104,7 +117,7 @@ export type Work = {
     logo?: string | null;
     image_urls?: string[] | null;
     default_custom_keys?: string[] | null;
-    glossary?: Record<string, string> | null;
+    glossary?: WorkGlossaryValue | null;
     show_details?: boolean | null;
     show_synopsis?: boolean | null;
     show_overview?: boolean | null;
@@ -123,15 +136,10 @@ export type WorkWritePayload = {
     logo?: string | null;
     image_urls?: string[];
     default_custom_keys: string[];
-    glossary: Record<string, string>;
+    glossary: GlossaryItem[];
 
     show_details: boolean;
     show_synopsis: boolean;
     show_overview: boolean;
     show_work: boolean;
-};
-
-export type GlossaryItem = {
-    term: string;
-    description: string;
 };

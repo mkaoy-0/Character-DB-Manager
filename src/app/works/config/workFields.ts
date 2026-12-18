@@ -1,5 +1,7 @@
 // src/app/works/config/workFields.ts
 
+import { GlossaryChildItem, GlossaryItem } from "@/app/types/dataTypes";
+
 export type WorkFieldKind = "text" | "boolean" | "delimitedList";
 
 export interface WorkTextFieldConfig {
@@ -112,4 +114,42 @@ export function workFormFieldValuesToPayloadFields(
     });
 
     return output;
+}
+
+function normalizeGlossaryChildren(raw: unknown): GlossaryChildItem[] {
+    if (!Array.isArray(raw)) return [];
+    return raw
+        .filter((child): child is { term?: unknown; description?: unknown } =>
+            typeof child === "object" && child !== null
+        )
+        .map((child) => ({
+            term: child.term == null ? "" : String(child.term),
+            description: child.description == null ? "" : String(child.description),
+        }));
+}
+
+export function normalizeGlossaryList(raw: unknown): GlossaryItem[] {
+    if (!raw) return [];
+
+    if (Array.isArray(raw)) {
+        return raw
+            .filter((item): item is { term?: unknown; description?: unknown; children?: unknown } =>
+                typeof item === "object" && item !== null
+            )
+            .map((item) => ({
+                term: item.term == null ? "" : String(item.term),
+                description: item.description == null ? "" : String(item.description),
+                children: normalizeGlossaryChildren(item.children),
+            }));
+    }
+
+    if (typeof raw === "object") {
+        return Object.entries(raw as Record<string, unknown>).map(([term, description]) => ({
+            term,
+            description: description == null ? "" : String(description),
+            children: [],
+        }));
+    }
+
+    return [];
 }

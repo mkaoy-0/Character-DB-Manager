@@ -13,7 +13,7 @@ import { squareDecoration, profilePStyle, headingStyle, AccordionSection, BASE_C
 import WorkCharacterSection from "@/app/works/components/WorkCharacterSection";
 import ImageGallery from "@/app/components/ImageGallery";
 import LogoUploader from "@/app/works/components/LogoUploader";
-import GlossaryAccordion from "@/app/works/components/GlossaryAccordion";
+import GlossaryAccordion, { hasValidGlossaryList } from "@/app/works/components/GlossaryAccordion";
 import { formatReleaseDate } from '@/app/works/utils/releaseDateUtils';
 import { formatDateTime } from "@/app/utils/dateUtils";
 import FloatingActionBar, {
@@ -242,9 +242,8 @@ function ShowWorkDetailMethod() {
         </div>
     );
 
-    const hasValidGlossary = glossaryList.some(
-        (item) => item.term.trim() !== "" || item.description.trim() !== ""
-    );
+    // 用語アコーディオン用
+    const hasValidGlossary = hasValidGlossaryList(glossaryList);
 
     // ===============================
     if (isLoading) {
@@ -330,6 +329,7 @@ function ShowWorkDetailMethod() {
                             <GlossaryAccordion glossaryList={glossaryList} />
                         </div>
                     )}
+
 
                     {/* ============================== */}
                     {/* 第五セット：登場キャラクター */}

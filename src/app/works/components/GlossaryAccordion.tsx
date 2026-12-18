@@ -2,7 +2,9 @@
 
 'use client';
 
-import { useState } from "react";
+import NestedAccordion, {
+    NestedAccordionItem,
+} from "@/app/components/NestedAccordion";
 import { profileLabelStyle, profilePStyle } from "@/app/components/StyleDesign";
 import { GlossaryItem } from "@/app/types/dataTypes";
 
@@ -11,71 +13,39 @@ type GlossaryAccordionProps = {
 };
 
 export default function GlossaryAccordion({ glossaryList }: GlossaryAccordionProps) {
-    const [openIndices, setOpenIndices] = useState<number[]>([]);
-
-    const validItems = glossaryList.filter(
-        (item) => item.term.trim() !== "" || item.description.trim() !== ""
-    );
-
-    if (validItems.length === 0) {
-        return null;
-    }
-
-    const handleToggle = (index: number, canOpen: boolean) => {
-        if (!canOpen) return;
-
-        setOpenIndices((prev) =>
-            prev.includes(index)
-                ? prev.filter((i) => i !== index)
-                : [...prev, index]
-        );
-    };
+    const items: NestedAccordionItem[] = glossaryList.map((item, parentIndex) => ({
+        id: `glossary-${parentIndex}`,
+        title: item.term,
+        description: item.description,
+        children: (item.children ?? []).map((child, childIndex) => ({
+            id: `glossary-${parentIndex}-child-${childIndex}`,
+            title: child.term,
+            description: child.description,
+        })),
+    }));
 
     return (
-        <div className="mt-5 flex flex-col max-w-4xl">
-            {validItems.map((item, index) => {
-                const hasDescription = item.description.trim() !== "";
-                const isOpen = hasDescription && openIndices.includes(index);
-                const displayTerm = item.term.trim() !== "" ? item.term : "-";
-
-                return (
-                    <div
-                        key={index}
-                        className="border-b border-slate-300 transition-all"
-                    >
-                        {hasDescription ? (
-                            <button
-                                type="button"
-                                onClick={() => handleToggle(index, hasDescription)}
-                                aria-expanded={isOpen}
-                                className="w-full py-5 px-2 flex items-center gap-3 text-left bg-transparent cursor-pointer"
-                            >
-                                <span className="text-sm font-bold text-slate-500 w-4 shrink-0 text-center">
-                                    {isOpen ? "−" : "+"}
-                                </span>
-                                <span className={`${profileLabelStyle} flex-1 min-w-0`}>
-                                    {displayTerm}
-                                </span>
-                            </button>
-                        ) : (
-                            <div className="w-full py-4 px-2 flex items-center gap-3 text-left bg-transparent">
-                                <span className="w-4 shrink-0" aria-hidden="true" />
-                                <span className={`${profileLabelStyle} flex-1 min-w-0`}>
-                                    {displayTerm}
-                                </span>
-                            </div>
-                        )}
-
-                        {isOpen && (
-                            <div className="pt-2 pb-6 px-3">
-                                <p className={`${profilePStyle} whitespace-pre-wrap leading-relaxed`}>
-                                    {item.description}
-                                </p>
-                            </div>
-                        )}
-                    </div>
-                );
-            })}
-        </div>
+        <NestedAccordion
+            items={items}
+            emptyTitleFallback="-"
+            classNames={{
+                title: `${profileLabelStyle} flex-1 min-w-0`,
+                description: `${profilePStyle} whitespace-pre-wrap leading-relaxed`,
+                childTitle: `${profileLabelStyle} flex-1 min-w-0`,
+                childDescription: `${profilePStyle} whitespace-pre-wrap leading-relaxed`,
+            }}
+        />
     );
+}
+
+export function hasValidGlossaryList(glossaryList: GlossaryItem[]): boolean {
+    return glossaryList.some((item) => {
+        const hasParent =
+            item.term.trim() !== "" || item.description.trim() !== "";
+        const hasChild = (item.children ?? []).some(
+            (child) =>
+                child.term.trim() !== "" || child.description.trim() !== ""
+        );
+        return hasParent || hasChild;
+    });
 }
