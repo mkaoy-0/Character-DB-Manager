@@ -30,7 +30,9 @@ import {
     profileInputStyle,
     profileInputStyle_long,
     BUTTON_STYLE,
+    BASE_COLOR,
 } from "@/app/components/StyleDesign"
+import { currentBgThemeColor, currentActionThemeColor } from "@/app/types/colorMap";
 import FloatingActionBar, {
     FLOATING_ACTION_ICONS,
     type FloatingActionItem,
@@ -366,13 +368,17 @@ function CreateCharaForm() {
     }, [customFields.length, relationships.length]);
 
     // テーマカラー（編集ページで使っている関数があればそちらを使ってください）
-    const activeThemeColor = '#afb6cb';
-    const activeTextColor = getContrastTextColor(activeThemeColor);
+    const themeBgColor = currentBgThemeColor(fieldValues.theme_category);
+    const themeTextColor = getContrastTextColor(themeBgColor);
+    // 色分類がその他のときにデフォルト色を使う
+    const themeActionBgColor = currentActionThemeColor(fieldValues.theme_category);
+    const themeActionTextColor = getContrastTextColor(themeActionBgColor);
+
 
     const namePart = (
         <div className="flex items-stretch gap-3 ml-2">
             {squareDecoration('w-3.5', {
-                backgroundColor: activeThemeColor
+                backgroundColor: themeActionBgColor
             })}
             <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
                 <p className={`${profilePStyle} font-medium text-2xl`}>
@@ -389,8 +395,8 @@ function CreateCharaForm() {
                 name: "show_character",
                 checked: fieldValues.show_character,
                 onChange: handleToggleChange,
-                activeBgColor: activeThemeColor,
-                activeTextColor: activeTextColor,
+                activeBgColor: themeActionBgColor,
+                activeTextColor: themeActionTextColor,
             })}
         </div>
     );
@@ -401,7 +407,7 @@ function CreateCharaForm() {
                 allWorks={allWorks}
                 selectedWorkIds={selectedWorkIds}
                 handleWorkChange={handleWorkChange}
-                themeColor={activeThemeColor}
+                themeColor={themeActionBgColor}
             />
         </div>
     );
@@ -418,8 +424,8 @@ function CreateCharaForm() {
                     }}
                     className="w-full h-full overflow-hidden"
                     cropStyle={{
-                        accentColor: activeThemeColor,
-                        textColor: activeTextColor
+                        accentColor: themeActionBgColor,
+                        textColor: themeActionTextColor
                     }}
                 />
             </div>
@@ -430,14 +436,14 @@ function CreateCharaForm() {
         <div className="ml-2">
             <div className="flex flex-wrap items-center gap-2">
                 {headingStyle('紹介文', undefined, {
-                    backgroundColor: activeThemeColor
+                    backgroundColor: themeActionBgColor
                 })}
                 {renderDisplaySwitch({
                     name: "show_introductions",
                     checked: fieldValues.show_introductions,
                     onChange: handleToggleChange,
-                    activeBgColor: activeThemeColor,
-                    activeTextColor: activeTextColor,
+                    activeBgColor: themeActionBgColor,
+                    activeTextColor: themeActionTextColor,
                 })}
             </div>
             <div className="mt-2 ml-2">
@@ -451,8 +457,8 @@ function CreateCharaForm() {
             <div className="ml-2">
                 <span
                     style={{
-                        backgroundColor: activeThemeColor,
-                        color: activeTextColor,
+                        backgroundColor: themeActionBgColor,
+                        color: themeActionTextColor,
                     }}
                     className="mr-3 inline-flex items-center rounded-sm px-3 py-1.5 text-xs font-medium tracking-wide"
                 >
@@ -462,8 +468,8 @@ function CreateCharaForm() {
                     name: "show_sample_voices",
                     checked: fieldValues.show_sample_voices,
                     onChange: handleToggleChange,
-                    activeBgColor: activeThemeColor,
-                    activeTextColor: activeTextColor,
+                    activeBgColor: themeActionBgColor,
+                    activeTextColor: themeActionTextColor,
                 })}
             </div>
             <div className="mt-2 ml-2 [&_textarea]:text-xs [&_textarea]:leading-snug [&_textarea]:py-1 [&_textarea]:px-2.5">
@@ -489,8 +495,8 @@ function CreateCharaForm() {
         >
             <main
                 style={{
-                    backgroundColor: activeThemeColor,
-                    '--theme-color': activeThemeColor,
+                    backgroundColor: themeBgColor,
+                    '--theme-color': themeBgColor,
                 } as React.CSSProperties}
                 className="min-h-screen py-8 px-4 md:px-8 transition-colors duration-300 relative"
             >
@@ -522,7 +528,7 @@ function CreateCharaForm() {
                         {/* プロフィール */}
                         <div className="mt-8">
                             {headingStyle('プロフィール', undefined, {
-                                backgroundColor: activeThemeColor
+                                backgroundColor: themeActionBgColor
                             })}
                             <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-5 mt-4">
 
@@ -577,8 +583,8 @@ function CreateCharaForm() {
                                                                 style={
                                                                     isSelected
                                                                         ? {
-                                                                            backgroundColor: activeThemeColor,
-                                                                            color: activeTextColor,
+                                                                            backgroundColor: themeActionBgColor,
+                                                                            color: themeActionTextColor,
                                                                         }
                                                                         : undefined
                                                                 }
@@ -653,8 +659,8 @@ function CreateCharaForm() {
                                             onClick={handleAddCustomField}
                                             className="w-full mt-3 py-2 px-4 rounded-lg text-xs font-bold shadow-sm transition-all hover:opacity-90 flex items-center justify-center gap-1"
                                             style={{
-                                                backgroundColor: activeThemeColor,
-                                                color: activeTextColor
+                                                backgroundColor: themeActionBgColor,
+                                                color: themeActionTextColor
                                             }}
                                         >
                                             + 項目を追加
@@ -694,14 +700,14 @@ function CreateCharaForm() {
                         <div className="mt-8">
                             <div className="flex flex-wrap items-center gap-2">
                                 {headingStyle('詳細', undefined, {
-                                    backgroundColor: activeThemeColor
+                                    backgroundColor: themeActionBgColor
                                 })}
                                 {renderDisplaySwitch({
                                     name: "show_details",
                                     checked: fieldValues.show_details,
                                     onChange: handleToggleChange,
-                                    activeBgColor: activeThemeColor,
-                                    activeTextColor: activeTextColor,
+                                    activeBgColor: themeActionBgColor,
+                                    activeTextColor: themeActionTextColor,
                                 })}
                             </div>
                             <div className="mt-4 ml-2">
@@ -713,14 +719,14 @@ function CreateCharaForm() {
                         <div className="mt-8">
                             <div className="flex items-center gap-10 mb-2">
                                 {headingStyle('関係性', undefined, {
-                                    backgroundColor: activeThemeColor
+                                    backgroundColor: themeActionBgColor
                                 })}
                                 <button
                                     type="button"
                                     className="px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:opacity-90 shadow-sm"
                                     style={{
-                                        backgroundColor: activeThemeColor,
-                                        color: activeTextColor,
+                                        backgroundColor: themeActionBgColor,
+                                        color: themeActionTextColor,
                                     }}
                                     onClick={() => {
                                         setRelEditingData({ rel: null, index: null });
@@ -741,14 +747,14 @@ function CreateCharaForm() {
                                         setRelEditingData({ rel, index });
                                         setIsModalOpen(true);
                                     }}
-                                    themeColor={activeThemeColor}
+                                    themeColor={themeActionBgColor}
                                 />
 
                                 {isModalOpen && (
                                     <RelationshipAddModal
                                         charactersList={allCharasIdNameImg}
                                         initialData={relEditingData.rel}
-                                        themeColor={activeThemeColor}
+                                        themeColor={themeActionBgColor}
                                         onClose={() => {
                                             setIsModalOpen(false);
                                             setRelEditingData({ rel: null, index: null });
@@ -770,7 +776,7 @@ function CreateCharaForm() {
                         {/* サブ画像 */}
                         <div className="mt-8">
                             {headingStyle('画像', undefined, {
-                                backgroundColor: activeThemeColor
+                                backgroundColor: themeActionBgColor
                             })}
                             <div className="mt-4 ml-6">
                                 <ImageUploader
@@ -778,8 +784,8 @@ function CreateCharaForm() {
                                     onImagesChange={(newUrls: string[]) => setImage_urls(newUrls)}
                                     itemClassName="w-32 h-32"
                                     cropStyle={{
-                                        accentColor: activeThemeColor,
-                                        textColor: activeTextColor
+                                        accentColor: themeActionBgColor,
+                                        textColor: themeActionTextColor
                                     }}
                                 />
                             </div>
@@ -808,8 +814,8 @@ function CreateCharaForm() {
                     onSave={handleConfirmSave}
                     onClose={handleCancelLeave}
                     saveButtonStyle={{
-                        backgroundColor: activeThemeColor,
-                        color: activeTextColor,
+                        backgroundColor: themeActionBgColor,
+                        color: themeActionTextColor,
                     }}
                 />
             </main>

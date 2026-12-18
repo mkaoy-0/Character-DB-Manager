@@ -1,4 +1,5 @@
 // src/app/types/colorMap.ts
+import { BASE_COLOR } from '@/app/components/StyleDesign';
 
 export const COLOR_MAP: Record<string, string> = {
     '赤': '#d74d4d',
@@ -34,7 +35,16 @@ const BG_COLOR_MAP: Record<string, string> = {
     'その他': '#ffffff',
 };
 
+// 色分類に応じた背景色
 export const currentBgThemeColor = (category: string) => 
     (category && BG_COLOR_MAP[category]) 
     ? BG_COLOR_MAP[category] 
     : '#ffffff';
+
+// 色分類がその他のときはデフォルト色にする
+export const currentActionThemeColor = (category?: string) => {
+    if (!category || category === 'その他') {
+        return BASE_COLOR.bgColor;
+    }
+    return BG_COLOR_MAP[category] ?? BASE_COLOR.bgColor;
+};

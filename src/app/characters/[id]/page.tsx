@@ -28,7 +28,7 @@ import ImageGallery from "@/app/components/ImageGallery";
 import FullbodyUploader from "@/app/characters/components/FullbodyUploader";
 import RelationshipList from "@/app/characters/components/RelationshipList";
 import ColorPicker from "@/app/characters/components/ColorPicker";
-import { currentBgThemeColor } from "@/app/types/colorMap";
+import { currentBgThemeColor, currentActionThemeColor } from "@/app/types/colorMap";
 import { getContrastTextColor } from "@/app/characters/components/ColorPicker";
 import { formatDateTime } from "../../utils/dateUtils";
 import FloatingActionBar, {
@@ -190,6 +190,9 @@ function ShowCharaFormMethod() {
     // 色
     const themeBgColor = currentBgThemeColor(fieldValues.theme_category);
     const themeTextColor = getContrastTextColor(themeBgColor);
+    // 色分類がその他のときにデフォルト色を使う
+    const themeActionBgColor = currentActionThemeColor(fieldValues.theme_category);
+    const themeActionTextColor = getContrastTextColor(themeActionBgColor);
 
     // ==============================================
     // スマホとPCでのレイアウト変更する用に共通部分を外に出す
@@ -197,7 +200,7 @@ function ShowCharaFormMethod() {
     const namePart = (
         <div className="flex items-stretch gap-3 ml-2">
             {squareDecoration('w-3.5', {
-                backgroundColor: themeBgColor
+                backgroundColor: themeActionBgColor
             })}
             <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
                 <p className={`${profilePStyle} font-medium text-2xl`}>
@@ -260,7 +263,7 @@ function ShowCharaFormMethod() {
     const introPart = introVis.isVisible ? (
         <AccordionSection
             title="紹介文"
-            headingColor={themeBgColor}
+            headingColor={themeActionBgColor}
             openOnDesktop={true}
             isHiddenForPublic={introVis.isHiddenForPublic}
         >
@@ -347,7 +350,7 @@ function ShowCharaFormMethod() {
                     <div className="mt-8">
                         {/* 全体の大きな見出し */}
                         {headingStyle('プロフィール', undefined, {
-                            backgroundColor: themeBgColor
+                            backgroundColor: themeActionBgColor
                         })}
                         <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-10 mt-4">
 
@@ -469,7 +472,7 @@ function ShowCharaFormMethod() {
                     {detailsVis.isVisible && (
                         <AccordionSection
                             title="詳細"
-                            headingColor={themeBgColor}
+                            headingColor={themeActionBgColor}
                             isHiddenForPublic={detailsVis.isHiddenForPublic}
                         >
                             <p className={`${profilePStyle} whitespace-pre-wrap`}>
@@ -481,14 +484,14 @@ function ShowCharaFormMethod() {
                     {/* 人間関係 */}
                     <div className="mt-8">
                         {headingStyle('関係性', undefined, {
-                            backgroundColor: themeBgColor
+                            backgroundColor: themeActionBgColor
                         })}
                         <div className="mt-4 w-full">
                             <RelationshipList
                                 relationships={relationships}
                                 charactersList={allCharasIdNameImg}
                                 readonly={true}
-                                themeColor={themeBgColor}
+                                themeColor={themeActionBgColor}
                             />
                         </div>
                     </div>
@@ -497,7 +500,7 @@ function ShowCharaFormMethod() {
                     {image_urls.length > 1 && (
                         <div className="mt-8">
                             {headingStyle('ギャラリー', undefined, {
-                                backgroundColor: themeBgColor
+                                backgroundColor: themeActionBgColor
                             })}
                             <div className="mt-4 ml-6">
                                 <ImageGallery
@@ -533,12 +536,12 @@ function ShowCharaFormMethod() {
                     onExportCsv={handleExportCsv}
                     onExportJson={handleExportJson}
                     csvButtonStyle={{
-                        backgroundColor: themeBgColor,
-                        color: themeTextColor,
+                        backgroundColor: themeActionBgColor,
+                        color: themeActionTextColor,
                     }}
                     jsonButtonStyle={{
-                        backgroundColor: themeBgColor,
-                        color: themeTextColor,
+                        backgroundColor: themeActionBgColor,
+                        color: themeActionTextColor,
                     }}
                 />
             </main>

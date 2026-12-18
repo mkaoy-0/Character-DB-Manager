@@ -18,21 +18,7 @@ interface LeaveConfirmModalProps {
     onClose: () => void;
 }
 
-// 白系（#fff / #FFFFFF / white / rgb(255,255,255) など）かどうかを判定する
-// string 以外は白文字列ではないため false を返す
-const isWhiteColor = (value: unknown): boolean => {
-    if (typeof value !== 'string') return false;
-    const normalized = value.trim().toLowerCase().replace(/\s+/g, '');
-    return (
-        normalized === '#fff' ||
-        normalized === '#ffffff' ||
-        normalized === 'white' ||
-        normalized === 'rgb(255,255,255)' ||
-        normalized === 'rgba(255,255,255,1)'
-    );
-};
-
-// saveButtonStyle の背景が白指定なら、背景色・文字色ともに BASE_COLOR のデフォルトへ戻す
+// saveButtonStyle に指定がなければ BASE_COLOR のデフォルトを適用し、指定があれば上書きする
 const resolveSaveButtonStyle = (
     saveButtonStyle?: React.CSSProperties
 ): React.CSSProperties => {
@@ -43,33 +29,9 @@ const resolveSaveButtonStyle = (
 
     if (!saveButtonStyle) return defaultStyle;
 
-    const { backgroundColor, background, color, ...restStyle } = saveButtonStyle;
-
-    const isBackgroundWhite =
-        isWhiteColor(backgroundColor) || isWhiteColor(background);
-
-    const resolvedBackgroundColor =
-        backgroundColor !== undefined && !isWhiteColor(backgroundColor)
-            ? backgroundColor
-            : BASE_COLOR.bgColor;
-
-    const resolvedBackground =
-        background !== undefined && !isWhiteColor(background)
-            ? background
-            : undefined;
-
-    // 背景が白指定された場合は文字色もデフォルトに戻し、それ以外は指定があれば尊重する
-    const resolvedColor = isBackgroundWhite
-        ? BASE_COLOR.textColor
-        : (color ?? BASE_COLOR.textColor);
-
     return {
         ...defaultStyle,
-        ...restStyle,
-        color: resolvedColor,
-        ...(resolvedBackground !== undefined
-            ? { background: resolvedBackground }
-            : { backgroundColor: resolvedBackgroundColor }),
+        ...saveButtonStyle,
     };
 };
 
@@ -118,7 +80,7 @@ export default function LeaveConfirmModal({
         onClose();
     };
 
-    // 白指定を弾いた最終的な保存ボタンのスタイル
+    // デフォルト色とカスタムスタイルを合成した最終的な保存ボタンのスタイル
     const resolvedSaveButtonStyle = resolveSaveButtonStyle(saveButtonStyle);
 
     return createPortal(
@@ -150,8 +112,17 @@ export default function LeaveConfirmModal({
                         type="button"
                         disabled={isSubmitting}
                         onClick={() => runAction(onDiscard)}
-                        className={`${BUTTON_STYLE.discard} disabled:opacity-50 disabled:pointer-events-none`} > {discardText} </button> <button type="button" disabled={isSubmitting} onClick={() => runAction(onSave)} style={resolvedSaveButtonStyle} className={`${BASE_BUTTON_STYLE.actionBtn} px-5 text-xs shadow-sm hover:opacity-90 disabled:opacity-50 disabled:pointer-events-none`}
-                        >
+                        className={`${BUTTON_STYLE.discard} disabled:opacity-50 disabled:pointer-events-none`}
+                    >
+                        {discardText}
+                    </button>
+                    <button
+                        type="button"
+                        disabled={isSubmitting}
+                        onClick={() => runAction(onSave)}
+                        style={resolvedSaveButtonStyle}
+                        className={`${BASE_BUTTON_STYLE.actionBtn} px-5 text-xs shadow-sm hover:opacity-90 disabled:opacity-50 disabled:pointer-events-none`}
+                    >
                         {saveText}
                     </button>
                 </div>
