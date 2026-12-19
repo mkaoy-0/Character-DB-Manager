@@ -1,5 +1,6 @@
 // src/app/characters/utils/searchUtils.ts
 import { Character } from "@/app/types/dataTypes";
+import { normalizeDetailsList } from "@/app/characters/config/charaFields";
 import { normalizeText } from "@/app/utils/normalizeTextUtils";
 
 export type FieldSearchTarget =
@@ -256,8 +257,20 @@ function matchesSingleTarget(
             );
         case "introduction":
             return includesNormalized(chara.introduction, normalizedQuery);
-        case "details":
-            return includesNormalized(chara.details, normalizedQuery);
+        case "details": {
+            const entries = normalizeDetailsList(chara.details);
+            return entries.some(
+                (entry) =>
+                    includesNormalized(entry.term, normalizedQuery) ||
+                    includesNormalized(entry.description, normalizedQuery) ||
+                    (Array.isArray(entry.children) &&
+                        entry.children.some(
+                            (child) =>
+                                includesNormalized(child.term, normalizedQuery) ||
+                                includesNormalized(child.description, normalizedQuery)
+                        ))
+            );
+        }
         case "sample_voices":
             return (
                 Array.isArray(chara.sample_voices) &&
