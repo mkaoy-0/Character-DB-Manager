@@ -11,10 +11,11 @@ import type {
 import type { WorkCharacterSummary } from "@/app/works/hooks/useFetchWorkCharacters";
 import {
     formFieldValuesToPayloadFields,
+    normalizeDetailsList,
     type CharaFormFieldValues,
 } from "@/app/characters/config/charaFields";
 import {
-    normalizeDetailsList,
+    normalizeDetailsList as normalizeWorkDetailsList,
     normalizeGlossaryList,
     workFormFieldValuesToPayloadFields,
     type WorkFormFieldValues,
@@ -26,6 +27,7 @@ type SingleCharacterCsvSource = {
     id: string | null | undefined;
     fieldValues: CharaFormFieldValues;
     imageUrls?: string[] | null;
+    detailsList?: HierarchicalEntry[] | null;
     customFields?: CustomItem[] | null;
     relationships?: RelationshipSet[] | null;
     workIds?: string[];
@@ -138,6 +140,7 @@ function buildCharacterFromForm(source: SingleCharacterCsvSource): {
         id: source.id,
         name: String(payload.name ?? ""),
         image_urls: source.imageUrls ?? [],
+        details: normalizeDetailsList(source.detailsList),
         custom_fields: toCustomFieldsRecord(source.customFields),
         relationships: source.relationships ?? [],
         created_at: source.createdAt,
@@ -164,7 +167,7 @@ function buildWorkFromForm(source: SingleWorkCsvSource): {
         title: String(payload.title ?? ""),
         image_urls: source.imageUrls ?? [],
         glossary: normalizeGlossaryList(source.glossaryList),
-        details: normalizeDetailsList(source.detailsList),
+        details: normalizeWorkDetailsList(source.detailsList),
         created_at: source.createdAt,
         updated_at: source.updatedAt,
     };
@@ -229,6 +232,8 @@ function characterToCsvRow(
     workIds: string[],
     workNames: string[]
 ): string {
+    const normalizedDetails = normalizeDetailsList(character.details);
+
     const values = [
         character.id,
         character.name,
@@ -253,7 +258,7 @@ function characterToCsvRow(
         joinComma(character.image_urls),
         character.image_url_fullbody ?? "",
         normalizeNewlinesToLiteral(character.introduction),
-        normalizeNewlinesToLiteral(character.details),
+        toJsonCell(normalizedDetails),
         toJsonCell(character.custom_fields ?? {}),
         toJsonCell(character.relationships ?? []),
         character.created_at ?? "",
@@ -268,7 +273,7 @@ function workToCsvRow(
     characterIds: string[],
     characterNames: string[]
 ): string {
-    const normalizedDetails = normalizeDetailsList(work.details);
+    const normalizedDetails = normalizeWorkDetailsList(work.details);
     const normalizedGlossary = normalizeGlossaryList(work.glossary);
 
     const values = [

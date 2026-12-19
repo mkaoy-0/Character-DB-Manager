@@ -11,10 +11,11 @@ import type {
 import type { WorkCharacterSummary } from "@/app/works/hooks/useFetchWorkCharacters";
 import {
   formFieldValuesToPayloadFields,
+  normalizeDetailsList,
   type CharaFormFieldValues,
 } from "@/app/characters/config/charaFields";
 import {
-  normalizeDetailsList,
+  normalizeDetailsList as normalizeWorkDetailsList,
   normalizeGlossaryList,
   workFormFieldValuesToPayloadFields,
   type WorkFormFieldValues,
@@ -46,6 +47,7 @@ type SingleCharacterFormSource = {
   id: string | null | undefined;
   fieldValues: CharaFormFieldValues;
   imageUrls?: string[] | null;
+  detailsList?: HierarchicalEntry[] | null;
   customFields?: CustomItem[] | null;
   relationships?: RelationshipSet[] | null;
   workIds?: string[];
@@ -129,6 +131,8 @@ function buildCharacterFromForm(source: SingleCharacterFormSource): {
     id: source.id,
     name: String(payload.name ?? ""),
     image_urls: source.imageUrls ?? [],
+    // 単体フォーム出力時も階層配列へ正規化して保持
+    details: normalizeDetailsList(source.detailsList),
     custom_fields: toCustomFieldsRecord(source.customFields),
     relationships: source.relationships ?? [],
     created_at: source.createdAt,
@@ -156,7 +160,7 @@ function buildWorkFromForm(source: SingleWorkFormSource): {
     image_urls: source.imageUrls ?? [],
     // glossary / details はどちらも階層配列に正規化して保持
     glossary: normalizeGlossaryList(source.glossaryList),
-    details: normalizeDetailsList(source.detailsList),
+    details: normalizeWorkDetailsList(source.detailsList),
     created_at: source.createdAt,
     updated_at: source.updatedAt,
   };
@@ -186,6 +190,8 @@ function sanitizeCharacter(
   const rest = omitShowFlags(character as unknown as Record<string, unknown>);
   return {
     ...(rest as Omit<Character, ShowFlagKeys<Character>>),
+    // 一覧・単体どちらも同じ正規化ルールで階層配列へ揃える
+    details: normalizeDetailsList(character.details),
     workIds,
   };
 }
@@ -199,7 +205,7 @@ function sanitizeWork(
     ...(rest as Omit<Work, ShowFlagKeys<Work>>),
     // 一覧・単体どちらも同じ正規化ルールで階層配列へ揃える
     glossary: normalizeGlossaryList(work.glossary),
-    details: normalizeDetailsList(work.details),
+    details: normalizeWorkDetailsList(work.details),
     characterIds,
   };
 }
