@@ -6,7 +6,9 @@ import { useState } from "react";
 import * as characterService from "@/app/services/characterService";
 import {
     CharaFormFieldValues,
+    HierarchicalEntry,
     dbDataToFormFieldValues,
+    normalizeDetailsList,
 } from "@/app/characters/config/charaFields";
 import { CustomItem, RelationshipSet } from "@/app/types/dataTypes";
 
@@ -16,6 +18,7 @@ export interface FetchCharaSetters {
     setCreatedAt: (value: string | undefined) => void;
     setUpdatedAt: (value: string | undefined) => void;
     setCustomFields: (items: CustomItem[]) => void;
+    setDetailsList: (items: HierarchicalEntry[]) => void;
     setRelationships: (items: RelationshipSet[]) => void;
     setSelectedWorkIds: (ids: string[]) => void;
 }
@@ -60,6 +63,9 @@ export function useFetchChara(charaId: string | null) {
                 // CHARA_FIELD_CONFIGS の定義に従って、テキスト・フラグ・区切り文字配列をまとめて復元
                 const convertedFields = dbDataToFormFieldValues(data as Record<string, unknown>);
                 setters.setFieldValues(convertedFields);
+
+                // JSONB / 旧テキスト（details）の正規化復元
+                setters.setDetailsList(normalizeDetailsList(data.details));
 
                 const loadedGalleryUrls = Array.isArray(data.image_urls) ? data.image_urls : [];
                 setters.setImageUrls(loadedGalleryUrls);

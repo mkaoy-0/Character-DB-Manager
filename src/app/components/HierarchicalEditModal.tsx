@@ -1,4 +1,4 @@
-// src/app/works/components/WorkHierarchicalEditModal.tsx
+// src/app/components/HierarchicalEditModal.tsx
 'use client';
 
 import React, { useMemo } from 'react';
@@ -6,9 +6,10 @@ import { HierarchicalEntry } from '@/app/types/dataTypes';
 import HierarchicalEntryModal, {
     HierarchicalModalLabels,
 } from '@/app/components/HierarchicalEntryModal';
-import type { HierarchicalModalState } from '@/app/works/hooks/useHierarchicalSectionModal';
-
-type SectionKey = 'glossary' | 'details';
+import type {
+    HierarchicalModalState,
+    HierarchicalSectionKey,
+} from '@/app/hooks/useHierarchicalSectionModal';
 
 const COMMON_MODAL_LABELS: Omit<
     HierarchicalModalLabels,
@@ -29,7 +30,7 @@ const COMMON_MODAL_LABELS: Omit<
 };
 
 const SECTION_MODAL_DEFAULTS: Record<
-    SectionKey,
+    HierarchicalSectionKey,
     { defaultTerm: string; labels: HierarchicalModalLabels }
 > = {
     details: {
@@ -54,28 +55,29 @@ const SECTION_MODAL_DEFAULTS: Record<
     },
 };
 
-type WorkHierarchicalEditModalProps = {
-    section: SectionKey;
+type HierarchicalEditModalProps = {
+    section: HierarchicalSectionKey;
     modalState: HierarchicalModalState;
     items: HierarchicalEntry[];
     labels?: Partial<HierarchicalModalLabels>;
     defaultTerm?: string;
-    // 説明欄（親・子）の共通上限（未指定時は HierarchicalEntryModal 側のデフォルト値を使用）
     maxHeight?: number | string;
+    saveButtonStyle?: React.CSSProperties;
     onSave: (nextEntry: HierarchicalEntry, targetIndex?: number) => void | Promise<void>;
     onClose: () => void;
 };
 
-export default function WorkHierarchicalEditModal({
+export default function HierarchicalEditModal({
     section,
     modalState,
     items,
     labels,
     defaultTerm,
     maxHeight,
+    saveButtonStyle,
     onSave,
     onClose,
-}: WorkHierarchicalEditModalProps) {
+}: HierarchicalEditModalProps) {
     const sectionDefaults = SECTION_MODAL_DEFAULTS[section];
     const resolvedDefaultTerm = defaultTerm ?? sectionDefaults.defaultTerm;
 
@@ -126,6 +128,7 @@ export default function WorkHierarchicalEditModal({
             initialValue={initialValue}
             labels={resolvedLabels}
             maxHeight={maxHeight}
+            saveButtonStyle={saveButtonStyle}
             onSave={handleSave}
             onClose={onClose}
         />

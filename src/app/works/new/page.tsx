@@ -10,9 +10,9 @@ import { useShortcutSave } from "@/app/hooks/useShortcutSave";
 import LogoUploader from "../components/LogoUploader";
 import ImageGallery from "@/app/components/ImageGallery";
 import WorkCharacterSection from "../components/WorkCharacterSection";
-import HierarchicalEntryList, { HierarchicalAddButton } from "../components/HierarchicalEntryList";
-import WorkHierarchicalEditModal from "../components/WorkHierarchicalEditModal";
-import { useHierarchicalSectionModal } from "../hooks/useHierarchicalSectionModal";
+import HierarchicalSectionList, { HierarchicalAddButton } from "../../components/HierarchicalSectionList";
+import HierarchicalEditModal from "../../components/HierarchicalEditModal";
+import { useHierarchicalSectionModal } from "../../hooks/useHierarchicalSectionModal";
 
 import LoadingScreen from "@/app/components/LoadingScreen";
 import {
@@ -20,10 +20,7 @@ import {
     profilePStyle,
     headingStyle,
     profileBlockStyle,
-    profileInputStyle_long,
-    profileInputStyle,
-    profileRowStyle,
-    profileLabelStyle,
+    AutoResizeTextarea,
     BASE_COLOR,
 } from "@/app/components/StyleDesign";
 import FloatingActionBar, {
@@ -184,28 +181,8 @@ function CreateWorkForm() {
     });
 
     // ==============================
-    // テキストエリア自動リサイズ処理
+    // テキストエリア描画
     // ==============================
-    const applyAutoHeight = (el: HTMLTextAreaElement | null, allowShrink: boolean) => {
-        if (!el) return;
-
-        if (allowShrink) {
-            el.style.height = 'auto';
-            el.style.height = `${el.scrollHeight}px`;
-            return;
-        }
-
-        const currentHeight = el.getBoundingClientRect().height;
-        if (el.scrollHeight > currentHeight) {
-            el.style.height = `${el.scrollHeight}px`;
-        }
-    };
-
-    const handleInputResize = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        handleChange(e as unknown as React.ChangeEvent<HTMLInputElement>);
-        applyAutoHeight(e.target, false);
-    };
-
     const renderTextArea = ({
         label,
         name,
@@ -214,6 +191,7 @@ function CreateWorkForm() {
         placeholder,
         isLong = false,
         customClassName = "",
+        maxHeight,
     }: {
         label?: string;
         name?: keyof typeof fieldValues;
@@ -222,49 +200,32 @@ function CreateWorkForm() {
         placeholder: string;
         isLong?: boolean;
         customClassName?: string;
+        maxHeight?: number | string;
     }) => {
         const val = name ? String(fieldValues[name] ?? "") : (value ?? "");
 
         const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
             if (name) {
-                handleInputResize(e);
+                handleChange(e as unknown as React.ChangeEvent<HTMLInputElement>);
             } else if (onChange) {
                 onChange(e);
-                applyAutoHeight(e.target, false);
             }
         };
 
-        const handleTextareaBlur = (e: React.FocusEvent<HTMLTextAreaElement>) => {
-            applyAutoHeight(e.target, true);
-        };
-
-        const defaultStyle = customClassName
-            ? ""
-            : (isLong ? profileInputStyle_long : profileInputStyle);
-
-        const textareaElement = (
-            <textarea
+        return (
+            <AutoResizeTextarea
+                label={label}
                 name={name as string | undefined}
                 value={val}
                 onChange={handleTextareaChange}
-                onBlur={handleTextareaBlur}
-                rows={1}
-                className={`${defaultStyle} ${customClassName}`.trim()}
                 placeholder={placeholder}
+                isLong={isLong}
+                customClassName={customClassName}
+                maxHeight={maxHeight}
             />
         );
-
-        if (label) {
-            return (
-                <div className={profileRowStyle}>
-                    <span className={profileLabelStyle}>{label}</span>
-                    {textareaElement}
-                </div>
-            );
-        }
-
-        return textareaElement;
     };
+
 
     useEffect(() => {
         const adjustHeights = () => {
@@ -450,12 +411,12 @@ function CreateWorkForm() {
                                 />
                             </div>
 
-                            <HierarchicalEntryList
+                            <HierarchicalSectionList
                                 items={detailsList}
                                 sectionController={detailsSection}
                             />
 
-                            <WorkHierarchicalEditModal
+                            <HierarchicalEditModal
                                 section="details"
                                 modalState={detailsSection.modalState}
                                 items={detailsList}
@@ -476,12 +437,12 @@ function CreateWorkForm() {
                                 />
                             </div>
 
-                            <HierarchicalEntryList
+                            <HierarchicalSectionList
                                 items={glossaryList}
                                 sectionController={glossarySection}
                             />
 
-                            <WorkHierarchicalEditModal
+                            <HierarchicalEditModal
                                 section="glossary"
                                 modalState={glossarySection.modalState}
                                 items={glossaryList}

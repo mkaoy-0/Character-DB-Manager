@@ -1,5 +1,11 @@
 // src/app/characters/config/charaFields.ts
 
+import type { HierarchicalEntry } from "@/app/types/dataTypes";
+import { normalizeDetailsList } from "@/app/utils/hierarchicalUtils";
+
+export type { HierarchicalEntry };
+export { normalizeDetailsList };
+
 export type FieldKind = "text" | "boolean" | "number" | "delimitedList";
 
 /**
@@ -55,7 +61,6 @@ export const CHARA_FIELD_CONFIGS = {
     first_person: { kind: "text", defaultValue: "" },
     second_person: { kind: "text", defaultValue: "" },
     introduction: { kind: "text", defaultValue: "" },
-    details: { kind: "text", defaultValue: "" },
     theme_color: { kind: "text", defaultValue: "" },
     theme_category: { kind: "text", defaultValue: "" },
     image_url_fullbody: { kind: "text", defaultValue: "" },

@@ -1,14 +1,20 @@
+// src/app/characters/components/RealNameEditor.tsx
+
 'use client';
 
 import React, { useState } from 'react';
-import { profileRowStyle, profileLabelStyle, profileInputStyle } from "@/app/components/StyleDesign"
+import {
+    AutoResizeTextarea,
+    profileRowStyle,
+    profileLabelStyle,
+    profileInputStyle,
+} from "@/app/components/StyleDesign";
 
 interface RealNameEditorProps {
     initialRealName: string;
     initialRealNameKana: string;
     onRealNameChange: (realName: string) => void;
     onRealNameKanaChange: (realNameKana: string) => void;
-    autoResizeRef?: any;
     label?: string; // 項目のラベル（デフォルトは「本名」）
 }
 
@@ -17,11 +23,10 @@ export default function RealNameEditor({
     initialRealNameKana,
     onRealNameChange,
     onRealNameKanaChange,
-    autoResizeRef,
     label = "本名",
 }: RealNameEditorProps) {
-    const hasSpace = (str: string) => Boolean(str && (str.includes('　') || str.includes(' ')));
-    const splitName = (str: string) => (str ? str.split(/[ 　]+/) : ['', '']);
+    const hasSpace = (str: string) => Boolean(str && (str.includes(' ') || str.includes(' ')));
+    const splitName = (str: string) => (str ? str.split(/[  ]+/) : ['', '']);
 
     const [isJapaneseName, setIsJapaneseName] = useState(() => hasSpace(initialRealName));
 
@@ -37,10 +42,10 @@ export default function RealNameEditor({
     const [singleKana, setSingleKana] = useState(initialRealNameKana || '');
 
     const buildName = (jpn: boolean, f: string, g: string, s: string) => {
-        return jpn ? (g.trim() ? `${f.trim()}　${g.trim()}` : f.trim()) : s;
+        return jpn ? (g.trim() ? `${f.trim()} ${g.trim()}` : f.trim()) : s;
     };
 
-    const handleResizeChange = (
+    const handleValueChange = (
         e: React.ChangeEvent<HTMLTextAreaElement>,
         setter: (val: string) => void,
         callback: (val: string) => void
@@ -48,9 +53,6 @@ export default function RealNameEditor({
         const val = e.target.value;
         setter(val);
         callback(val);
-
-        e.target.style.height = 'auto';
-        e.target.style.height = `${e.target.scrollHeight}px`;
     };
 
     const handleToggle = () => {
@@ -100,31 +102,25 @@ export default function RealNameEditor({
 
                 {isJapaneseName ? (
                     <div className="grid grid-cols-2 gap-2 mt-2">
-                        <textarea
+                        <AutoResizeTextarea
                             value={familyName}
-                            onChange={(e) => handleResizeChange(e, setFamilyName, (val) => onRealNameChange(buildName(true, val, givenName, '')))}
-                            rows={1}
-                            className={`${profileInputStyle} overflow-hidden resize-none`}
+                            onChange={(e) => handleValueChange(e, setFamilyName, (val) => onRealNameChange(buildName(true, val, givenName, '')))}
+                            customClassName={`${profileInputStyle} overflow-hidden resize-none`}
                             placeholder="姓"
-                            ref={autoResizeRef}
                         />
-                        <textarea
+                        <AutoResizeTextarea
                             value={givenName}
-                            onChange={(e) => handleResizeChange(e, setGivenName, (val) => onRealNameChange(buildName(true, familyName, val, '')))}
-                            rows={1}
-                            className={`${profileInputStyle} overflow-hidden resize-none`}
+                            onChange={(e) => handleValueChange(e, setGivenName, (val) => onRealNameChange(buildName(true, familyName, val, '')))}
+                            customClassName={`${profileInputStyle} overflow-hidden resize-none`}
                             placeholder="名"
-                            ref={autoResizeRef}
                         />
                     </div>
                 ) : (
-                    <textarea
+                    <AutoResizeTextarea
                         value={singleName}
-                        onChange={(e) => handleResizeChange(e, setSingleName, onRealNameChange)}
-                        rows={1}
-                        className={`${profileInputStyle} mt-2 overflow-hidden resize-none`}
+                        onChange={(e) => handleValueChange(e, setSingleName, onRealNameChange)}
+                        customClassName={`${profileInputStyle} mt-2 overflow-hidden resize-none`}
                         placeholder={`${label}を入力`}
-                        ref={autoResizeRef}
                     />
                 )}
             </div>
@@ -134,31 +130,25 @@ export default function RealNameEditor({
                 <span className={profileLabelStyle}>ふりがな</span>
                 {isJapaneseName ? (
                     <div className="grid grid-cols-2 gap-2 mt-2">
-                        <textarea
+                        <AutoResizeTextarea
                             value={familyNameKana}
-                            onChange={(e) => handleResizeChange(e, setFamilyNameKana, (val) => onRealNameKanaChange(buildName(true, val, givenNameKana, '')))}
-                            rows={1}
-                            className={`${profileInputStyle} text-xs text-gray-500 overflow-hidden resize-none`}
+                            onChange={(e) => handleValueChange(e, setFamilyNameKana, (val) => onRealNameKanaChange(buildName(true, val, givenNameKana, '')))}
+                            customClassName={`${profileInputStyle} text-xs text-gray-500 overflow-hidden resize-none`}
                             placeholder="せい"
-                            ref={autoResizeRef}
                         />
-                        <textarea
+                        <AutoResizeTextarea
                             value={givenNameKana}
-                            onChange={(e) => handleResizeChange(e, setGivenNameKana, (val) => onRealNameKanaChange(buildName(true, familyNameKana, val, '')))}
-                            rows={1}
-                            className={`${profileInputStyle} text-xs text-gray-500 overflow-hidden resize-none`}
+                            onChange={(e) => handleValueChange(e, setGivenNameKana, (val) => onRealNameKanaChange(buildName(true, familyNameKana, val, '')))}
+                            customClassName={`${profileInputStyle} text-xs text-gray-500 overflow-hidden resize-none`}
                             placeholder="めい"
-                            ref={autoResizeRef}
                         />
                     </div>
                 ) : (
-                    <textarea
+                    <AutoResizeTextarea
                         value={singleKana}
-                        onChange={(e) => handleResizeChange(e, setSingleKana, onRealNameKanaChange)}
-                        rows={1}
-                        className={`${profileInputStyle} text-xs text-gray-500 mt-2 overflow-hidden resize-none`}
+                        onChange={(e) => handleValueChange(e, setSingleKana, onRealNameKanaChange)}
+                        customClassName={`${profileInputStyle} text-xs text-gray-500 mt-2 overflow-hidden resize-none`}
                         placeholder="ふりがなを入力"
-                        ref={autoResizeRef}
                     />
                 )}
             </div>

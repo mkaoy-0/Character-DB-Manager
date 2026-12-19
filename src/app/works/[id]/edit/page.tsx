@@ -9,9 +9,9 @@ import LogoUploader from "../../components/LogoUploader";
 import ImageGallery from "@/app/components/ImageGallery";
 import WorkCharacterSection from "../../components/WorkCharacterSection";
 
-import HierarchicalEntryList, { HierarchicalAddButton } from "../../components/HierarchicalEntryList"
-import WorkHierarchicalEditModal from "../../components/WorkHierarchicalEditModal";
-import { useHierarchicalSectionModal } from "../../hooks/useHierarchicalSectionModal";
+import HierarchicalSectionList, { HierarchicalAddButton } from "../../../components/HierarchicalSectionList"
+import HierarchicalEditModal from "../../../components/HierarchicalEditModal";
+import { useHierarchicalSectionModal } from "../../../hooks/useHierarchicalSectionModal";
 
 import LoadingScreen from "@/app/components/LoadingScreen";
 import {
@@ -435,12 +435,12 @@ function CreateWorkForm() {
                                 />
                             </div>
 
-                            <HierarchicalEntryList
+                            <HierarchicalSectionList
                                 items={detailsList}
                                 sectionController={detailsSection}
                             />
 
-                            <WorkHierarchicalEditModal
+                            <HierarchicalEditModal
                                 section="details"
                                 modalState={detailsSection.modalState}
                                 items={detailsList}
@@ -463,12 +463,12 @@ function CreateWorkForm() {
                                 />
                             </div>
 
-                            <HierarchicalEntryList
+                            <HierarchicalSectionList
                                 items={glossaryList}
                                 sectionController={glossarySection}
                             />
 
-                            <WorkHierarchicalEditModal
+                            <HierarchicalEditModal
                                 section="glossary"
                                 modalState={glossarySection.modalState}
                                 items={glossaryList}

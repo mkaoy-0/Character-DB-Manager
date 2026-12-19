@@ -14,6 +14,7 @@ import {
     CHARA_FIELD_CONFIGS,
     CharaFieldKey,
     CharaFormFieldValues,
+    HierarchicalEntry,
     createInitialCharaFieldValues,
     formFieldValuesToPayloadFields,
 } from "@/app/characters/config/charaFields";
@@ -70,6 +71,7 @@ export function useCharaForm(charaId: string | null, initialImageUrls: string[] 
     );
 
     // 配列・JSONB など CHARA_FIELD_CONFIGS 外で管理するState
+    const [detailsList, setDetailsList] = useState<HierarchicalEntry[]>([]);
     const [image_urls, setImage_urls] = useState<string[]>([]);
     const [created_at, setCreated_at] = useState<string>();
     const [updated_at, setUpdated_at] = useState<string>();
@@ -139,6 +141,20 @@ export function useCharaForm(charaId: string | null, initialImageUrls: string[] 
             ...prev,
             [key]: value,
         }));
+    };
+
+    // JSONB: detailsList（階層構造）
+    const handleSaveDetailsEntry = (nextEntry: HierarchicalEntry, targetIndex?: number) => {
+        setDetailsList((prev) => {
+            if (typeof targetIndex === 'number') {
+                return prev.map((item, idx) => (idx === targetIndex ? nextEntry : item));
+            }
+            return [...prev, nextEntry];
+        });
+    };
+
+    const handleDeleteDetailsEntry = (index: number) => {
+        setDetailsList((prev) => prev.filter((_, idx) => idx !== index));
     };
 
     // JSONB: customFields
@@ -226,6 +242,7 @@ export function useCharaForm(charaId: string | null, initialImageUrls: string[] 
 
         const payload = {
             ...convertedFields,
+            details: detailsList,
             image_urls: image_urls,
             custom_fields: customObj,
             relationships: relationships,
@@ -254,8 +271,8 @@ export function useCharaForm(charaId: string | null, initialImageUrls: string[] 
 
             const currentImageUrls: string[] = [
                 ...(Array.isArray(image_urls) ? image_urls : []),
-                ...(typeof convertedFields.logo === 'string' && convertedFields.logo.length > 0 
-                    ? [convertedFields.logo] 
+                ...(typeof convertedFields.image_url_fullbody === 'string' && convertedFields.image_url_fullbody.length > 0
+                    ? [convertedFields.image_url_fullbody]
                     : []),
             ];
 
@@ -282,6 +299,8 @@ export function useCharaForm(charaId: string | null, initialImageUrls: string[] 
     return {
         fieldValues,
         setFieldValues,
+        detailsList,
+        setDetailsList,
         image_urls,
         setImage_urls,
         created_at,
@@ -295,6 +314,8 @@ export function useCharaForm(charaId: string | null, initialImageUrls: string[] 
         handleChange,
         handleToggleChange,
         handleFieldValueChange,
+        handleSaveDetailsEntry,
+        handleDeleteDetailsEntry,
         handleAddCustomField,
         handleCustomFieldChange,
         handleRemoveCustomField,

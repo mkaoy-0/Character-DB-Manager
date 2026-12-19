@@ -1,4 +1,4 @@
-// src/app/works/hooks/useHierarchicalSectionModal.ts
+// src/app/hooks/useHierarchicalSectionModal.ts
 'use client';
 
 import { useState } from 'react';
@@ -9,13 +9,13 @@ export type HierarchicalModalState =
     | { mode: 'edit'; index: number }
     | null;
 
-type SectionKey = 'glossary' | 'details';
+export type HierarchicalSectionKey = 'glossary' | 'details';
 
 type UseHierarchicalSectionModalParams = {
-    section: SectionKey;
+    section: HierarchicalSectionKey;
     items: HierarchicalEntry[];
-    onSaveEntry: (section: SectionKey, nextEntry: HierarchicalEntry, targetIndex?: number) => void;
-    onDeleteEntry: (section: SectionKey, index: number) => void;
+    onSaveEntry: (section: HierarchicalSectionKey, nextEntry: HierarchicalEntry, targetIndex?: number) => void;
+    onDeleteEntry: (section: HierarchicalSectionKey, index: number) => void;
 };
 
 // 階層セクション（glossary / details）のモーダル状態・保存・削除確認をまとめるフック
@@ -25,10 +25,7 @@ export function useHierarchicalSectionModal({
     onSaveEntry,
     onDeleteEntry,
 }: UseHierarchicalSectionModalParams) {
-    // モーダル開閉状態（glossary / details 共通）
     const [modalState, setModalState] = useState<HierarchicalModalState>(null);
-
-    // 削除確認モーダル用 state
     const [deletingIndex, setDeletingIndex] = useState<number | null>(null);
 
     const deletingItem =
@@ -46,12 +43,10 @@ export function useHierarchicalSectionModal({
         setModalState(null);
     };
 
-    // モーダル保存時のハンドラ
     const handleSave = (nextEntry: HierarchicalEntry, targetIndex?: number) => {
         onSaveEntry(section, nextEntry, targetIndex);
     };
 
-    // 削除確定時のハンドラ
     const handleConfirmDelete = () => {
         if (deletingIndex === null) return;
         onDeleteEntry(section, deletingIndex);

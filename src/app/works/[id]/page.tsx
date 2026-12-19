@@ -13,7 +13,7 @@ import { squareDecoration, profilePStyle, headingStyle, AccordionSection, BASE_C
 import WorkCharacterSection from "@/app/works/components/WorkCharacterSection";
 import ImageGallery from "@/app/components/ImageGallery";
 import LogoUploader from "@/app/works/components/LogoUploader";
-import HierarchicalAccordion, { hasValidHierarchicalList } from "@/app/works/components/HierarchicalAccordion";
+import HierarchicalAccordion, { hasValidHierarchicalList } from "@/app/components/HierarchicalAccordion";
 import { formatReleaseDate } from '@/app/works/utils/releaseDateUtils';
 import { formatDateTime } from "@/app/utils/dateUtils";
 import FloatingActionBar, {

@@ -1,33 +1,44 @@
-// src/app/works/components/HierarchicalEntryList.tsx
+// src/app/components/HierarchicalSectionList.tsx
 'use client';
 
+import React from 'react';
 import ConfirmModal from '@/app/components/ConfirmModal';
+import { BASE_COLOR } from '@/app/components/StyleDesign';
 import type { HierarchicalEntry } from '@/app/types/dataTypes';
-import type { useHierarchicalSectionModal } from '@/app/works/hooks/useHierarchicalSectionModal';
+import type { useHierarchicalSectionModal } from '@/app/hooks/useHierarchicalSectionModal';
 
 type HierarchicalSectionController = ReturnType<typeof useHierarchicalSectionModal>;
 
 type HierarchicalAddButtonProps = {
     label: string;
     onClick: () => void;
+    style?: React.CSSProperties;
 };
 
 export function HierarchicalAddButton({
     label,
     onClick,
+    style,
 }: HierarchicalAddButtonProps) {
+    const resolvedStyle: React.CSSProperties = {
+        backgroundColor: BASE_COLOR.bgColor,
+        color: BASE_COLOR.textColor,
+        ...style,
+    };
+
     return (
         <button
             type="button"
             onClick={onClick}
-            className="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white transition-colors hover:opacity-90 shadow-sm cursor-pointer"
+            style={resolvedStyle}
+            className="px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:opacity-90 shadow-sm cursor-pointer"
         >
             {label}
         </button>
     );
 }
 
-type HierarchicalEntryListProps = {
+type HierarchicalSectionListProps = {
     items: HierarchicalEntry[];
     sectionController: HierarchicalSectionController;
     emptyText?: string;
@@ -37,7 +48,7 @@ type HierarchicalEntryListProps = {
     deleteTargetFallback?: string;
 };
 
-export default function HierarchicalEntryList({
+export default function HierarchicalSectionList({
     items,
     sectionController,
     emptyText = '項目が登録されていません',
@@ -45,7 +56,7 @@ export default function HierarchicalEntryList({
     deleteAriaLabel = '項目を削除',
     deleteConfirmTitle = '項目の削除',
     deleteTargetFallback = 'この項目',
-}: HierarchicalEntryListProps) {
+}: HierarchicalSectionListProps) {
     return (
         <>
             <div className="mt-4 flex flex-col gap-2 max-w-4xl">

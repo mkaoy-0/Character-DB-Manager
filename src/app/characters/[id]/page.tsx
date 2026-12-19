@@ -27,6 +27,7 @@ import WorkTagPicker from "@/app/characters/components/WorkTagPicker";
 import ImageGallery from "@/app/components/ImageGallery";
 import FullbodyUploader from "@/app/characters/components/FullbodyUploader";
 import RelationshipList from "@/app/characters/components/RelationshipList";
+import HierarchicalAccordion from "@/app/components/HierarchicalAccordion";
 import ColorPicker from "@/app/characters/components/ColorPicker";
 import { currentBgThemeColor, currentActionThemeColor } from "@/app/types/colorMap";
 import { getContrastTextColor } from "@/app/characters/components/ColorPicker";
@@ -39,7 +40,7 @@ import FloatingActionBar, {
 import { RenderGenderDisplay } from "../components/RenderGenderDisplay";
 import { formatAgeSuffix } from "../utils/ageUtils";
 import { useAuth } from "@/hooks/useAuth";
-import { getPageVisibility, getSectionVisibility, hasNonEmptyText } from "@/app/utils/visibilityUtils";
+import { getPageVisibility, getSectionVisibility, hasNonEmptyText, hasItems } from "@/app/utils/visibilityUtils";
 import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlockScreen";
 import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 
@@ -60,6 +61,7 @@ function ShowCharaFormMethod() {
         updated_at,
         customFields,
         relationships,
+        detailsList,
         allCharasIdNameImg,
         allWorks,
         selectedWorkIds,
@@ -155,9 +157,8 @@ function ShowCharaFormMethod() {
     // ==============================
     // 公開非公開
     // ==============================
-    // 1. テキスト系セクション
     const detailsVis = getSectionVisibility(
-        hasNonEmptyText(fieldValues.details),
+        hasItems(detailsList),
         fieldValues.show_details,
         isAdmin
     );
@@ -168,7 +169,7 @@ function ShowCharaFormMethod() {
         isAdmin
     );
 
-    // 2. サンプルボイス（行配列への整形だけ先にやる）
+    // サンプルボイス（行配列への整形だけ先にやる）
     const voiceLines = (
         Array.isArray(fieldValues.sample_voices)
             ? fieldValues.sample_voices
@@ -470,15 +471,15 @@ function ShowCharaFormMethod() {
 
                     {/* 詳細（中身が空のときは見出しごと非表示。非表示設定でも isAdmin なら表示） */}
                     {detailsVis.isVisible && (
-                        <AccordionSection
-                            title="詳細"
-                            headingColor={themeActionBgColor}
-                            isHiddenForPublic={detailsVis.isHiddenForPublic}
-                        >
-                            <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                                {fieldValues.details}
-                            </p>
-                        </AccordionSection>
+                        <div className="mt-8">
+                            {headingStyle(
+                                '詳細',
+                                undefined,
+                                { backgroundColor: themeActionBgColor },
+                                { isHiddenForPublic: detailsVis.isHiddenForPublic }
+                            )}
+                            <HierarchicalAccordion hierarchicalList={detailsList} />
+                        </div>
                     )}
 
                     {/* 人間関係 */}

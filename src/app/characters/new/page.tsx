@@ -10,6 +10,11 @@ import * as characterService from "@/app/services/characterService";
 import { useUnsavedChanges } from "@/app/hooks/useUnsavedChanges";
 import { useShortcutSave } from "@/app/hooks/useShortcutSave";
 import { RelationshipSet, CharaIdNameImg } from "@/app/types/dataTypes";
+import { useHierarchicalSectionModal } from '@/app/hooks/useHierarchicalSectionModal';
+import HierarchicalSectionList, {
+    HierarchicalAddButton,
+} from '@/app/components/HierarchicalSectionList';
+import HierarchicalEditModal from '@/app/components/HierarchicalEditModal';
 
 import FullbodyUploader from "@/app/characters/components/FullbodyUploader";
 import ImageUploader from "@/app/components/ImageGallery";
@@ -28,9 +33,8 @@ import {
     profileRowStyle,
     profileLabelStyle,
     profileInputStyle,
-    profileInputStyle_long,
+    AutoResizeTextarea,
     BUTTON_STYLE,
-    BASE_COLOR,
 } from "@/app/components/StyleDesign"
 import { currentBgThemeColor, currentActionThemeColor } from "@/app/types/colorMap";
 import FloatingActionBar, {
@@ -61,11 +65,14 @@ function CreateCharaForm() {
         setCustomFields,
         relationships,
         setRelationships,
+        detailsList,
         handleChange,
         handleFieldValueChange, // ← setTheme_color の代わりに受け取る
         handleAddCustomField,
         handleCustomFieldChange,
         handleRemoveCustomField,
+        handleSaveDetailsEntry,
+        handleDeleteDetailsEntry,
         handleToggleChange,
         handleSubmit,
         GENDER_OPTIONS,
@@ -146,19 +153,7 @@ function CreateCharaForm() {
     // ==============================
     // 保存前にページ移動したときに保存か破棄か確認する用
     // ==============================
-    const [isDirty, setIsDirty] = useState(false);
-    const mountCountRef = useRef(0);
     const isLeavingRef = useRef(false);
-
-    useEffect(() => {
-        // 初回マウント＋初期空行クリアの反映をスキップ
-        if (mountCountRef.current < 2) {
-            mountCountRef.current += 1;
-            return;
-        }
-        if (isLeavingRef.current) return;
-        setIsDirty(true);
-    }, [fieldValues, fieldValues.likes, fieldValues.dislikes, fieldValues.skills, image_urls, customFields, relationships, selectedWorkIds, fieldValues.theme_color]);
 
     const executeSave = async (): Promise<string | undefined> => {
         const syntheticEvent = { preventDefault: () => { } } as React.FormEvent<HTMLFormElement>;
@@ -166,7 +161,6 @@ function CreateCharaForm() {
         if (savedId) {
             setCreatedCharaId(savedId);
         }
-        setIsDirty(false);
         return savedId;
     };
 
@@ -178,7 +172,7 @@ function CreateCharaForm() {
         handleCancelLeave,
         bypassUnsavedGuard,
     } = useUnsavedChanges({
-        isDirty,
+        isDirty: true,
         destinationUrl: createdCharaId ? `/characters/${createdCharaId}` : "/characters",
         onSave: async () => {
             await executeSave();
@@ -201,7 +195,6 @@ function CreateCharaForm() {
             isLeavingRef.current = true;
             const savedId = await handleSubmit(e, selectedWorkIds, setIsSaving);
             bypassUnsavedGuard();
-            setIsDirty(false);
             if (savedId) {
                 router.push(`/characters/${savedId}`);
             } else {
@@ -250,43 +243,20 @@ function CreateCharaForm() {
     });
 
     // ==============================
-    // テキストエリア自動リサイズ処理
+    // 詳細項目削除
     // ==============================
-    const autoResizeRef = (el: HTMLTextAreaElement | null) => {
-        if (el) {
-            el.style.height = 'auto';
-            el.style.height = `${el.scrollHeight}px`;
-        }
-    };
+    const detailsSection = useHierarchicalSectionModal({
+        section: 'details',
+        items: detailsList,
+        onSaveEntry: (_section, nextEntry, targetIndex) =>
+            handleSaveDetailsEntry(nextEntry, targetIndex),
+        onDeleteEntry: (_section, index) =>
+            handleDeleteDetailsEntry(index),
+    });
 
-    const syncHeight = (el: HTMLTextAreaElement | null, allowShrink: boolean) => {
-        if (!el) return;
-
-        if (allowShrink) {
-            el.style.height = 'auto';
-            el.style.height = `${el.scrollHeight}px`;
-            return;
-        }
-
-        // 編集中は「今より高くなるとき」だけ広げる（縮ませない）
-        const currentHeight = el.getBoundingClientRect().height;
-        if (el.scrollHeight > currentHeight) {
-            el.style.height = `${el.scrollHeight}px`;
-        }
-    };
-
-    const handleInputResize = (
-        e: React.ChangeEvent<HTMLTextAreaElement>,
-        type?: 'likes' | 'dislikes' | 'skills'
-    ) => {
-        if (!type) {
-            handleChange(e);
-        } else {
-            handleFieldValueChange(type, e.target.value);
-        }
-        syncHeight(e.target, false);
-    };
-
+    // ==============================
+    // テキストエリア描画
+    // ==============================
     const renderTextArea = ({
         label,
         name,
@@ -294,7 +264,8 @@ function CreateCharaForm() {
         onChange,
         placeholder,
         isLong = false,
-        customClassName = ""
+        customClassName = "",
+        maxHeight,
     }: {
         label?: string;
         name?: keyof typeof fieldValues;
@@ -303,49 +274,30 @@ function CreateCharaForm() {
         placeholder: string;
         isLong?: boolean;
         customClassName?: string;
+        maxHeight?: number | string;
     }) => {
-        const val = name ? (fieldValues[name] as string) : (value ?? "");
+        const val = name ? String(fieldValues[name] ?? "") : (value ?? "");
 
         const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
             if (name) {
-                handleInputResize(e);
+                handleChange(e as unknown as React.ChangeEvent<HTMLInputElement>);
             } else if (onChange) {
                 onChange(e);
             }
-            syncHeight(e.target, false);
         };
 
-        const handleTextareaBlur = (e: React.FocusEvent<HTMLTextAreaElement>) => {
-            // 入力が終わってフォーカスが外れたときに、必要な高さへスッキリ合わせる
-            syncHeight(e.target, true);
-        };
-
-        const defaultStyle = customClassName
-            ? ""
-            : (isLong ? profileInputStyle_long : profileInputStyle);
-
-        const textareaElement = (
-            <textarea
-                name={name}
+        return (
+            <AutoResizeTextarea
+                label={label}
+                name={name as string | undefined}
                 value={val}
                 onChange={handleTextareaChange}
-                onBlur={handleTextareaBlur}
-                rows={1}
-                className={`${defaultStyle} ${customClassName}`.trim()}
                 placeholder={placeholder}
+                isLong={isLong}
+                customClassName={customClassName}
+                maxHeight={maxHeight}
             />
         );
-
-        if (label) {
-            return (
-                <div className={profileRowStyle}>
-                    <span className={profileLabelStyle}>{label}</span>
-                    {textareaElement}
-                </div>
-            );
-        }
-
-        return textareaElement;
     };
 
     useEffect(() => {
@@ -548,7 +500,6 @@ function CreateCharaForm() {
                                                     target: { name: 'kana', value: Kana }
                                                 } as unknown as React.ChangeEvent<HTMLInputElement>);
                                             }}
-                                            autoResizeRef={autoResizeRef}
                                             label="表示名"
                                         />
 
@@ -565,7 +516,6 @@ function CreateCharaForm() {
                                                     target: { name: 'real_name_kana', value: realNameKana }
                                                 } as unknown as React.ChangeEvent<HTMLInputElement>);
                                             }}
-                                            autoResizeRef={autoResizeRef}
                                         />
 
                                         <div className={profileRowStyle}>
@@ -600,20 +550,15 @@ function CreateCharaForm() {
                                                 </div>
 
                                                 {(genderCategory === 'その他' || genderCategory === '不明') && (
-                                                    <textarea
+                                                    <AutoResizeTextarea
                                                         name="gender_detail"
                                                         value={genderDetail}
-                                                        onChange={(e) => {
-                                                            handleGenderDetailChange(e);
-                                                            e.target.style.height = 'auto';
-                                                            e.target.style.height = `${e.target.scrollHeight}px`;
-                                                        }}
-                                                        rows={1}
-                                                        className={`${profileInputStyle} text-xs`}
+                                                        onChange={handleGenderDetailChange}
+                                                        customClassName={`${profileInputStyle} text-xs`}
                                                         placeholder="詳細を入力"
-                                                        ref={autoResizeRef}
                                                     />
                                                 )}
+
                                             </div>
                                         </div>
 
@@ -673,9 +618,24 @@ function CreateCharaForm() {
                                     <div className={profileBlockStyle}>
                                         {renderTextArea({ label: '一人称', name: 'first_person', placeholder: '一人称を入力' })}
                                         {renderTextArea({ label: '二人称', name: 'second_person', placeholder: '二人称を入力' })}
-                                        {renderTextArea({ label: '好きなもの', value: fieldValues.likes, onChange: (e) => handleInputResize(e, 'likes'), placeholder: '好きなものを入力（"、"区切り）' })}
-                                        {renderTextArea({ label: '嫌いなもの', value: fieldValues.dislikes, onChange: (e) => handleInputResize(e, 'dislikes'), placeholder: '嫌いなものを入力（"、"区切り）' })}
-                                        {renderTextArea({ label: '特技', value: fieldValues.skills, onChange: (e) => handleInputResize(e, 'skills'), placeholder: '特技を入力（"、"区切り）' })}
+                                        {renderTextArea({
+                                            label: '好きなもの',
+                                            value: fieldValues.likes,
+                                            onChange: (e) => handleFieldValueChange('likes', e.target.value),
+                                            placeholder: '好きなものを入力（"、"区切り）',
+                                        })}
+                                        {renderTextArea({
+                                            label: '嫌いなもの',
+                                            value: fieldValues.dislikes,
+                                            onChange: (e) => handleFieldValueChange('dislikes', e.target.value),
+                                            placeholder: '嫌いなものを入力（"、"区切り）',
+                                        })}
+                                        {renderTextArea({
+                                            label: '特技',
+                                            value: fieldValues.skills,
+                                            onChange: (e) => handleFieldValueChange('skills', e.target.value),
+                                            placeholder: '特技を入力（"、"区切り）',
+                                        })}
 
                                         <div className={profileRowStyle}>
                                             <span className={profileLabelStyle}>色</span>
@@ -698,22 +658,47 @@ function CreateCharaForm() {
 
                         {/* 詳細 */}
                         <div className="mt-8">
-                            <div className="flex flex-wrap items-center gap-2">
-                                {headingStyle('詳細', undefined, {
-                                    backgroundColor: themeActionBgColor
-                                })}
-                                {renderDisplaySwitch({
-                                    name: "show_details",
-                                    checked: fieldValues.show_details,
-                                    onChange: handleToggleChange,
-                                    activeBgColor: themeActionBgColor,
-                                    activeTextColor: themeActionTextColor,
-                                })}
+                            <div className="flex flex-wrap items-center gap-6 mb-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {headingStyle('詳細', undefined, {
+                                        backgroundColor: themeActionBgColor,
+                                    })}
+                                    {renderDisplaySwitch({
+                                        name: "show_details",
+                                        checked: fieldValues.show_details,
+                                        onChange: handleToggleChange,
+                                        activeBgColor: themeActionBgColor,
+                                        activeTextColor: themeActionTextColor,
+                                    })}
+                                </div>
+                                <HierarchicalAddButton
+                                    label="+ 詳細を追加"
+                                    onClick={detailsSection.openCreate}
+                                    style={{
+                                        backgroundColor: themeActionBgColor,
+                                        color: themeActionTextColor,
+                                    }}
+                                />
                             </div>
-                            <div className="mt-4 ml-2">
-                                {renderTextArea({ name: 'details', placeholder: '詳細を入力', isLong: true })}
-                            </div>
+
+                            <HierarchicalSectionList
+                                items={detailsList}
+                                sectionController={detailsSection}
+                            />
+
+                            <HierarchicalEditModal
+                                section="details"
+                                modalState={detailsSection.modalState}
+                                items={detailsList}
+                                onSave={detailsSection.handleSave}
+                                onClose={detailsSection.closeModal}
+                                saveButtonStyle={{
+                                    backgroundColor: themeActionBgColor,
+                                    color: themeActionTextColor,
+                                }}
+                            />
                         </div>
+
 
                         {/* 人間関係 */}
                         <div className="mt-8">

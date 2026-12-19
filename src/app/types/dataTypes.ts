@@ -39,7 +39,7 @@ export type CharacterWritePayload = {
     second_person: string;
     introduction: string;
     image_url_fullbody: string;
-    details: string;
+    details: HierarchicalEntry[];
     likes: string[];
     dislikes: string[];
     skills: string[];
@@ -71,7 +71,7 @@ export type Character = {
     second_person?: string | null;
     introduction?: string | null;
     image_url_fullbody?: string | null;
-    details?: string | null;
+    details?: HierarchicalEntry[] | string | null;
     likes?: string[] | null;
     dislikes?: string[] | null;
     skills?: string[] | null;
