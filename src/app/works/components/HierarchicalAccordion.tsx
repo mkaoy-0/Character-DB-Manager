@@ -1,4 +1,4 @@
-// src/app/works/components/GlossaryAccordion.tsx
+// src/app/works/components/HierarchicalAccordion.tsx
 
 'use client';
 
@@ -6,14 +6,14 @@ import NestedAccordion, {
     NestedAccordionItem,
 } from "@/app/components/NestedAccordion";
 import { profileLabelStyle, profilePStyle } from "@/app/components/StyleDesign";
-import { GlossaryItem } from "@/app/types/dataTypes";
+import { HierarchicalEntry } from "@/app/types/dataTypes";
 
-type GlossaryAccordionProps = {
-    glossaryList: GlossaryItem[];
+type HierarchicalAccordionProps = {
+    hierarchicalList: HierarchicalEntry[];
 };
 
-export default function GlossaryAccordion({ glossaryList }: GlossaryAccordionProps) {
-    const items: NestedAccordionItem[] = glossaryList.map((item, parentIndex) => ({
+export default function HierarchicalAccordion({ hierarchicalList }: HierarchicalAccordionProps) {
+    const items: NestedAccordionItem[] = hierarchicalList.map((item, parentIndex) => ({
         id: `glossary-${parentIndex}`,
         title: item.term,
         description: item.description,
@@ -38,8 +38,8 @@ export default function GlossaryAccordion({ glossaryList }: GlossaryAccordionPro
     );
 }
 
-export function hasValidGlossaryList(glossaryList: GlossaryItem[]): boolean {
-    return glossaryList.some((item) => {
+export function hasValidHierarchicalList(hierarchicalList: HierarchicalEntry[]): boolean {
+    return hierarchicalList.some((item) => {
         const hasParent =
             item.term.trim() !== "" || item.description.trim() !== "";
         const hasChild = (item.children ?? []).some(

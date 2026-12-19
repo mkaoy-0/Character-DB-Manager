@@ -23,8 +23,8 @@ import {
     profileInputStyle,
     profileRowStyle,
     profileLabelStyle,
-    BUTTON_STYLE,
     BASE_COLOR,
+    AutoResizeTextarea,
 } from "@/app/components/StyleDesign";
 import FloatingActionBar, {
     FLOATING_ACTION_ICONS,
@@ -189,28 +189,8 @@ function CreateWorkForm() {
     });
 
     // ==============================
-    // テキストエリア自動リサイズ処理
+    // テキストエリア描画
     // ==============================
-    const applyAutoHeight = (el: HTMLTextAreaElement | null, allowShrink: boolean) => {
-        if (!el) return;
-
-        if (allowShrink) {
-            el.style.height = 'auto';
-            el.style.height = `${el.scrollHeight}px`;
-            return;
-        }
-
-        const currentHeight = el.getBoundingClientRect().height;
-        if (el.scrollHeight > currentHeight) {
-            el.style.height = `${el.scrollHeight}px`;
-        }
-    };
-
-    const handleInputResize = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        handleChange(e as unknown as React.ChangeEvent<HTMLInputElement>);
-        applyAutoHeight(e.target, false);
-    };
-
     const renderTextArea = ({
         label,
         name,
@@ -219,6 +199,7 @@ function CreateWorkForm() {
         placeholder,
         isLong = false,
         customClassName = "",
+        maxHeight,
     }: {
         label?: string;
         name?: keyof typeof fieldValues;
@@ -227,48 +208,30 @@ function CreateWorkForm() {
         placeholder: string;
         isLong?: boolean;
         customClassName?: string;
+        maxHeight?: number | string;
     }) => {
         const val = name ? String(fieldValues[name] ?? "") : (value ?? "");
 
         const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
             if (name) {
-                handleInputResize(e);
+                handleChange(e as unknown as React.ChangeEvent<HTMLInputElement>);
             } else if (onChange) {
                 onChange(e);
-                applyAutoHeight(e.target, false);
             }
         };
 
-        const handleTextareaBlur = (e: React.FocusEvent<HTMLTextAreaElement>) => {
-            applyAutoHeight(e.target, true);
-        };
-
-        const defaultStyle = customClassName
-            ? ""
-            : (isLong ? profileInputStyle_long : profileInputStyle);
-
-        const textareaElement = (
-            <textarea
+        return (
+            <AutoResizeTextarea
+                label={label}
                 name={name as string | undefined}
                 value={val}
                 onChange={handleTextareaChange}
-                onBlur={handleTextareaBlur}
-                rows={1}
-                className={`${defaultStyle} ${customClassName}`.trim()}
                 placeholder={placeholder}
+                isLong={isLong}
+                customClassName={customClassName}
+                maxHeight={maxHeight}
             />
         );
-
-        if (label) {
-            return (
-                <div className={profileRowStyle}>
-                    <span className={profileLabelStyle}>{label}</span>
-                    {textareaElement}
-                </div>
-            );
-        }
-
-        return textareaElement;
     };
 
     // 初期表示・用語やキャラ行の増減・画面サイズ変更時に高さを再計算（文字入力のたびには縮めない）
@@ -290,6 +253,7 @@ function CreateWorkForm() {
             window.removeEventListener('resize', adjustHeights);
         };
     }, [isLoading, glossaryList.length, draftCharas.length]);
+
 
     // ==============================
     // 階層セクション（glossary / details）の state・保存・削除確認をフックに集約
@@ -480,8 +444,6 @@ function CreateWorkForm() {
                                 section="details"
                                 modalState={detailsSection.modalState}
                                 items={detailsList}
-                                renderTextArea={renderTextArea}
-                                profilePStyle={profilePStyle}
                                 onSave={detailsSection.handleSave}
                                 onClose={detailsSection.closeModal}
                             />
@@ -510,8 +472,6 @@ function CreateWorkForm() {
                                 section="glossary"
                                 modalState={glossarySection.modalState}
                                 items={glossaryList}
-                                renderTextArea={renderTextArea}
-                                profilePStyle={profilePStyle}
                                 onSave={glossarySection.handleSave}
                                 onClose={glossarySection.closeModal}
                             />

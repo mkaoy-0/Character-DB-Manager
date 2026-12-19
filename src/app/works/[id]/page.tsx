@@ -3,17 +3,17 @@
 
 'use client';
 
-import { useState, Suspense, useMemo, useEffect } from "react";
+import { useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useWorkEdit } from "@/app/works/hooks/useWorkEdit";
 
 import LoadingScreen from "@/app/components/LoadingScreen";
 
-import { squareDecoration, profilePStyle, headingStyle, AccordionSection, BASE_COLOR } from "@/app/components/StyleDesign";
+import { squareDecoration, profilePStyle, headingStyle, AccordionSection, BASE_COLOR, hiddenBadge } from "@/app/components/StyleDesign";
 import WorkCharacterSection from "@/app/works/components/WorkCharacterSection";
 import ImageGallery from "@/app/components/ImageGallery";
 import LogoUploader from "@/app/works/components/LogoUploader";
-import GlossaryAccordion, { hasValidGlossaryList } from "@/app/works/components/GlossaryAccordion";
+import HierarchicalAccordion, { hasValidHierarchicalList } from "@/app/works/components/HierarchicalAccordion";
 import { formatReleaseDate } from '@/app/works/utils/releaseDateUtils';
 import { formatDateTime } from "@/app/utils/dateUtils";
 import FloatingActionBar, {
@@ -22,7 +22,7 @@ import FloatingActionBar, {
     type FloatingActionItem
 } from '@/app/components/FloatingActionBar';
 import { useAuth } from "@/hooks/useAuth";
-import { getPageVisibility, getSectionVisibility, hasNonEmptyText } from "@/app/utils/visibilityUtils";
+import { getPageVisibility, getSectionVisibility, hasNonEmptyText, hasItems } from "@/app/utils/visibilityUtils";
 import PrivateBlockScreen, { PrivateBanner } from "@/app/components/PrivateBlockScreen";
 import { useAuthActionModal } from "@/hooks/useAuthActionModal";
 
@@ -84,6 +84,7 @@ function ShowWorkDetailMethod() {
                 fieldValues,
                 imageUrls: image_urls,
                 glossaryList,
+                detailsList,
                 characterIds,
                 createdAt: created_at,
                 updatedAt: updated_at,
@@ -103,6 +104,7 @@ function ShowWorkDetailMethod() {
                 fieldValues,
                 imageUrls: image_urls,
                 glossaryList,
+                detailsList,
                 characterIds,
                 characters: draftCharas,
                 createdAt: created_at,
@@ -157,13 +159,11 @@ function ShowWorkDetailMethod() {
         isAdmin
     );
 
-    /*/
     const detailsVis = getSectionVisibility(
-        hasNonEmptyText(fieldValues.details),
+        hasItems(detailsList),
         fieldValues.show_details,
         isAdmin
     );
-    /**/
 
     // あらすじは未入力でも枠を出すので第1引数を true にする
     const synopsisText = hasNonEmptyText(fieldValues.synopsis) ? fieldValues.synopsis : "-";
@@ -246,7 +246,7 @@ function ShowWorkDetailMethod() {
     );
 
     // 用語アコーディオン用
-    const hasValidGlossary = hasValidGlossaryList(glossaryList);
+    const hasValidGlossary = hasValidHierarchicalList(glossaryList);
 
     // ===============================
     if (isLoading) {
@@ -308,12 +308,17 @@ function ShowWorkDetailMethod() {
                     {/* ============================== */}
                     {/* 詳細（空なら見出しごと非表示。非表示設定でも isAdmin なら表示） */}
                     {/* ============================== */}
-                    <div className="mt-8">
-                        {headingStyle('詳細', undefined, {
-                            backgroundColor: themeColor
-                        })}
-                        <GlossaryAccordion glossaryList={detailsList} />
-                    </div>
+                    {detailsVis.isVisible && (
+                        <div className="mt-8">
+                            {headingStyle(
+                                '詳細',
+                                undefined,
+                                { backgroundColor: themeColor },
+                                { isHiddenForPublic: detailsVis.isHiddenForPublic }
+                            )}
+                            <HierarchicalAccordion hierarchicalList={detailsList} />
+                        </div>
+                    )}
 
                     {/* ============================== */}
                     {/* 第四セット：Glossary（用語集）（空なら見出しごと非表示） */}
@@ -323,7 +328,7 @@ function ShowWorkDetailMethod() {
                             {headingStyle('用語・設定', undefined, {
                                 backgroundColor: themeColor
                             })}
-                            <GlossaryAccordion glossaryList={glossaryList} />
+                            <HierarchicalAccordion hierarchicalList={glossaryList} />
                         </div>
                     )}
 

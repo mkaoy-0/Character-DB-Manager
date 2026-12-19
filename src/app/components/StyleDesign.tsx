@@ -4,7 +4,7 @@
 // CSS & スタイル定義ファイル
 // ==============================
 import React from 'react';
-import { useState, useEffect, type ReactNode } from 'react';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { getContrastTextColor } from "../characters/components/ColorPicker";
 
 
@@ -22,14 +22,40 @@ export const squareDecoration = (className?: string, style?: React.CSSProperties
 }
 
 // 見出し
-export const headingStyle = (text: string, color?: string, style?: React.CSSProperties) => {
-    return (
-        <div className="flex items-stretch gap-3 m-4 ml-2">
-            {squareDecoration(`w-1.5 ${style ? '' : (color || 'bg-slate-800')}`, style)}
-            <h2 className={`text-lg font-bold ${color ? `text-${color.replace('bg-', '')}` : 'text-slate-800'}`}>{text}</h2>
-        </div>
-    )
+type HeadingStyleOptions = {
+    isHiddenForPublic?: boolean;
+    badgeText?: string;
 };
+
+// 見出し（既存のまま 3 引数で呼べばバッジなし、必要時だけ第 4 引数で非公開バッジを同列配置）
+export const headingStyle = (
+    text: string,
+    color?: string,
+    style?: React.CSSProperties,
+    options?: HeadingStyleOptions
+) => {
+    const showHiddenBadge = Boolean(options?.isHiddenForPublic);
+
+    return (
+        <div
+            className={`flex gap-3 m-4 ml-2 ${showHiddenBadge ? 'items-center flex-wrap' : 'items-stretch'
+                }`}
+        >
+            {squareDecoration(
+                `self-stretch w-1.5 ${style ? '' : (color || 'bg-slate-800')}`,
+                style
+            )}
+            <h2
+                className={`text-lg font-bold ${color ? `text-${color.replace('bg-', '')}` : 'text-slate-800'
+                    }`}
+            >
+                {text}
+            </h2>
+            {showHiddenBadge && hiddenBadge(options?.badgeText)}
+        </div>
+    );
+};
+
 
 // 基本情報の表のスタイル
 export const mainImageStyle = "w-full h-full overflow-hidden";
@@ -41,6 +67,123 @@ export const profilePStyle = "w-full px-1 text-gray-600";
 // テキストエリア
 export const profileInputStyle = "w-full bg-transparent resize-none overflow-hidden focus:outline-none px-2.5 py-1.5 rounded-lg border border-gray-300 focus:border-[var(--theme-color)] focus:ring-2 focus:ring-[var(--theme-color)]/20 leading-tight text-gray-600 [word-break:break-word]";
 export const profileInputStyle_long = "w-full bg-transparent resize-none overflow-hidden focus:outline-none pl-3 py-1 leading-tight text-gray-600 [word-break:break-word] border-l-2 border-gray-300 focus:border-[var(--theme-color)]";
+
+// 自動リサイズテキストエリア（単体要素の高さのみ管理）
+export type AutoResizeTextareaProps = {
+    label?: string;
+    name?: string;
+    value?: string;
+    onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+    onBlur?: (e: React.FocusEvent<HTMLTextAreaElement>) => void;
+    placeholder: string;
+    isLong?: boolean;
+    customClassName?: string;
+    maxHeight?: number | string;
+};
+
+function resolveMaxHeightPx(el: HTMLTextAreaElement, maxHeight?: number | string): number | null {
+    if (maxHeight === undefined) return null;
+    if (typeof maxHeight === 'number') return maxHeight;
+
+    const probe = document.createElement('div');
+    probe.style.position = 'absolute';
+    probe.style.visibility = 'hidden';
+    probe.style.pointerEvents = 'none';
+    probe.style.height = maxHeight;
+    el.parentElement?.appendChild(probe) ?? document.body.appendChild(probe);
+    const px = probe.getBoundingClientRect().height;
+    probe.remove();
+    return Number.isFinite(px) && px > 0 ? px : null;
+}
+
+export function AutoResizeTextarea({
+    label,
+    name,
+    value,
+    onChange,
+    onBlur,
+    placeholder,
+    isLong = false,
+    customClassName = "",
+    maxHeight,
+}: AutoResizeTextareaProps) {
+    const ref = useRef<HTMLTextAreaElement | null>(null);
+
+    const syncHeight = (el: HTMLTextAreaElement | null, allowShrink: boolean) => {
+        if (!el) return;
+
+        const maxHeightPx = resolveMaxHeightPx(el, maxHeight);
+        const currentHeight = el.getBoundingClientRect().height;
+
+        if (allowShrink) {
+            el.style.height = 'auto';
+            const nextHeight = el.scrollHeight;
+            if (maxHeightPx !== null && nextHeight > maxHeightPx) {
+                el.style.height = `${maxHeightPx}px`;
+                el.style.overflowY = 'auto';
+            } else {
+                el.style.height = `${nextHeight}px`;
+                el.style.overflowY = 'hidden';
+            }
+            return;
+        }
+
+        // 編集中は「今より高くなるとき」だけ広げる（縮ませない）
+        const targetHeight = Math.max(el.scrollHeight, currentHeight);
+        if (maxHeightPx !== null && targetHeight > maxHeightPx) {
+            el.style.height = `${maxHeightPx}px`;
+            el.style.overflowY = 'auto';
+        } else if (el.scrollHeight > currentHeight) {
+            el.style.height = `${el.scrollHeight}px`;
+            el.style.overflowY = 'hidden';
+        } else if (maxHeightPx === null) {
+            el.style.overflowY = 'hidden';
+        }
+    };
+
+    useEffect(() => {
+        syncHeight(ref.current, true);
+    }, [value, maxHeight]);
+
+    const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        onChange?.(e);
+        syncHeight(e.target, false);
+    };
+
+    const handleTextareaBlur = (e: React.FocusEvent<HTMLTextAreaElement>) => {
+        // 入力が終わってフォーカスが外れたときに、必要な高さへスッキリ合わせる
+        syncHeight(e.target, true);
+        onBlur?.(e);
+    };
+
+    const defaultStyle = customClassName
+        ? ""
+        : (isLong ? profileInputStyle_long : profileInputStyle);
+
+    const textareaElement = (
+        <textarea
+            ref={ref}
+            name={name}
+            value={value ?? ""}
+            onChange={handleTextareaChange}
+            onBlur={handleTextareaBlur}
+            rows={1}
+            className={`${defaultStyle} ${customClassName}`.trim()}
+            placeholder={placeholder}
+        />
+    );
+
+    if (label) {
+        return (
+            <div className={profileRowStyle}>
+                <span className={profileLabelStyle}>{label}</span>
+                {textareaElement}
+            </div>
+        );
+    }
+
+    return textareaElement;
+}
 
 export const tagStyle = "px-3 py-1 text-slate-700 text-sm rounded-md border-2 border-slate-200";
 
@@ -70,6 +213,21 @@ export const renderTagList = (text: string | undefined, tagClassName: string, em
         </div>
     );
 };
+
+// 非公開設定バッジ（管理者閲覧中の表示用）
+export const hiddenBadge = (
+    text: string = '非公開設定（管理者のみ表示中）',
+    className: string = ''
+) => {
+    return (
+        <span
+            className={`shrink-0 text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 ${className}`.trim()}
+        >
+            {text}
+        </span>
+    );
+};
+
 
 // 長文のアコーディオンセクション
 type AccordionSectionProps = {
@@ -110,14 +268,12 @@ export function AccordionSection({
                 aria-expanded={isOpen}
                 className="w-full flex items-center justify-between gap-3 text-left cursor-pointer select-none"
             >
-                <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                    {headingStyle(title, undefined, {
-                        backgroundColor: headingColor,
-                    })}
-                    {isHiddenForPublic && (
-                        <span className="shrink-0 text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                            非公開設定（管理者のみ表示中）
-                        </span>
+                <div className="min-w-0">
+                    {headingStyle(
+                        title,
+                        undefined,
+                        { backgroundColor: headingColor },
+                        { isHiddenForPublic }
                     )}
                 </div>
 
@@ -138,6 +294,7 @@ export function AccordionSection({
                     </span>
                 )}
             </button>
+
 
             {isOpen && (
                 <div className={contentClassName}>
@@ -197,7 +354,7 @@ export const BUTTON_STYLE = {
     // ×ボタン
     badgeDeleteSolid: `${BASE_BUTTON_STYLE.roundBadge} absolute top-1 right-1 w-5 h-5 bg-red-600 text-white text-[10px] opacity-80 hover:opacity-100 transition-opacity ${BASE_BUTTON_STYLE.disabled}`, // 画像（透明赤背景→赤背景）
     badgeDeleteGhost: `${BASE_BUTTON_STYLE.roundBadge} absolute top-2 right-2 w-6.5 h-6.5 bg-white/90 hover:bg-red-500 hover:text-white text-slate-600 text-xs transition-colors z-10 ${BASE_BUTTON_STYLE.disabled}`, // 関係性、登場キャラ（白背景→赤背景）
-    textDelete: 'text-red-400 hover:text-red-700 font-bold px-2 py-1 transition-colors shrink-0 cursor-pointer ${BASE_BUTTON_STYLE.disabled}', // 項目（赤文字→濃赤文字）
+    textDelete: `text-red-400 hover:text-red-700 font-bold px-2 py-1 transition-colors shrink-0 cursor-pointer ${BASE_BUTTON_STYLE.disabled}`, // 項目（赤文字→濃赤文字）
     iconRemove: `${BASE_BUTTON_STYLE.iconBtn} absolute top-3 right-3 w-7 h-7 rounded-lg text-slate-400 hover:text-red-600 ${BASE_BUTTON_STYLE.disabled}`, // 用語（黒文字→赤文字）
     iconChipRemove: `${BASE_BUTTON_STYLE.iconBtn} ml-1.5 w-4 h-4 rounded-full text-xs hover:text-red-600 ${BASE_BUTTON_STYLE.disabled}`, // 登場作品（黒文字→赤文字）
     iconClose: `${BASE_BUTTON_STYLE.iconBtn} absolute top-3 right-3 ${BASE_BUTTON_STYLE.iconBtnClose} ${BASE_BUTTON_STYLE.disabled}`, // モーダル閉じるボタン（灰文字→黒文字薄背景）

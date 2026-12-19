@@ -4,7 +4,7 @@ import type {
     Character,
     CharacterWorks,
     CustomItem,
-    GlossaryItem,
+    HierarchicalEntry,
     RelationshipSet,
     Work,
 } from "@/app/types/dataTypes";
@@ -14,6 +14,8 @@ import {
     type CharaFormFieldValues,
 } from "@/app/characters/config/charaFields";
 import {
+    normalizeDetailsList,
+    normalizeGlossaryList,
     workFormFieldValuesToPayloadFields,
     type WorkFormFieldValues,
 } from "@/app/works/config/workFields";
@@ -37,7 +39,8 @@ type SingleWorkCsvSource = {
     id: string | null | undefined;
     fieldValues: WorkFormFieldValues;
     imageUrls?: string[] | null;
-    glossaryList?: GlossaryItem[] | null;
+    glossaryList?: HierarchicalEntry[] | null;
+    detailsList?: HierarchicalEntry[] | null;
     characterIds?: string[];
     characterNames?: string[];
     characters?: Array<{ id?: string | null; character_id?: string | null; name?: string | null }>;
@@ -110,8 +113,9 @@ function toJsonCell(value: unknown): string {
     return JSON.stringify(value);
 }
 
-function toRecord(
-    items?: Array<{ term: string; description: string }> | null
+// キャラのカスタム項目のみ旧来の辞書形式を維持
+function toCustomFieldsRecord(
+    items?: CustomItem[] | null
 ): Record<string, string> {
     return (items ?? []).reduce<Record<string, string>>((acc, item) => {
         if (item.term) {
@@ -134,7 +138,7 @@ function buildCharacterFromForm(source: SingleCharacterCsvSource): {
         id: source.id,
         name: String(payload.name ?? ""),
         image_urls: source.imageUrls ?? [],
-        custom_fields: toRecord(source.customFields),
+        custom_fields: toCustomFieldsRecord(source.customFields),
         relationships: source.relationships ?? [],
         created_at: source.createdAt,
         updated_at: source.updatedAt,
@@ -159,7 +163,8 @@ function buildWorkFromForm(source: SingleWorkCsvSource): {
         id: source.id,
         title: String(payload.title ?? ""),
         image_urls: source.imageUrls ?? [],
-        glossary: toRecord(source.glossaryList),
+        glossary: normalizeGlossaryList(source.glossaryList),
+        details: normalizeDetailsList(source.detailsList),
         created_at: source.createdAt,
         updated_at: source.updatedAt,
     };
@@ -263,6 +268,9 @@ function workToCsvRow(
     characterIds: string[],
     characterNames: string[]
 ): string {
+    const normalizedDetails = normalizeDetailsList(work.details);
+    const normalizedGlossary = normalizeGlossaryList(work.glossary);
+
     const values = [
         work.id,
         work.title,
@@ -275,8 +283,8 @@ function workToCsvRow(
         joinComma(work.image_urls),
         normalizeNewlinesToLiteral(work.synopsis),
         normalizeNewlinesToLiteral(work.overview),
-        normalizeNewlinesToLiteral(work.details),
-        toJsonCell(work.glossary ?? {}),
+        toJsonCell(normalizedDetails),
+        toJsonCell(normalizedGlossary),
         work.created_at ?? "",
         work.updated_at ?? "",
     ];

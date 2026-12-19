@@ -453,19 +453,12 @@ function CreateWorkForm() {
                             <HierarchicalEntryList
                                 items={detailsList}
                                 sectionController={detailsSection}
-                                emptyText="詳細が登録されていません"
-                                untitledLabel="（無題の詳細）"
-                                deleteAriaLabel="詳細を削除"
-                                deleteConfirmTitle="詳細の削除"
-                                deleteTargetFallback="この詳細"
                             />
 
                             <WorkHierarchicalEditModal
                                 section="details"
                                 modalState={detailsSection.modalState}
                                 items={detailsList}
-                                renderTextArea={renderTextArea}
-                                profilePStyle={profilePStyle}
                                 onSave={detailsSection.handleSave}
                                 onClose={detailsSection.closeModal}
                             />
@@ -486,19 +479,12 @@ function CreateWorkForm() {
                             <HierarchicalEntryList
                                 items={glossaryList}
                                 sectionController={glossarySection}
-                                emptyText="用語が登録されていません"
-                                untitledLabel="（無題の用語）"
-                                deleteAriaLabel="用語を削除"
-                                deleteConfirmTitle="用語の削除"
-                                deleteTargetFallback="この用語"
                             />
 
                             <WorkHierarchicalEditModal
                                 section="glossary"
                                 modalState={glossarySection.modalState}
                                 items={glossaryList}
-                                renderTextArea={renderTextArea}
-                                profilePStyle={profilePStyle}
                                 onSave={glossarySection.handleSave}
                                 onClose={glossarySection.closeModal}
                             />

@@ -4,7 +4,7 @@ import type {
   Character,
   CharacterWorks,
   CustomItem,
-  GlossaryItem,
+  HierarchicalEntry,
   RelationshipSet,
   Work,
 } from "@/app/types/dataTypes";
@@ -14,23 +14,22 @@ import {
   type CharaFormFieldValues,
 } from "@/app/characters/config/charaFields";
 import {
+  normalizeDetailsList,
+  normalizeGlossaryList,
   workFormFieldValuesToPayloadFields,
   type WorkFormFieldValues,
 } from "@/app/works/config/workFields";
 
 export type ExportEntityType = "work" | "character";
 
-export type ExportedCharacter = Omit<
-  Character,
-  "show_details" | "show_introductions" | "show_sample_voices" | "show_character"
-> & {
+// 公開フラグ（show_*）を型レベルで自動除外して、フラグ追加時の手作業を減らす
+type ShowFlagKeys<T> = Extract<keyof T, `show_${string}`>;
+
+export type ExportedCharacter = Omit<Character, ShowFlagKeys<Character>> & {
   workIds: string[];
 };
 
-export type ExportedWork = Omit<
-  Work,
-  "show_details" | "show_synopsis" | "show_overview" | "show_work"
-> & {
+export type ExportedWork = Omit<Work, ShowFlagKeys<Work>> & {
   characterIds: string[];
 };
 
@@ -58,7 +57,8 @@ type SingleWorkFormSource = {
   id: string | null | undefined;
   fieldValues: WorkFormFieldValues;
   imageUrls?: string[] | null;
-  glossaryList?: GlossaryItem[] | null;
+  glossaryList?: HierarchicalEntry[] | null;
+  detailsList?: HierarchicalEntry[] | null;
   characterIds?: string[];
   createdAt?: string;
   updatedAt?: string;
@@ -104,8 +104,9 @@ function createTimestampParts(now = new Date()) {
   };
 }
 
-function toRecord(
-  items?: Array<{ term: string; description: string }> | null
+// キャラのカスタム項目のみ旧来の辞書形式を維持
+function toCustomFieldsRecord(
+  items?: CustomItem[] | null
 ): Record<string, string> {
   return (items ?? []).reduce<Record<string, string>>((acc, item) => {
     if (item.term) {
@@ -128,7 +129,7 @@ function buildCharacterFromForm(source: SingleCharacterFormSource): {
     id: source.id,
     name: String(payload.name ?? ""),
     image_urls: source.imageUrls ?? [],
-    custom_fields: toRecord(source.customFields),
+    custom_fields: toCustomFieldsRecord(source.customFields),
     relationships: source.relationships ?? [],
     created_at: source.createdAt,
     updated_at: source.updatedAt,
@@ -153,7 +154,9 @@ function buildWorkFromForm(source: SingleWorkFormSource): {
     id: source.id,
     title: String(payload.title ?? ""),
     image_urls: source.imageUrls ?? [],
-    glossary: toRecord(source.glossaryList),
+    // glossary / details はどちらも階層配列に正規化して保持
+    glossary: normalizeGlossaryList(source.glossaryList),
+    details: normalizeDetailsList(source.detailsList),
     created_at: source.createdAt,
     updated_at: source.updatedAt,
   };
@@ -164,20 +167,25 @@ function buildWorkFromForm(source: SingleWorkFormSource): {
   };
 }
 
+function omitShowFlags<T extends Record<string, unknown>>(
+  record: T
+): Omit<T, ShowFlagKeys<T>> {
+  const result = { ...record };
+  for (const key of Object.keys(result)) {
+    if (key.startsWith("show_")) {
+      delete result[key];
+    }
+  }
+  return result as Omit<T, ShowFlagKeys<T>>;
+}
+
 function sanitizeCharacter(
   character: Character,
   workIds: string[]
 ): ExportedCharacter {
-  const {
-    show_details: _showDetails,
-    show_introductions: _showIntroductions,
-    show_sample_voices: _showSampleVoices,
-    show_character: _showCharacter,
-    ...rest
-  } = character;
-
+  const rest = omitShowFlags(character as unknown as Record<string, unknown>);
   return {
-    ...rest,
+    ...(rest as Omit<Character, ShowFlagKeys<Character>>),
     workIds,
   };
 }
@@ -186,16 +194,12 @@ function sanitizeWork(
   work: Work,
   characterIds: string[]
 ): ExportedWork {
-  const {
-    show_details: _showDetails,
-    show_synopsis: _showSynopsis,
-    show_overview: _showOverview,
-    show_work: _showWork,
-    ...rest
-  } = work;
-
+  const rest = omitShowFlags(work as unknown as Record<string, unknown>);
   return {
-    ...rest,
+    ...(rest as Omit<Work, ShowFlagKeys<Work>>),
+    // 一覧・単体どちらも同じ正規化ルールで階層配列へ揃える
+    glossary: normalizeGlossaryList(work.glossary),
+    details: normalizeDetailsList(work.details),
     characterIds,
   };
 }

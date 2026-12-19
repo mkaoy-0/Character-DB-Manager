@@ -5,7 +5,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ConfirmModal from './ConfirmModal';
 import LeaveConfirmModal from './LeaveConfirmModal';
-import { BUTTON_STYLE } from './StyleDesign';
+import { AutoResizeTextarea, BUTTON_STYLE } from './StyleDesign';
+
+// 親・子の説明欄で使う高さ上限のデフォルト値（px）
+const DEFAULT_DESCRIPTION_MAX_HEIGHT = 240;
 
 export type HierarchicalChild = {
   term: string;
@@ -16,14 +19,6 @@ export type HierarchicalEntry = {
   term: string;
   description: string;
   children: HierarchicalChild[];
-};
-
-export type RenderTextAreaArgs = {
-  value: string;
-  onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
-  placeholder: string;
-  isLong?: boolean;
-  customClassName?: string;
 };
 
 export type HierarchicalModalLabels = {
@@ -57,8 +52,7 @@ type HierarchicalEntryModalProps = {
   mode: 'create' | 'edit';
   initialValue: HierarchicalEntry;
   labels: HierarchicalModalLabels;
-  renderTextArea: (args: RenderTextAreaArgs) => React.ReactNode;
-  profilePStyle: string;
+  maxHeight?: number | string;
   onSave: (nextValue: HierarchicalEntry) => void | Promise<void>;
   onClose: () => void;
 };
@@ -98,8 +92,7 @@ export default function HierarchicalEntryModal({
   mode,
   initialValue,
   labels,
-  renderTextArea,
-  profilePStyle,
+  maxHeight,
   onSave,
   onClose,
 }: HierarchicalEntryModalProps) {
@@ -109,7 +102,7 @@ export default function HierarchicalEntryModal({
   const [deletingChildIndex, setDeletingChildIndex] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const modalBodyRef = useRef<HTMLDivElement | null>(null);
+  // 未保存変更の判定用にモーダル開放時の初期スナップショットを保持
   const initialSnapshotRef = useRef<string>('');
 
   useEffect(() => {
@@ -139,22 +132,10 @@ export default function HierarchicalEntryModal({
     return JSON.stringify(toPlainEntry(draft)) !== initialSnapshotRef.current;
   }, [draft]);
 
-  // モーダル表示・子要素増減時に textarea を全行高さへ合わせる
-  useEffect(() => {
-    if (!isOpen || !mounted) return;
-    const rafId = window.requestAnimationFrame(() => {
-      const container = modalBodyRef.current;
-      if (!container) return;
-      const areas = container.querySelectorAll<HTMLTextAreaElement>('textarea');
-      areas.forEach((el) => {
-        el.style.height = 'auto';
-        el.style.height = `${el.scrollHeight}px`;
-      });
-    });
-    return () => window.cancelAnimationFrame(rafId);
-  }, [isOpen, mounted, draft.children.length, initialValue]);
-
   if (!isOpen || !mounted) return null;
+
+  // 説明欄（親・子）のみ上限を適用し、未指定時はデフォルト値を使う
+  const resolvedDescriptionMaxHeight = maxHeight ?? DEFAULT_DESCRIPTION_MAX_HEIGHT;
 
   const commitSave = async () => {
     if (isSaving) return;
@@ -222,7 +203,6 @@ export default function HierarchicalEntryModal({
           onClick={handleRequestClose}
         >
           <div
-            ref={modalBodyRef}
             className="relative bg-white rounded-2xl p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200 flex flex-col gap-5"
             onClick={(e) => e.stopPropagation()}
           >
@@ -246,26 +226,29 @@ export default function HierarchicalEntryModal({
               <label className="text-xs font-medium text-slate-600">
                 {labels.termLabel}
               </label>
-              {renderTextArea({
-                value: draft.term,
-                onChange: (e) =>
-                  setDraft((prev) => ({ ...prev, term: e.target.value })),
-                placeholder: labels.termPlaceholder,
-                customClassName: `${profilePStyle} text-lg font-bold text-slate-800 pt-2 pb-1 resize-none overflow-hidden focus:outline-none leading-normal`,
-              })}
+              {/* 親項目名は通常枠あり（高さ上限なし） */}
+              <AutoResizeTextarea
+                value={draft.term}
+                onChange={(e) =>
+                  setDraft((prev) => ({ ...prev, term: e.target.value }))
+                }
+                placeholder={labels.termPlaceholder}
+              />
             </div>
 
             <div className="flex flex-col gap-2">
               <label className="text-xs font-medium text-slate-600">
                 {labels.descriptionLabel}
               </label>
-              {renderTextArea({
-                value: draft.description,
-                onChange: (e) =>
-                  setDraft((prev) => ({ ...prev, description: e.target.value })),
-                placeholder: `${draft.term || labels.termLabel}${labels.descriptionPlaceholderPrefix}`,
-                isLong: true,
-              })}
+              <AutoResizeTextarea
+                value={draft.description}
+                onChange={(e) =>
+                  setDraft((prev) => ({ ...prev, description: e.target.value }))
+                }
+                placeholder={`${draft.term || labels.termLabel}${labels.descriptionPlaceholderPrefix}`}
+                isLong
+                maxHeight={resolvedDescriptionMaxHeight}
+              />
             </div>
 
             <div className="flex flex-col gap-3 border-l-2 border-slate-200 pl-4">
@@ -289,12 +272,14 @@ export default function HierarchicalEntryModal({
                 >
                   <div className="flex items-center gap-2">
                     <div className="flex-1 min-w-0">
-                      {renderTextArea({
-                        value: child.term,
-                        onChange: (e) =>
-                          handleChildChange(childIndex, 'term', e.target.value),
-                        placeholder: labels.childTermPlaceholder,
-                      })}
+                      {/* 子項目名は通常枠あり（高さ上限なし） */}
+                      <AutoResizeTextarea
+                        value={child.term}
+                        onChange={(e) =>
+                          handleChildChange(childIndex, 'term', e.target.value)
+                        }
+                        placeholder={labels.childTermPlaceholder}
+                      />
                     </div>
                     <button
                       type="button"
@@ -308,13 +293,15 @@ export default function HierarchicalEntryModal({
                   </div>
 
                   <div className="w-full">
-                    {renderTextArea({
-                      value: child.description,
-                      onChange: (e) =>
-                        handleChildChange(childIndex, 'description', e.target.value),
-                      placeholder: labels.childDescriptionPlaceholder,
-                      isLong: true,
-                    })}
+                    <AutoResizeTextarea
+                      value={child.description}
+                      onChange={(e) =>
+                        handleChildChange(childIndex, 'description', e.target.value)
+                      }
+                      placeholder={labels.childDescriptionPlaceholder}
+                      isLong
+                      maxHeight={resolvedDescriptionMaxHeight}
+                    />
                   </div>
                 </div>
               ))}

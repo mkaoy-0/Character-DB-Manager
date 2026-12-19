@@ -5,7 +5,6 @@ import React, { useMemo } from 'react';
 import { HierarchicalEntry } from '@/app/types/dataTypes';
 import HierarchicalEntryModal, {
     HierarchicalModalLabels,
-    RenderTextAreaArgs,
 } from '@/app/components/HierarchicalEntryModal';
 import type { HierarchicalModalState } from '@/app/works/hooks/useHierarchicalSectionModal';
 
@@ -61,8 +60,8 @@ type WorkHierarchicalEditModalProps = {
     items: HierarchicalEntry[];
     labels?: Partial<HierarchicalModalLabels>;
     defaultTerm?: string;
-    renderTextArea: (args: RenderTextAreaArgs) => React.ReactNode;
-    profilePStyle: string;
+    // 説明欄（親・子）の共通上限（未指定時は HierarchicalEntryModal 側のデフォルト値を使用）
+    maxHeight?: number | string;
     onSave: (nextEntry: HierarchicalEntry, targetIndex?: number) => void | Promise<void>;
     onClose: () => void;
 };
@@ -73,8 +72,7 @@ export default function WorkHierarchicalEditModal({
     items,
     labels,
     defaultTerm,
-    renderTextArea,
-    profilePStyle,
+    maxHeight,
     onSave,
     onClose,
 }: WorkHierarchicalEditModalProps) {
@@ -127,8 +125,7 @@ export default function WorkHierarchicalEditModal({
             mode={modalState?.mode ?? 'create'}
             initialValue={initialValue}
             labels={resolvedLabels}
-            renderTextArea={renderTextArea}
-            profilePStyle={profilePStyle}
+            maxHeight={maxHeight}
             onSave={handleSave}
             onClose={onClose}
         />
