@@ -1,5 +1,4 @@
 // src/app/works/hooks/useWorkEdit.ts
-
 'use client';
 
 import { useEffect } from "react";
@@ -25,7 +24,7 @@ export function useWorkEdit() {
             setImageUrls: workForm.setImage_urls,
             setCreatedAt: workForm.setCreated_at,
             setUpdatedAt: workForm.setUpdated_at,
-            setGlossaryList: workForm.setGlossaryList,
+            setHierarchical: workForm.setHierarchical,
         });
     }, [workId]);
 
@@ -37,7 +36,9 @@ export function useWorkEdit() {
         workId,
         fieldValues: workForm.fieldValues,
         setFieldValues: workForm.setFieldValues,
-        glossaryList: workForm.glossaryList,
+        hierarchical: workForm.hierarchical,
+        glossaryList: workForm.hierarchical.glossary,
+        detailsList: workForm.hierarchical.details,
         image_urls: workForm.image_urls,
         setImage_urls: workForm.setImage_urls,
         created_at: workForm.created_at,
@@ -51,13 +52,8 @@ export function useWorkEdit() {
         handleChange: workForm.handleChange,
         handleToggleChange: workForm.handleToggleChange,
         handleFieldValueChange: workForm.handleFieldValueChange,
-        handleAddGlossaryRow: workForm.handleAddGlossaryRow,
-        handleSaveGlossaryEntry: workForm.handleSaveGlossaryEntry,
-        handleGlossaryChange: workForm.handleGlossaryChange,
-        handleDeleteGlossaryRow: workForm.handleDeleteGlossaryRow,
-        handleAddGlossaryChild: workForm.handleAddGlossaryChild,
-        handleGlossaryChildChange: workForm.handleGlossaryChildChange,
-        handleDeleteGlossaryChild: workForm.handleDeleteGlossaryChild,
+        handleSaveHierarchicalEntry: workForm.handleSaveHierarchicalEntry,
+        handleDeleteHierarchicalEntry: workForm.handleDeleteHierarchicalEntry,
         handleSubmit: (e: React.FormEvent<HTMLFormElement>, charasToSave = characterSubmit.draftCharas) =>
             workForm.handleSubmit(e, charasToSave, fetchWork.setIsLoading),
     };

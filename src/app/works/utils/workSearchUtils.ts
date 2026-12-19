@@ -1,41 +1,35 @@
 // src/app/works/utils/workSearchUtils.ts
-import { Work } from "@/app/types/dataTypes";
+import { HierarchicalEntry, Work } from "@/app/types/dataTypes";
 import { normalizeText } from "@/app/utils/normalizeTextUtils";
 import { formatReleaseDate } from "@/app/works/utils/releaseDateUtils";
 import { WorkCharacterSummary } from "../hooks/useFetchWorkCharacters";
 
+// glossary は term / description / children を一括検索するため統合
 export type WorkSearchTarget =
     | "title"
-    | "glossary_term"
+    | "glossary"
     | "character"
     | "release_date"
     | "synopsis"
     | "overview"
-    | "details"
-    | "glossary_description";
+    | "details";
 
 export type WorkSearchTargetOption = {
     value: WorkSearchTarget;
     label: string;
 };
 
-export type GlossaryEntry = {
-    term: string;
-    description: string;
-};
-
 export const BASIC_WORK_SEARCH_TARGET_OPTIONS: WorkSearchTargetOption[] = [
     { value: "title", label: "作品名" },
     { value: "release_date", label: "発足日" },
     { value: "character", label: "登場キャラ" },
-    { value: "glossary_term", label: "用語（項目）" },
 ];
 
 export const LONG_TEXT_WORK_SEARCH_TARGET_OPTIONS: WorkSearchTargetOption[] = [
+    { value: "glossary", label: "用語" },
     { value: "synopsis", label: "あらすじ" },
     { value: "overview", label: "概要" },
     { value: "details", label: "詳細" },
-    { value: "glossary_description", label: "用語（説明）" },
 ];
 
 export const WORK_SEARCH_TARGET_OPTIONS: WorkSearchTargetOption[] = [
@@ -53,11 +47,10 @@ const SEARCH_TARGET_LABEL_MAP: Record<WorkSearchTarget, string> = {
     title: "作品名",
     release_date: "発足日",
     character: "登場キャラ",
-    glossary_term: "用語（項目）",
+    glossary: "用語",
     synopsis: "あらすじ",
     overview: "概要",
     details: "詳細",
-    glossary_description: "用語（説明）",
 };
 
 export function getWorkSearchTargetLabel(target: WorkSearchTarget): string {
@@ -73,19 +66,8 @@ export function normalizeWorkSearchTargets(targets: WorkSearchTarget[]): WorkSea
     return Array.from(new Set(targets));
 }
 
-export function hasGlossaryTermSearchTarget(targets: WorkSearchTarget[]): boolean {
-    return targets.includes("glossary_term");
-}
-
-export function hasGlossaryDescriptionSearchTarget(targets: WorkSearchTarget[]): boolean {
-    return targets.includes("glossary_description");
-}
-
 export function hasGlossarySearchTarget(targets: WorkSearchTarget[]): boolean {
-    return (
-        hasGlossaryTermSearchTarget(targets) ||
-        hasGlossaryDescriptionSearchTarget(targets)
-    );
+    return targets.includes("glossary");
 }
 
 export function hasCharacterSearchTarget(targets: WorkSearchTarget[]): boolean {
@@ -103,25 +85,54 @@ function isCharacterMatched(chara: WorkCharacterSummary, normalizedQuery: string
     );
 }
 
-function extractGlossaryEntries(glossary: unknown): GlossaryEntry[] {
-    if (!glossary || typeof glossary !== "object") {
+// 階層配列（親＋子）または旧オブジェクトから全テキストを抽出
+function extractHierarchicalEntries(raw: unknown): HierarchicalEntry[] {
+    if (!raw || typeof raw !== "object") {
         return [];
     }
 
-    if (Array.isArray(glossary)) {
-        return glossary
+    if (Array.isArray(raw)) {
+        return raw
             .filter((item): item is Record<string, unknown> => !!item && typeof item === "object")
-            .map((item) => ({
-                term: typeof item.term === "string" ? item.term : "",
-                description: typeof item.description === "string" ? item.description : "",
-            }))
-            .filter((entry) => entry.term.length > 0 || entry.description.length > 0);
+            .map((item) => {
+                const children = Array.isArray(item.children)
+                    ? item.children
+                        .filter((child): child is Record<string, unknown> => !!child && typeof child === "object")
+                        .map((child) => ({
+                            term: typeof child.term === "string" ? child.term : "",
+                            description: typeof child.description === "string" ? child.description : "",
+                        }))
+                    : [];
+
+                return {
+                    term: typeof item.term === "string" ? item.term : "",
+                    description: typeof item.description === "string" ? item.description : "",
+                    children,
+                };
+            });
     }
 
-    return Object.entries(glossary as Record<string, unknown>).map(([term, desc]) => ({
+    // 移行中の旧 Record<string, string> 互換
+    return Object.entries(raw as Record<string, unknown>).map(([term, desc]) => ({
         term,
         description: typeof desc === "string" ? desc : "",
+        children: [],
     }));
+}
+
+function matchesHierarchicalEntry(entry: HierarchicalEntry, normalizedQuery: string): boolean {
+    if (
+        includesNormalized(entry.term, normalizedQuery) ||
+        includesNormalized(entry.description, normalizedQuery)
+    ) {
+        return true;
+    }
+
+    return entry.children.some(
+        (child) =>
+            includesNormalized(child.term, normalizedQuery) ||
+            includesNormalized(child.description, normalizedQuery)
+    );
 }
 
 /**
@@ -147,50 +158,39 @@ export function getMatchedWorkCharacters(
 }
 
 /**
- * 検索クエリにヒットした用語（項目）一覧を返す
- */
-export function getMatchedGlossaryTerms(
-    work: Work,
-    query: string,
-    selectedTargets: WorkSearchTarget[]
-): GlossaryEntry[] {
-    if (!query.trim() || !hasGlossaryTermSearchTarget(selectedTargets)) {
-        return [];
-    }
-
-    const normalizedQuery = normalizeText(query.trim());
-    return extractGlossaryEntries(work.glossary).filter((entry) =>
-        includesNormalized(entry.term, normalizedQuery)
-    );
-}
-
-/**
- * 検索クエリにヒットした用語（説明）一覧を返す
- */
-export function getMatchedGlossaryDescriptions(
-    work: Work,
-    query: string,
-    selectedTargets: WorkSearchTarget[]
-): GlossaryEntry[] {
-    if (!query.trim() || !hasGlossaryDescriptionSearchTarget(selectedTargets)) {
-        return [];
-    }
-
-    const normalizedQuery = normalizeText(query.trim());
-    return extractGlossaryEntries(work.glossary).filter((entry) =>
-        includesNormalized(entry.description, normalizedQuery)
-    );
-}
-
-/**
- * 既存互換用：ヒットした用語名（term）一覧を返す
+ * 既存互換用：ヒットした用語名（term）一覧を返す（親＋子）
  */
 export function getMatchedGlossaryKeys(
     work: Work,
     query: string,
     selectedTargets: WorkSearchTarget[]
 ): string[] {
-    return getMatchedGlossaryTerms(work, query, selectedTargets).map((entry) => entry.term);
+    if (!query.trim() || !hasGlossarySearchTarget(selectedTargets)) {
+        return [];
+    }
+
+    const normalizedQuery = normalizeText(query.trim());
+    const entries = extractHierarchicalEntries(work.glossary);
+    const matchedTerms: string[] = [];
+
+    for (const entry of entries) {
+        if (
+            includesNormalized(entry.term, normalizedQuery) ||
+            includesNormalized(entry.description, normalizedQuery)
+        ) {
+            if (entry.term) matchedTerms.push(entry.term);
+        }
+        for (const child of entry.children) {
+            if (
+                includesNormalized(child.term, normalizedQuery) ||
+                includesNormalized(child.description, normalizedQuery)
+            ) {
+                if (child.term) matchedTerms.push(child.term);
+            }
+        }
+    }
+
+    return Array.from(new Set(matchedTerms));
 }
 
 function matchesSingleTarget(
@@ -205,20 +205,21 @@ function matchesSingleTarget(
                 includesNormalized(work.title, normalizedQuery) ||
                 includesNormalized(work.kana, normalizedQuery)
             );
-        case "glossary_term":
-            return extractGlossaryEntries(work.glossary).some((entry) =>
-                includesNormalized(entry.term, normalizedQuery)
-            );
-        case "glossary_description":
-            return extractGlossaryEntries(work.glossary).some((entry) =>
-                includesNormalized(entry.description, normalizedQuery)
+        case "glossary":
+            return extractHierarchicalEntries(work.glossary).some((entry) =>
+                matchesHierarchicalEntry(entry, normalizedQuery)
             );
         case "synopsis":
             return includesNormalized(work.synopsis, normalizedQuery);
         case "overview":
             return includesNormalized(work.overview, normalizedQuery);
         case "details":
-            return includesNormalized(work.details, normalizedQuery);
+            if (typeof work.details === "string") {
+                return includesNormalized(work.details, normalizedQuery);
+            }
+            return extractHierarchicalEntries(work.details).some((entry) =>
+                matchesHierarchicalEntry(entry, normalizedQuery)
+            );
         case "release_date": {
             const rawMatch = includesNormalized(work.release_date, normalizedQuery);
             const formattedMatch = includesNormalized(

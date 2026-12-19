@@ -1,22 +1,22 @@
 // src/app/works/hooks/useFetchWork.ts
-
 'use client';
 
 import { useState } from "react";
 import * as workService from "@/app/services/workService";
 import {
     WorkFormFieldValues,
+    WorkHierarchicalFields,
     dbWorkDataToFormFieldValues,
+    normalizeDetailsList,
     normalizeGlossaryList,
 } from "@/app/works/config/workFields";
-import { GlossaryItem } from "@/app/types/dataTypes";
 
 export interface FetchWorkSetters {
     setFieldValues: (values: WorkFormFieldValues) => void;
     setImageUrls: (urls: string[]) => void;
     setCreatedAt: (value: string | undefined) => void;
     setUpdatedAt: (value: string | undefined) => void;
-    setGlossaryList: (items: GlossaryItem[]) => void;
+    setHierarchical: (value: WorkHierarchicalFields) => void;
 }
 
 export function useFetchWork(workId: string | null) {
@@ -62,7 +62,11 @@ export function useFetchWork(workId: string | null) {
                 setters.setCreatedAt(data.created_at);
                 setters.setUpdatedAt(data.updated_at);
 
-                setters.setGlossaryList(normalizeGlossaryList(data.glossary));
+                // glossary / details を階層 jsonb 配列へ正規化してセット
+                setters.setHierarchical({
+                    glossary: normalizeGlossaryList(data.glossary),
+                    details: normalizeDetailsList(data.details),
+                });
             }
 
             // 作品に紐づくキャラ一覧を取得

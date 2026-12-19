@@ -1,6 +1,5 @@
 // src/app/works/config/workFields.ts
-
-import { GlossaryChildItem, GlossaryItem } from "@/app/types/dataTypes";
+import { HierarchicalChild, HierarchicalEntry } from "@/app/types/dataTypes";
 
 export type WorkFieldKind = "text" | "boolean" | "delimitedList";
 
@@ -30,7 +29,6 @@ export const WORK_FIELD_CONFIGS = {
     kana: { kind: "text", defaultValue: "" },
     release_date: { kind: "text", defaultValue: "" },
     synopsis: { kind: "text", defaultValue: "" },
-    details: { kind: "text", defaultValue: "" },
     overview: { kind: "text", defaultValue: "" },
     logo: { kind: "text", defaultValue: "" },
 
@@ -48,6 +46,12 @@ export type WorkFormFieldValues = {
     [K in WorkFieldKey]: (typeof WORK_FIELD_CONFIGS)[K]["defaultValue"] extends boolean
         ? boolean
         : string;
+};
+
+// 階層構造（glossary / details）をまとめて扱うState型
+export type WorkHierarchicalFields = {
+    glossary: HierarchicalEntry[];
+    details: HierarchicalEntry[];
 };
 
 export function createInitialWorkFieldValues(): WorkFormFieldValues {
@@ -116,7 +120,8 @@ export function workFormFieldValuesToPayloadFields(
     return output;
 }
 
-function normalizeGlossaryChildren(raw: unknown): GlossaryChildItem[] {
+// 子要素の配列を安全に正規化
+function normalizeHierarchicalChildren(raw: unknown): HierarchicalChild[] {
     if (!Array.isArray(raw)) return [];
     return raw
         .filter((child): child is { term?: unknown; description?: unknown } =>
@@ -128,7 +133,8 @@ function normalizeGlossaryChildren(raw: unknown): GlossaryChildItem[] {
         }));
 }
 
-export function normalizeGlossaryList(raw: unknown): GlossaryItem[] {
+// glossary 用正規化（配列形式・旧 Record<string, string> 両対応）
+export function normalizeGlossaryList(raw: unknown): HierarchicalEntry[] {
     if (!raw) return [];
 
     if (Array.isArray(raw)) {
@@ -139,7 +145,7 @@ export function normalizeGlossaryList(raw: unknown): GlossaryItem[] {
             .map((item) => ({
                 term: item.term == null ? "" : String(item.term),
                 description: item.description == null ? "" : String(item.description),
-                children: normalizeGlossaryChildren(item.children),
+                children: normalizeHierarchicalChildren(item.children),
             }));
     }
 
@@ -149,6 +155,37 @@ export function normalizeGlossaryList(raw: unknown): GlossaryItem[] {
             description: description == null ? "" : String(description),
             children: [],
         }));
+    }
+
+    return [];
+}
+
+// details 用正規化（配列形式・旧文字列 TEXT 両対応）
+export function normalizeDetailsList(raw: unknown): HierarchicalEntry[] {
+    if (!raw) return [];
+
+    if (Array.isArray(raw)) {
+        return raw
+            .filter((item): item is { term?: unknown; description?: unknown; children?: unknown } =>
+                typeof item === "object" && item !== null
+            )
+            .map((item) => ({
+                term: item.term == null ? "" : String(item.term),
+                description: item.description == null ? "" : String(item.description),
+                children: normalizeHierarchicalChildren(item.children),
+            }));
+    }
+
+    if (typeof raw === "string") {
+        const trimmed = raw.trim();
+        if (!trimmed) return [];
+        return [
+            {
+                term: "詳細",
+                description: raw,
+                children: [],
+            },
+        ];
     }
 
     return [];

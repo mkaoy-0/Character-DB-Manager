@@ -1,14 +1,14 @@
 // src/app/works/hooks/useWorkForm.ts
-
 'use client';
 
 import React, { useState } from "react";
 import * as workService from "@/app/services/workService";
-import { GlossaryItem } from "@/app/types/dataTypes";
+import { HierarchicalEntry } from "@/app/types/dataTypes";
 import {
     WORK_FIELD_CONFIGS,
     WorkFieldKey,
     WorkFormFieldValues,
+    WorkHierarchicalFields,
     createInitialWorkFieldValues,
     workFormFieldValuesToPayloadFields,
 } from "@/app/works/config/workFields";
@@ -24,7 +24,10 @@ export function useWorkForm(workId: string | null, initialImageUrls: string[] = 
     const [image_urls, setImage_urls] = useState<string[]>([]);
     const [created_at, setCreated_at] = useState<string>();
     const [updated_at, setUpdated_at] = useState<string>();
-    const [glossaryList, setGlossaryList] = useState<GlossaryItem[]>([]);
+    const [hierarchical, setHierarchical] = useState<WorkHierarchicalFields>({
+        glossary: [],
+        details: [],
+    });
 
     // =============================
     // 入力ハンドラ群
@@ -63,86 +66,35 @@ export function useWorkForm(workId: string | null, initialImageUrls: string[] = 
     };
 
     // =============================
-    // JSONB (glossary - 親・子入れ子)
-    const handleAddGlossaryRow = () => {
-        setGlossaryList((prev) => [
-            { term: '', description: '', children: [] },
-            ...prev,
-        ]);
-    };
-
-    const handleSaveGlossaryEntry = (
-        nextEntry: GlossaryItem,
+    // JSONB (hierarchical: glossary / details)
+    const handleSaveHierarchicalEntry = (
+        section: keyof WorkHierarchicalFields,
+        nextEntry: HierarchicalEntry,
         targetIndex?: number
     ) => {
-        setGlossaryList((prev) => {
-            if (targetIndex === undefined) {
-                return [nextEntry, ...prev];
+        setHierarchical((prev) => {
+            const list = prev[section];
+            if (typeof targetIndex === 'number') {
+                return {
+                    ...prev,
+                    [section]: list.map((item, idx) => (idx === targetIndex ? nextEntry : item)),
+                };
             }
-            return prev.map((item, idx) => (idx === targetIndex ? nextEntry : item));
+            return {
+                ...prev,
+                [section]: [nextEntry, ...list],
+            };
         });
     };
 
-    const handleGlossaryChange = (
-        index: number,
-        field: 'term' | 'description',
-        value: string
+    const handleDeleteHierarchicalEntry = (
+        section: keyof WorkHierarchicalFields,
+        index: number
     ) => {
-        setGlossaryList((prev) =>
-            prev.map((item, idx) =>
-                idx === index ? { ...item, [field]: value } : item
-            )
-        );
-    };
-
-    const handleDeleteGlossaryRow = (index: number) => {
-        setGlossaryList((prev) => prev.filter((_, idx) => idx !== index));
-    };
-
-    const handleAddGlossaryChild = (parentIndex: number) => {
-        setGlossaryList((prev) =>
-            prev.map((item, idx) =>
-                idx === parentIndex
-                    ? {
-                        ...item,
-                        children: [...item.children, { term: '', description: '' }],
-                    }
-                    : item
-            )
-        );
-    };
-
-    const handleGlossaryChildChange = (
-        parentIndex: number,
-        childIndex: number,
-        field: 'term' | 'description',
-        value: string
-    ) => {
-        setGlossaryList((prev) =>
-            prev.map((item, idx) =>
-                idx === parentIndex
-                    ? {
-                        ...item,
-                        children: item.children.map((child, cIdx) =>
-                            cIdx === childIndex ? { ...child, [field]: value } : child
-                        ),
-                    }
-                    : item
-            )
-        );
-    };
-
-    const handleDeleteGlossaryChild = (parentIndex: number, childIndex: number) => {
-        setGlossaryList((prev) =>
-            prev.map((item, idx) =>
-                idx === parentIndex
-                    ? {
-                        ...item,
-                        children: item.children.filter((_, cIdx) => cIdx !== childIndex),
-                    }
-                    : item
-            )
-        );
+        setHierarchical((prev) => ({
+            ...prev,
+            [section]: prev[section].filter((_, idx) => idx !== index),
+        }));
     };
 
     // =============================
@@ -162,7 +114,8 @@ export function useWorkForm(workId: string | null, initialImageUrls: string[] = 
         const payload = {
             ...convertedFields,
             image_urls: image_urls,
-            glossary: glossaryList,
+            glossary: hierarchical.glossary,
+            details: hierarchical.details,
         } as any;
 
         try {
@@ -253,8 +206,10 @@ export function useWorkForm(workId: string | null, initialImageUrls: string[] = 
         setFieldValues,
         image_urls,
         setImage_urls,
-        glossaryList,
-        setGlossaryList,
+        hierarchical,
+        setHierarchical,
+        glossaryList: hierarchical.glossary, // new/page.tsx 等から直接参照できるよう公開
+        detailsList: hierarchical.details,
         created_at,
         setCreated_at,
         updated_at,
@@ -262,13 +217,8 @@ export function useWorkForm(workId: string | null, initialImageUrls: string[] = 
         handleChange,
         handleToggleChange,
         handleFieldValueChange,
-        handleAddGlossaryRow,
-        handleSaveGlossaryEntry,
-        handleGlossaryChange,
-        handleDeleteGlossaryRow,
-        handleAddGlossaryChild,
-        handleGlossaryChildChange,
-        handleDeleteGlossaryChild,
+        handleSaveHierarchicalEntry,
+        handleDeleteHierarchicalEntry,
         handleSubmit,
     };
 }

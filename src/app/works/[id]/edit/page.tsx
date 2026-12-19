@@ -8,7 +8,11 @@ import { useShortcutSave } from "@/app/hooks/useShortcutSave";
 import LogoUploader from "../../components/LogoUploader";
 import ImageGallery from "@/app/components/ImageGallery";
 import WorkCharacterSection from "../../components/WorkCharacterSection";
-import GlossaryEditModal, { GlossaryModalState } from "../../components/GlossaryEditModal";
+
+import HierarchicalEntryList, { HierarchicalAddButton } from "../../components/HierarchicalEntryList"
+import WorkHierarchicalEditModal from "../../components/WorkHierarchicalEditModal";
+import { useHierarchicalSectionModal } from "../../hooks/useHierarchicalSectionModal";
+
 import LoadingScreen from "@/app/components/LoadingScreen";
 import {
     squareDecoration,
@@ -46,6 +50,7 @@ function CreateWorkForm() {
         workId,
         fieldValues,
         glossaryList,
+        detailsList,
         image_urls,
         setImage_urls,
         allCharasIdName,
@@ -56,11 +61,12 @@ function CreateWorkForm() {
         removeDraftCharacter,
         handleChange,
         handleFieldValueChange,
-        handleSaveGlossaryEntry,
-        handleDeleteGlossaryRow,
+        handleSaveHierarchicalEntry,
+        handleDeleteHierarchicalEntry,
         handleToggleChange,
         handleSubmit,
     } = useWorkEdit();
+
 
     // SSR対策用（Portal用）
     const [mounted, setMounted] = useState(false);
@@ -71,25 +77,6 @@ function CreateWorkForm() {
     // ==============================
     // 保存前にページ移動したときに保存か破棄か確認する用
     // ==============================
-    const [isDirty, setIsDirty] = useState(false);
-    const isInitialMount = useRef(true);
-
-    useEffect(() => {
-        if (isLoading) {
-            isInitialMount.current = true;
-            setIsDirty(false);
-        } else {
-            isInitialMount.current = false;
-        }
-    }, [isLoading]);
-
-    const isDeletingOrLeavingRef = useRef(false);
-
-    useEffect(() => {
-        if (isInitialMount.current || isLoading || isDeletingOrLeavingRef.current) return;
-        setIsDirty(true);
-    }, [fieldValues, fieldValues.default_custom_keys, glossaryList, draftCharas]);
-
     const {
         showLeaveConfirmModal,
         guardNavigate,
@@ -98,12 +85,11 @@ function CreateWorkForm() {
         handleCancelLeave,
         bypassUnsavedGuard,
     } = useUnsavedChanges({
-        isDirty,
+        isDirty: true,
         destinationUrl: `/works/${workId}`,
         onSave: async () => {
             const syntheticEvent = { preventDefault: () => { } } as React.FormEvent<HTMLFormElement>;
             await handleSubmit(syntheticEvent);
-            setIsDirty(false);
         },
     });
 
@@ -115,7 +101,6 @@ function CreateWorkForm() {
     const handleConfirmDelete = async () => {
         if (!workId || isDeleting) return;
         try {
-            isDeletingOrLeavingRef.current = true;
             await deleteEntity({
                 type: 'work',
                 id: workId,
@@ -124,11 +109,9 @@ function CreateWorkForm() {
             });
 
             bypassUnsavedGuard();
-            setIsDirty(false); // 未保存フラグを解除
             setIsDeleteModalOpen(false);
             router.push(`/works`); // 作品一覧へ戻る処理
         } catch (error) {
-            isDeletingOrLeavingRef.current = false;
             console.error('作品削除エラー:', error);
             alert("作品削除に失敗しました");
         }
@@ -152,7 +135,7 @@ function CreateWorkForm() {
         e.preventDefault();
         try {
             await handleSubmit(e);
-            setIsDirty(false);
+            bypassUnsavedGuard();
             router.push(`/works/${workId}`);
         } catch (error) {
             console.error("保存に失敗しました:", error);
@@ -309,17 +292,21 @@ function CreateWorkForm() {
     }, [isLoading, glossaryList.length, draftCharas.length]);
 
     // ==============================
-    // 用語用
-    const [glossaryModalState, setGlossaryModalState] = useState<GlossaryModalState>(null);
-    const [deletingGlossaryIndex, setDeletingGlossaryIndex] = useState<number | null>(null);
-    const deletingGlossaryItem =
-        deletingGlossaryIndex !== null ? glossaryList[deletingGlossaryIndex] : undefined;
+    // 階層セクション（glossary / details）の state・保存・削除確認をフックに集約
+    const glossarySection = useHierarchicalSectionModal({
+        section: 'glossary',
+        items: glossaryList,
+        onSaveEntry: handleSaveHierarchicalEntry,
+        onDeleteEntry: handleDeleteHierarchicalEntry,
+    });
 
-    const handleConfirmDeleteGlossary = () => {
-        if (deletingGlossaryIndex === null) return;
-        handleDeleteGlossaryRow(deletingGlossaryIndex);
-        setDeletingGlossaryIndex(null);
-    };
+    // 詳細モーダル・削除確認用（glossary と同じ流れ）
+    const detailsSection = useHierarchicalSectionModal({
+        section: 'details',
+        items: detailsList,
+        onSaveEntry: handleSaveHierarchicalEntry,
+        onDeleteEntry: handleDeleteHierarchicalEntry,
+    });
 
     // ==============================
     // ヘッダーパーツ（タイトル・ふりがな・概要）
@@ -462,23 +449,42 @@ function CreateWorkForm() {
                             </div>
                         </div>
 
+
                         {/* ============================== */}
                         {/* 第三セット：詳細 */}
                         {/* ============================== */}
                         <div className="mt-8">
-                            <div className="flex flex-wrap items-center gap-2">
-                                {headingStyle('詳細', undefined, {
-                                    backgroundColor: themeColor
-                                })}
-                                {renderDisplaySwitch({
-                                    name: "show_details",
-                                    checked: fieldValues.show_details,
-                                    onChange: handleToggleChange,
-                                })}
+                            <div className="flex flex-wrap items-center gap-6 mb-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {headingStyle('詳細', undefined, {
+                                        backgroundColor: themeColor,
+                                    })}
+                                    {renderDisplaySwitch({
+                                        name: "show_details",
+                                        checked: fieldValues.show_details,
+                                        onChange: handleToggleChange,
+                                    })}
+                                </div>
+                                <HierarchicalAddButton
+                                    label="+ 詳細を追加"
+                                    onClick={detailsSection.openCreate}
+                                />
                             </div>
-                            <div className="mt-4 ml-2">
-                                {renderTextArea({ name: 'details', placeholder: '詳細を入力', isLong: true })}
-                            </div>
+
+                            <HierarchicalEntryList
+                                items={detailsList}
+                                sectionController={detailsSection}
+                            />
+
+                            <WorkHierarchicalEditModal
+                                section="details"
+                                modalState={detailsSection.modalState}
+                                items={detailsList}
+                                renderTextArea={renderTextArea}
+                                profilePStyle={profilePStyle}
+                                onSave={detailsSection.handleSave}
+                                onClose={detailsSection.closeModal}
+                            />
                         </div>
 
                         {/* ============================== */}
@@ -489,68 +495,27 @@ function CreateWorkForm() {
                                 {headingStyle('用語・設定', undefined, {
                                     backgroundColor: themeColor,
                                 })}
-                                <button
-                                    type="button"
-                                    onClick={() => setGlossaryModalState({ mode: 'create' })}
-                                    className="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white transition-colors hover:opacity-90 shadow-sm cursor-pointer"
-                                >
-                                    + 用語を追加
-                                </button>
+                                <HierarchicalAddButton
+                                    label="+ 用語を追加"
+                                    onClick={glossarySection.openCreate}
+                                />
                             </div>
 
-                            <div className="mt-4 flex flex-col gap-2 max-w-4xl">
-                                {glossaryList.length === 0 ? (
-                                    <p className="ml-2 text-sm text-gray-400">
-                                        用語が登録されていません
-                                    </p>
-                                ) : (
-                                    glossaryList.map((item, index) => (
-                                        <div
-                                            key={`${index}-${item.term}`}
-                                            className="flex items-center justify-between gap-2 rounded-xl bg-slate-50/80 border border-slate-200 hover:bg-slate-100 transition-colors pr-2"
-                                        >
-                                            <button
-                                                type="button"
-                                                onClick={() => setGlossaryModalState({ mode: 'edit', index })}
-                                                className="flex-1 min-w-0 text-left px-4 py-3 font-bold text-slate-800 cursor-pointer"
-                                            >
-                                                {item.term || '（無題の用語）'}
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setDeletingGlossaryIndex(index)}
-                                                aria-label="用語を削除"
-                                                title="削除する"
-                                                className="shrink-0 w-8 h-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 font-bold flex items-center justify-center transition-colors cursor-pointer"
-                                            >
-                                                ✕
-                                            </button>
-                                        </div>
-                                    ))
-                                )}
-                            </div>
+                            <HierarchicalEntryList
+                                items={glossaryList}
+                                sectionController={glossarySection}
+                            />
 
-                            <GlossaryEditModal
-                                modalState={glossaryModalState}
-                                glossaryList={glossaryList}
+                            <WorkHierarchicalEditModal
+                                section="glossary"
+                                modalState={glossarySection.modalState}
+                                items={glossaryList}
                                 renderTextArea={renderTextArea}
                                 profilePStyle={profilePStyle}
-                                onSave={handleSaveGlossaryEntry}
-                                onClose={() => setGlossaryModalState(null)}
-                            />
-
-                            <ConfirmModal
-                                isOpen={deletingGlossaryIndex !== null}
-                                title="用語の削除"
-                                message={`${deletingGlossaryItem?.term?.trim() ? `「${deletingGlossaryItem.term.trim()}」` : 'この用語'}を削除しますか？`}
-                                confirmText="削除する"
-                                cancelText="キャンセル"
-                                onConfirm={handleConfirmDeleteGlossary}
-                                onCancel={() => setDeletingGlossaryIndex(null)}
-                                onClose={() => setDeletingGlossaryIndex(null)}
+                                onSave={glossarySection.handleSave}
+                                onClose={glossarySection.closeModal}
                             />
                         </div>
-
 
                         {/* ============================== */}
                         {/* 第五セット：登場キャラクター */}

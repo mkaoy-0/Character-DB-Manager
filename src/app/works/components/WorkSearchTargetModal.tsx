@@ -20,11 +20,14 @@ import {
 } from "@/app/components/SearchTargetControls";
 import { CHARACTER_UI_COLORS as UI } from "@/app/components/StyleDesign";
 
+// glossary を長文・詳細グループの一括トグル対象に含める
 const LONG_TEXT_TARGETS: WorkSearchTarget[] = [
+    "glossary",
     "synopsis",
+    "overview",
     "details",
-    "glossary_description",
 ];
+
 
 const BASIC_WORK_SEARCH_TARGET_OPTIONS: WorkSearchTargetOption[] =
     WORK_SEARCH_TARGET_OPTIONS.filter(
@@ -147,11 +150,10 @@ export default function WorkSearchTargetModal({
                                     key={option.value}
                                     type="button"
                                     onClick={() => handleToggleTarget(option.value)}
-                                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition cursor-pointer ${
-                                        isSelected
+                                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition cursor-pointer ${isSelected
                                             ? `${UI.textPrimary} ${UI.hoverSoft}`
                                             : `text-gray-600 ${UI.hoverSoft}`
-                                    }`}
+                                        }`}
                                 >
                                     <TargetCheckbox
                                         state={isSelected ? "checked" : "unchecked"}

@@ -93,18 +93,23 @@ export type CharacterWorks = {
 };
 
 // 作品マスタの型
-export type GlossaryChildItem = {
+// 階層構造（親・子）の共通型定義
+export type HierarchicalChild = {
     term: string;
     description: string;
 };
 
-export type GlossaryItem = {
+export type HierarchicalEntry = {
     term: string;
     description: string;
-    children: GlossaryChildItem[];
+    children: HierarchicalChild[];
 };
 
-export type WorkGlossaryValue = GlossaryItem[] | Record<string, string>;
+// 既存互換エイリアス（glossary 由来コード向け）
+export type GlossaryItem = HierarchicalEntry;
+
+// DB取得・移行中も許容する glossary 型
+export type WorkGlossaryValue = HierarchicalEntry[] | Record<string, string>;
 
 export type Work = {
     id: string;
@@ -112,7 +117,7 @@ export type Work = {
     kana?: string | null;
     release_date?: string | null;
     synopsis?: string | null;
-    details?: string | null;
+    details?: HierarchicalEntry[] | string | null; // jsonb配列（移行中互換あり）
     overview?: string | null;
     logo?: string | null;
     image_urls?: string[] | null;
@@ -131,12 +136,12 @@ export type WorkWritePayload = {
     kana: string;
     release_date: string;
     synopsis: string;
-    details: string;
+    details: HierarchicalEntry[]; // jsonb配列で保存
     overview: string;
     logo?: string | null;
     image_urls?: string[];
     default_custom_keys: string[];
-    glossary: GlossaryItem[];
+    glossary: HierarchicalEntry[]; // jsonb配列で保存
 
     show_details: boolean;
     show_synopsis: boolean;

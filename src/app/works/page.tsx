@@ -99,7 +99,6 @@ export default function WorksPage() {
     const visibleTableColumns = useMemo(() => {
         return createWorkTableColumns({
             isCharacterColumnVisible,
-            isGlossaryColumnVisible,
             searchQuery,
             selectedTargets,
             workCharactersMap,

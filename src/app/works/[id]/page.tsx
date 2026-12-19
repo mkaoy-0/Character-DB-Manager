@@ -42,6 +42,7 @@ function ShowWorkDetailMethod() {
         workId,
         fieldValues,
         glossaryList,
+        detailsList,
         image_urls,
         created_at,
         updated_at,
@@ -156,11 +157,13 @@ function ShowWorkDetailMethod() {
         isAdmin
     );
 
+    /*/
     const detailsVis = getSectionVisibility(
         hasNonEmptyText(fieldValues.details),
         fieldValues.show_details,
         isAdmin
     );
+    /**/
 
     // あらすじは未入力でも枠を出すので第1引数を true にする
     const synopsisText = hasNonEmptyText(fieldValues.synopsis) ? fieldValues.synopsis : "-";
@@ -305,18 +308,12 @@ function ShowWorkDetailMethod() {
                     {/* ============================== */}
                     {/* 詳細（空なら見出しごと非表示。非表示設定でも isAdmin なら表示） */}
                     {/* ============================== */}
-                    {detailsVis.isVisible && (
-                        <AccordionSection
-                            title="詳細"
-                            headingColor={themeColor}
-                            isHiddenForPublic={detailsVis.isHiddenForPublic}
-                            iconType="arrow"
-                        >
-                            <p className={`${profilePStyle} whitespace-pre-wrap`}>
-                                {fieldValues.details}
-                            </p>
-                        </AccordionSection>
-                    )}
+                    <div className="mt-8">
+                        {headingStyle('詳細', undefined, {
+                            backgroundColor: themeColor
+                        })}
+                        <GlossaryAccordion glossaryList={detailsList} />
+                    </div>
 
                     {/* ============================== */}
                     {/* 第四セット：Glossary（用語集）（空なら見出しごと非表示） */}

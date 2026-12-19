@@ -1,11 +1,10 @@
 // src/app/works/components/workTableColumns.tsx
 import { ReactNode } from "react";
 import { Work } from "@/app/types/dataTypes";
-import { TD_CENTER, TD_LEFT, ELEMENT_TEXT, renderTagList_table, HiddenIcon } from "@/app/components/StyleDesign";
+import { TD_CENTER, TD_LEFT, ELEMENT_TEXT, HiddenIcon } from "@/app/components/StyleDesign";
 import { formatReleaseDate } from "@/app/works/utils/releaseDateUtils";
 import { formatDateTime } from "@/app/utils/dateUtils";
 import {
-    getMatchedGlossaryKeys,
     getMatchedWorkCharacters,
     WorkSearchTarget,
 } from "../utils/workSearchUtils";
@@ -19,9 +18,9 @@ export type WorkTableColumn = {
     render: (work: Work) => ReactNode;
 };
 
+// isGlossaryColumnVisible と glossary 列自体を削除
 type CreateWorkTableColumnsParams = {
     isCharacterColumnVisible: boolean;
-    isGlossaryColumnVisible: boolean;
     searchQuery: string;
     selectedTargets: WorkSearchTarget[];
     workCharactersMap: Map<string, WorkCharacterSummary[]>;
@@ -29,7 +28,6 @@ type CreateWorkTableColumnsParams = {
 
 export function createWorkTableColumns({
     isCharacterColumnVisible,
-    isGlossaryColumnVisible,
     searchQuery,
     selectedTargets,
     workCharactersMap,
@@ -113,19 +111,6 @@ export function createWorkTableColumns({
                         })}
                     </div>
                 );
-            },
-        },
-        {
-            key: "glossary",
-            label: "用語",
-            show: isGlossaryColumnVisible,
-            tdClassName: TD_CENTER,
-            render: (work: Work) => {
-                const matchedKeys = getMatchedGlossaryKeys(work, searchQuery, selectedTargets);
-                if (matchedKeys.length === 0) {
-                    return <span className={ELEMENT_TEXT(400)}>-</span>;
-                }
-                return renderTagList_table(matchedKeys);
             },
         },
         {
