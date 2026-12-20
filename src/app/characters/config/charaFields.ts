@@ -56,6 +56,8 @@ export const CHARA_FIELD_CONFIGS = {
     gender: { kind: "text", defaultValue: "" },
     age: { kind: "text", defaultValue: "" },
     real_age: { kind: "text", defaultValue: "", fallbackRule: "fromAge" },
+    apparent_age: { kind: "text", defaultValue: "", fallbackRule: "fromAge" },
+    death_age: { kind: "text", defaultValue: "" },
     birthday: { kind: "text", defaultValue: "" },
     height: { kind: "text", defaultValue: "" },
     first_person: { kind: "text", defaultValue: "" },
@@ -108,7 +110,7 @@ export function applyFallbackRule(
             return values.name;
 
         case "fromAge":
-            // real_age 用。空なら age を返す
+            // real_age / apparent_age 用。空なら age を返す
             return values.age;
 
         case "fromRealNameOrKana": {

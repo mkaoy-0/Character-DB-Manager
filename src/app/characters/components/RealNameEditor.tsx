@@ -25,9 +25,12 @@ export default function RealNameEditor({
     onRealNameKanaChange,
     label = "本名",
 }: RealNameEditorProps) {
-    const hasSpace = (str: string) => Boolean(str && (str.includes(' ') || str.includes(' ')));
-    const splitName = (str: string) => (str ? str.split(/[  ]+/) : ['', '']);
+    // 半角スペースまたは全角スペース（　）が含まれているか判定
+    const hasSpace = (str: string) => Boolean(str && (str.includes(' ') || str.includes('　')));
+    // 連続する半角/全角スペース（　）で分割し、姓・名（またはせい・めい）の2枠に分ける
+    const splitName = (str: string) => (str ? str.split(/[ 　]+/) : ['', '']);
 
+    // スペース区切りがあれば「日本名（2枠）」、なければ「その他（1枠）」を初期表示にする
     const [isJapaneseName, setIsJapaneseName] = useState(() => hasSpace(initialRealName));
 
     const initialParts = splitName(initialRealName);
@@ -41,8 +44,9 @@ export default function RealNameEditor({
     const [singleName, setSingleName] = useState(initialRealName || '');
     const [singleKana, setSingleKana] = useState(initialRealNameKana || '');
 
+    // 日本名モード時は2枠を全角スペース（　）で結合、その他モード時は単一文字列をそのまま返す
     const buildName = (jpn: boolean, f: string, g: string, s: string) => {
-        return jpn ? (g.trim() ? `${f.trim()} ${g.trim()}` : f.trim()) : s;
+        return jpn ? (g.trim() ? `${f.trim()}　${g.trim()}` : f.trim()) : s;
     };
 
     const handleValueChange = (
@@ -60,6 +64,7 @@ export default function RealNameEditor({
         setIsJapaneseName(nextJpn);
 
         if (nextJpn) {
+            // 1枠 → 2枠へ切り替え：スペース区切りで姓・名に分解して反映
             const parts = splitName(singleName);
             const f = parts[0] || singleName;
             const g = parts[1] || '';
@@ -75,8 +80,9 @@ export default function RealNameEditor({
             onRealNameChange(buildName(true, f, g, ''));
             onRealNameKanaChange(buildName(true, fk, gk, ''));
         } else {
-            const combinedName = givenName.trim() ? `${familyName.trim()} ${givenName.trim()}` : familyName.trim();
-            const combinedKana = givenNameKana.trim() ? `${familyNameKana.trim()} ${givenNameKana.trim()}` : familyNameKana.trim();
+            // 2枠 → 1枠へ切り替え：全角スペース（　）で連結して単一欄へ反映
+            const combinedName = givenName.trim() ? `${familyName.trim()}　${givenName.trim()}` : familyName.trim();
+            const combinedKana = givenNameKana.trim() ? `${familyNameKana.trim()}　${givenNameKana.trim()}` : familyNameKana.trim();
             setSingleName(combinedName);
             setSingleKana(combinedKana);
 
@@ -102,6 +108,7 @@ export default function RealNameEditor({
 
                 {isJapaneseName ? (
                     <div className="grid grid-cols-2 gap-2 mt-2">
+                        {/* 姓・名の変更時は buildName 経由で全角スペース（　）結合値を親へ通知 */}
                         <AutoResizeTextarea
                             value={familyName}
                             onChange={(e) => handleValueChange(e, setFamilyName, (val) => onRealNameChange(buildName(true, val, givenName, '')))}

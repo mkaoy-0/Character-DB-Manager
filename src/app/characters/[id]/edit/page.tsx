@@ -36,6 +36,7 @@ import RelationshipAddModal from "@/app/characters/components/RelationshipAddMod
 import RelationshipList from "@/app/characters/components/RelationshipList";
 import { RelationshipSet } from "@/app/types/dataTypes";
 import RealNameEditor from '@/app/characters/components/RealNameEditor';
+import { AgeDetailModal } from "../../components/AgeDetailModal";
 import ConfirmModal from "@/app/components/ConfirmModal";
 import { currentBgThemeColor, currentActionThemeColor } from "@/app/types/colorMap"; // カラーマップ関数をインポート
 import FloatingActionBar, {
@@ -47,6 +48,7 @@ import LeaveConfirmModal from "@/app/components/LeaveConfirmModal";
 import { renderDisplaySwitch } from "@/app/components/RenderDisplaySwitch";
 import { useDeleteEntity } from "@/app/hooks/useDeleteEntity";
 import AdminGuard from "@/components/AdminGuard";
+import { imageOptimizer } from "next/dist/server/image-optimizer";
 
 // キャラ編集ページ
 function CreateCharaForm() {
@@ -290,6 +292,10 @@ function CreateCharaForm() {
         },
     ];
 
+    // ==============================
+    // 年齢詳細モーダル
+    // ==============================
+    const [isAgeDetailModalOpen, setIsAgeDetailModalOpen] = useState(false);
     // ==============================
     // 共通パーツの定義（名前・ふりがな、作品タグ、メイン画像、紹介文）
     // ==============================
@@ -544,6 +550,29 @@ function CreateCharaForm() {
                                         </div>
 
                                         {renderTextArea({ label: '年齢', name: 'age', placeholder: '年齢を入力（「歳」不要）' })}
+                                        {/* 動作確認用：まずは大きめボタンで開閉＆保存を確認 */}
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsAgeDetailModalOpen(true)}
+                                            className="w-full mt-2 py-2 px-4 rounded-lg text-xs font-bold shadow-sm transition-all hover:opacity-90 flex items-center justify-center gap-1"
+                                            style={{
+                                                backgroundColor: themeActionBgColor,
+                                                color: getContrastTextColor(themeActionBgColor),
+                                            }}
+                                        >
+                                            実年齢・見た目年齢・享年を設定
+                                        </button>
+                                        <AgeDetailModal
+                                            isOpen={isAgeDetailModalOpen}
+                                            onClose={() => setIsAgeDetailModalOpen(false)}
+                                            fallbackAge={fieldValues.age}
+                                            values={{
+                                                real_age: fieldValues.real_age,
+                                                apparent_age: fieldValues.apparent_age,
+                                                death_age: fieldValues.death_age,
+                                            }}
+                                            onChange={(key, value) => handleFieldValueChange(key, value)}
+                                        />
                                         {renderTextArea({ label: '実年齢', name: 'real_age', placeholder: fieldValues.age })}
                                         {renderTextArea({ label: '誕生日', name: 'birthday', placeholder: '誕生日を入力（mmdd）' })}
                                         {renderTextArea({ label: '身長', name: 'height', placeholder: '身長を入力（単位不要）' })}

@@ -31,6 +31,8 @@ export type CharacterWritePayload = {
     gender: string | null;
     age: string;
     real_age: string;
+    apparent_age: string;
+    death_age: string;
     birthday: string;
     height: string;
     theme_color: string | null;
@@ -63,6 +65,8 @@ export type Character = {
     gender?: string | null;
     age?: string | null;
     real_age?: string | null;
+    apparent_age?: string | null;
+    death_age?: string | null;
     birthday?: string | null;
     height?: string | number | null;
     theme_color?: string | null;
