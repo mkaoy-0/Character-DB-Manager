@@ -573,7 +573,6 @@ function CreateCharaForm() {
                                             }}
                                             onChange={(key, value) => handleFieldValueChange(key, value)}
                                         />
-                                        {renderTextArea({ label: '実年齢', name: 'real_age', placeholder: fieldValues.age })}
                                         {renderTextArea({ label: '誕生日', name: 'birthday', placeholder: '誕生日を入力（mmdd）' })}
                                         {renderTextArea({ label: '身長', name: 'height', placeholder: '身長を入力（単位不要）' })}
 
