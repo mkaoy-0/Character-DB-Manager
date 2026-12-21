@@ -71,6 +71,7 @@ export const profileInputStyle_long = "w-full bg-transparent resize-none overflo
 // 自動リサイズテキストエリア（単体要素の高さのみ管理）
 export type AutoResizeTextareaProps = {
     label?: string;
+    labelAction?: React.ReactNode;
     name?: string;
     value?: string;
     onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
@@ -98,6 +99,7 @@ function resolveMaxHeightPx(el: HTMLTextAreaElement, maxHeight?: number | string
 
 export function AutoResizeTextarea({
     label,
+    labelAction,
     name,
     value,
     onChange,
@@ -176,7 +178,16 @@ export function AutoResizeTextarea({
     if (label) {
         return (
             <div className={profileRowStyle}>
-                <span className={profileLabelStyle}>{label}</span>
+                <div className="w-24 shrink-0 flex items-center justify-between gap-1">
+                    <span className="font-semibold text-gray-500 text-sm truncate">
+                        {label}
+                    </span>
+                    {labelAction && (
+                        <span className="shrink-0 flex items-center">
+                            {labelAction}
+                        </span>
+                    )}
+                </div>
                 {textareaElement}
             </div>
         );

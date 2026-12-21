@@ -37,6 +37,7 @@ import {
     AutoResizeTextarea,
     BUTTON_STYLE,
 } from "@/app/components/StyleDesign"
+import { FormFieldTextarea } from "@/app/components/FormFieldTextarea";
 import { currentBgThemeColor, currentActionThemeColor } from "@/app/types/colorMap";
 import FloatingActionBar, {
     FLOATING_ACTION_ICONS,
@@ -258,48 +259,18 @@ function CreateCharaForm() {
     // ==============================
     // テキストエリア描画
     // ==============================
-    const renderTextArea = ({
-        label,
-        name,
-        value,
-        onChange,
-        placeholder,
-        isLong = false,
-        customClassName = "",
-        maxHeight,
-    }: {
-        label?: string;
-        name?: keyof typeof fieldValues;
-        value?: string;
-        onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
-        placeholder: string;
-        isLong?: boolean;
-        customClassName?: string;
-        maxHeight?: number | string;
-    }) => {
-        const val = name ? String(fieldValues[name] ?? "") : (value ?? "");
-
-        const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-            if (name) {
-                handleChange(e as unknown as React.ChangeEvent<HTMLInputElement>);
-            } else if (onChange) {
-                onChange(e);
-            }
-        };
-
-        return (
-            <AutoResizeTextarea
-                label={label}
-                name={name as string | undefined}
-                value={val}
-                onChange={handleTextareaChange}
-                placeholder={placeholder}
-                isLong={isLong}
-                customClassName={customClassName}
-                maxHeight={maxHeight}
-            />
-        );
-    };
+    const renderTextArea = (
+        props: Omit<
+            React.ComponentProps<typeof FormFieldTextarea<typeof fieldValues>>,
+            'fieldValues' | 'onFieldChange'
+        >
+    ) => (
+        <FormFieldTextarea
+            {...props}
+            fieldValues={fieldValues}
+            onFieldChange={handleFieldValueChange}
+        />
+    );
 
     useEffect(() => {
         const adjustHeights = () => {

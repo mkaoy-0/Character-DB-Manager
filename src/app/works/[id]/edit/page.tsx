@@ -19,13 +19,9 @@ import {
     profilePStyle,
     headingStyle,
     profileBlockStyle,
-    profileInputStyle_long,
-    profileInputStyle,
-    profileRowStyle,
-    profileLabelStyle,
     BASE_COLOR,
-    AutoResizeTextarea,
 } from "@/app/components/StyleDesign";
+import { FormFieldTextarea } from "@/app/components/FormFieldTextarea";
 import FloatingActionBar, {
     FLOATING_ACTION_ICONS,
     type FloatingActionItem,
@@ -191,48 +187,18 @@ function CreateWorkForm() {
     // ==============================
     // テキストエリア描画
     // ==============================
-    const renderTextArea = ({
-        label,
-        name,
-        value,
-        onChange,
-        placeholder,
-        isLong = false,
-        customClassName = "",
-        maxHeight,
-    }: {
-        label?: string;
-        name?: keyof typeof fieldValues;
-        value?: string;
-        onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
-        placeholder: string;
-        isLong?: boolean;
-        customClassName?: string;
-        maxHeight?: number | string;
-    }) => {
-        const val = name ? String(fieldValues[name] ?? "") : (value ?? "");
-
-        const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-            if (name) {
-                handleChange(e as unknown as React.ChangeEvent<HTMLInputElement>);
-            } else if (onChange) {
-                onChange(e);
-            }
-        };
-
-        return (
-            <AutoResizeTextarea
-                label={label}
-                name={name as string | undefined}
-                value={val}
-                onChange={handleTextareaChange}
-                placeholder={placeholder}
-                isLong={isLong}
-                customClassName={customClassName}
-                maxHeight={maxHeight}
-            />
-        );
-    };
+    const renderTextArea = (
+        props: Omit<
+            React.ComponentProps<typeof FormFieldTextarea<typeof fieldValues>>,
+            'fieldValues' | 'onFieldChange'
+        >
+    ) => (
+        <FormFieldTextarea
+            {...props}
+            fieldValues={fieldValues}
+            onFieldChange={handleFieldValueChange}
+        />
+    );
 
     // 初期表示・用語やキャラ行の増減・画面サイズ変更時に高さを再計算（文字入力のたびには縮めない）
     useEffect(() => {

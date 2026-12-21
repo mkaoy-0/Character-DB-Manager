@@ -198,6 +198,20 @@ function ShowCharaFormMethod() {
     const themeActionTextColor = getContrastTextColor(themeActionBgColor);
 
     // ==============================================
+    // 年齢表示
+    const subAgeTexts = [
+        fieldValues.real_age && fieldValues.real_age !== fieldValues.age
+            ? `実年齢：${textStyle(formatAgeSuffix(fieldValues.real_age))}`
+            : null,
+        fieldValues.apparent_age && fieldValues.apparent_age !== fieldValues.age
+            ? `見た目：${textStyle(formatAgeSuffix(fieldValues.apparent_age))}`
+            : null,
+        fieldValues.death_age
+            ? `享年：${textStyle(formatAgeSuffix(fieldValues.death_age))}`
+            : null,
+    ].filter((v): v is string => v !== null);
+
+    // ==============================================
     // スマホとPCでのレイアウト変更する用に共通部分を外に出す
     // 名前パーツ
     const namePart = (
@@ -387,9 +401,10 @@ function ShowCharaFormMethod() {
                                         <span className={profileLabelStyle}>年齢</span>
                                         <p className={profilePStyle}>
                                             {textStyle(formatAgeSuffix(fieldValues.age))}
-                                            {fieldValues.real_age && fieldValues.real_age !== fieldValues.age && (
+                                            {subAgeTexts.length > 0 && (
                                                 <span className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
-                                                    （{textStyle(formatAgeSuffix(fieldValues.real_age))}）
+                                                    <br></br>
+                                                    （{subAgeTexts.join(' / ')}）
                                                 </span>
                                             )}
                                         </p>

@@ -27,6 +27,7 @@ import {
     AutoResizeTextarea,
     BUTTON_STYLE,
 } from "@/app/components/StyleDesign"
+import { FormFieldTextarea } from "@/app/components/FormFieldTextarea";
 import WorkTagPicker from "@/app/characters/components/WorkTagPicker";
 import ImageUploader from "@/app/components/ImageGallery";
 import FullbodyUploader from "@/app/characters/components/FullbodyUploader";
@@ -195,48 +196,18 @@ function CreateCharaForm() {
     // ==============================
     // テキストエリア描画
     // ==============================
-    const renderTextArea = ({
-        label,
-        name,
-        value,
-        onChange,
-        placeholder,
-        isLong = false,
-        customClassName = "",
-        maxHeight,
-    }: {
-        label?: string;
-        name?: keyof typeof fieldValues;
-        value?: string;
-        onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
-        placeholder: string;
-        isLong?: boolean;
-        customClassName?: string;
-        maxHeight?: number | string;
-    }) => {
-        const val = name ? String(fieldValues[name] ?? "") : (value ?? "");
-
-        const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-            if (name) {
-                handleChange(e as unknown as React.ChangeEvent<HTMLInputElement>);
-            } else if (onChange) {
-                onChange(e);
-            }
-        };
-
-        return (
-            <AutoResizeTextarea
-                label={label}
-                name={name as string | undefined}
-                value={val}
-                onChange={handleTextareaChange}
-                placeholder={placeholder}
-                isLong={isLong}
-                customClassName={customClassName}
-                maxHeight={maxHeight}
-            />
-        );
-    };
+    const renderTextArea = (
+        props: Omit<
+            React.ComponentProps<typeof FormFieldTextarea<typeof fieldValues>>,
+            'fieldValues' | 'onFieldChange'
+        >
+    ) => (
+        <FormFieldTextarea
+            {...props}
+            fieldValues={fieldValues}
+            onFieldChange={handleFieldValueChange}
+        />
+    );
 
     // 初期表示・項目数変更・画面サイズ変更時に高さを再計算する（文字入力のたびには縮めない）
     useEffect(() => {
@@ -549,19 +520,32 @@ function CreateCharaForm() {
                                             </div>
                                         </div>
 
-                                        {renderTextArea({ label: '年齢', name: 'age', placeholder: '年齢を入力（「歳」不要）' })}
-                                        {/* 動作確認用：まずは大きめボタンで開閉＆保存を確認 */}
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsAgeDetailModalOpen(true)}
-                                            className="w-full mt-2 py-2 px-4 rounded-lg text-xs font-bold shadow-sm transition-all hover:opacity-90 flex items-center justify-center gap-1"
-                                            style={{
-                                                backgroundColor: themeActionBgColor,
-                                                color: getContrastTextColor(themeActionBgColor),
-                                            }}
-                                        >
-                                            実年齢・見た目年齢・享年を設定
-                                        </button>
+                                        {renderTextArea({
+                                            label: '年齢',
+                                            name: 'age',
+                                            placeholder: '年齢を入力（「歳」不要）',
+                                            labelAction: (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setIsAgeDetailModalOpen(true)}
+                                                    aria-label="年齢の詳細設定を開く"
+                                                    title="実年齢・見た目年齢・享年を設定"
+                                                    className="inline-flex h-5 w-5 items-center justify-center rounded text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors"
+                                                >
+                                                    <svg
+                                                        viewBox="0 0 16 16"
+                                                        fill="currentColor"
+                                                        className="h-3.5 w-3.5"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <circle cx="8" cy="3" r="1.4" />
+                                                        <circle cx="8" cy="8" r="1.4" />
+                                                        <circle cx="8" cy="13" r="1.4" />
+                                                    </svg>
+                                                </button>
+                                            ),
+                                        })}
+
                                         <AgeDetailModal
                                             isOpen={isAgeDetailModalOpen}
                                             onClose={() => setIsAgeDetailModalOpen(false)}

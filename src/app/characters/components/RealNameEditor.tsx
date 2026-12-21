@@ -95,19 +95,41 @@ export default function RealNameEditor({
         <div className="space-y-4">
             {/* --- メイン項目（本名 or 表示名など） --- */}
             <div className={profileRowStyle}>
-                <div className="flex flex-col justify-between">
-                    <span className={profileLabelStyle}>{label}</span>
+                {/* 入力欄の開始位置・幅を他項目と揃えるため、ラベル枠全体を w-24 shrink-0 に固定 */}
+                <div className="w-24 shrink-0 flex items-center justify-between gap-1">
+                    <span className="font-semibold text-gray-500 text-sm truncate">
+                        {label}
+                    </span>
+                    {/* 日本名（2枠） ↔ その他（1枠）をラベル横で切り替えるアイコンボタン */}
                     <button
                         type="button"
                         onClick={handleToggle}
-                        className="text-[10px] text-slate-500 px-5.5 py-0.5 mt-1 rounded border border-gray-300 bg-gray-50 hover:bg-gray-100 transition shadow-sm font-medium self-start"
+                        aria-label={isJapaneseName ? "その他（1枠）に切り替え" : "日本名（2枠）に切り替え"}
+                        title={
+                            isJapaneseName
+                                ? "現在：日本名（2枠） / クリックで1枠に切替"
+                                : "現在：その他（1枠） / クリックで2枠に切替"
+                        }
+                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors cursor-pointer"
                     >
-                        {isJapaneseName ? "日本名" : "その他"}
+                        {/* 切り替え（左右の双方向矢印）SVGアイコン */}
+                        <svg
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            className="w-3.5 h-3.5"
+                            aria-hidden="true"
+                        >
+                            <path d="M4 7h12M13 4l3 3-3 3" strokeLinecap="round" strokeLinejoin="round" />
+                            <path d="M16 13H4M7 10l-3 3 3 3" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
                     </button>
                 </div>
 
                 {isJapaneseName ? (
-                    <div className="grid grid-cols-2 gap-2 mt-2">
+                    // flex配下で2枠側が縮まないよう w-full を付与
+                    <div className="grid grid-cols-2 gap-2 w-full">
                         {/* 姓・名の変更時は buildName 経由で全角スペース（　）結合値を親へ通知 */}
                         <AutoResizeTextarea
                             value={familyName}
@@ -126,7 +148,7 @@ export default function RealNameEditor({
                     <AutoResizeTextarea
                         value={singleName}
                         onChange={(e) => handleValueChange(e, setSingleName, onRealNameChange)}
-                        customClassName={`${profileInputStyle} mt-2 overflow-hidden resize-none`}
+                        customClassName={`${profileInputStyle} overflow-hidden resize-none`}
                         placeholder={`${label}を入力`}
                     />
                 )}
@@ -136,7 +158,7 @@ export default function RealNameEditor({
             <div className={profileRowStyle}>
                 <span className={profileLabelStyle}>ふりがな</span>
                 {isJapaneseName ? (
-                    <div className="grid grid-cols-2 gap-2 mt-2">
+                    <div className="grid grid-cols-2 gap-2 w-full">
                         <AutoResizeTextarea
                             value={familyNameKana}
                             onChange={(e) => handleValueChange(e, setFamilyNameKana, (val) => onRealNameKanaChange(buildName(true, val, givenNameKana, '')))}
@@ -154,7 +176,7 @@ export default function RealNameEditor({
                     <AutoResizeTextarea
                         value={singleKana}
                         onChange={(e) => handleValueChange(e, setSingleKana, onRealNameKanaChange)}
-                        customClassName={`${profileInputStyle} text-xs text-gray-500 mt-2 overflow-hidden resize-none`}
+                        customClassName={`${profileInputStyle} text-xs text-gray-500 overflow-hidden resize-none`}
                         placeholder="ふりがなを入力"
                     />
                 )}
