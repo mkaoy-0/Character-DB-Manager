@@ -12,9 +12,15 @@ import {
     createInitialWorkFieldValues,
     workFormFieldValuesToPayloadFields,
 } from "@/app/works/config/workFields";
-import { deleteImagesFromSupabase, getRemovedImageUrls } from '@/app/hooks/useImageUpload';
 
-export function useWorkForm(workId: string | null, initialImageUrls: string[] = []) {
+// handleSubmit の引数に、保存成功時の Storage 一括削除を行うコールバックを追加
+type CommitImagesFn = (currentUrls: (string | null | undefined)[]) => Promise<void>;
+
+export function useWorkForm(
+    workId: string | null,
+    _initialImageUrls: string[] = [],
+    commitImagesOnSaveSuccess?: CommitImagesFn // useImageSessionTracker.commitOnSaveSuccess を渡す想定
+) {
     // WORK_FIELD_CONFIGS に定義した全項目を1つのStateで管理
     const [fieldValues, setFieldValues] = useState<WorkFormFieldValues>(() =>
         createInitialWorkFieldValues()
@@ -174,21 +180,14 @@ export function useWorkForm(workId: string | null, initialImageUrls: string[] = 
                 await workService.insertChara_WorkByworkId(targetWorkId, chara.id);
             }
 
-            const currentImageUrls: string[] = [
+            const currentImageUrls: (string | null | undefined)[] = [
                 ...(Array.isArray(image_urls) ? image_urls : []),
-                ...(typeof convertedFields.logo === 'string' && convertedFields.logo.length > 0
-                    ? [convertedFields.logo]
-                    : []),
+                typeof convertedFields.logo === 'string'
+                    ? convertedFields.logo
+                    : undefined,
             ];
-
-            const removedUrls = getRemovedImageUrls(initialImageUrls, currentImageUrls);
-            if (removedUrls.length > 0) {
-                try {
-                    await deleteImagesFromSupabase(removedUrls);
-                    console.log("不要画像のストレージ削除完了:", removedUrls);
-                } catch (storageError) {
-                    console.error("不要画像のストレージ削除に失敗しました:", storageError);
-                }
+            if (commitImagesOnSaveSuccess) {
+                await commitImagesOnSaveSuccess(currentImageUrls);
             }
 
             console.log("作品情報・キャラ紐づけの一括保存完了！");
@@ -208,7 +207,7 @@ export function useWorkForm(workId: string | null, initialImageUrls: string[] = 
         setImage_urls,
         hierarchical,
         setHierarchical,
-        glossaryList: hierarchical.glossary, // new/page.tsx 等から直接参照できるよう公開
+        glossaryList: hierarchical.glossary,
         detailsList: hierarchical.details,
         created_at,
         setCreated_at,

@@ -2,7 +2,7 @@
 
 'use client';
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
 import {
     CustomItem,
     RelationshipSet,
@@ -18,53 +18,16 @@ import {
     createInitialCharaFieldValues,
     formFieldValuesToPayloadFields,
 } from "@/app/characters/config/charaFields";
-import { deleteImagesFromSupabase, getRemovedImageUrls } from '@/app/hooks/useImageUpload';
+import { useGenderField, GENDER_OPTIONS } from '@/app/characters/hooks/useGenderField';
 
-const GENDER_OPTIONS: Exclude<GenderCategory, ''>[] = ['男', '女', '不明', 'その他'];
+// handleSubmit の引数に、保存成功時の Storage 一括削除を行うコールバックを追加
+type CommitImagesFn = (currentUrls: (string | null | undefined)[]) => Promise<void>;
 
-function parseGenderValue(genderValue: string): {
-    category: GenderCategory;
-    detail: string;
-} {
-    if (!genderValue) {
-        return { category: '', detail: '' };
-    }
-    if (genderValue === '男') {
-        return { category: '男', detail: '' };
-    }
-    if (genderValue === '女') {
-        return { category: '女', detail: '' };
-    }
-    if (genderValue.startsWith('不明')) {
-        if (genderValue === '不明') {
-            return { category: '不明', detail: '' };
-        }
-        const match = genderValue.match(/^不明（([\s\S]*)）$/);
-        if (match) {
-            return { category: '不明', detail: match[1] };
-        }
-        return { category: '不明', detail: genderValue.slice(2) };
-    }
-    if (genderValue === 'その他') {
-        return { category: 'その他', detail: '' };
-    }
-    return { category: 'その他', detail: genderValue };
-}
-
-function buildGenderValue(category: GenderCategory, detail: string): string {
-    if (category === '') {
-        return '';
-    }
-    if (category === '男' || category === '女') {
-        return category;
-    }
-    if (category === 'その他') {
-        return detail !== '' ? detail : 'その他';
-    }
-    return detail !== '' ? `不明（${detail}）` : '不明';
-}
-
-export function useCharaForm(charaId: string | null, initialImageUrls: string[] = []) {
+export function useCharaForm(
+    charaId: string | null,
+    _initialImageUrls: string[] = [],
+    commitImagesOnSaveSuccess?: CommitImagesFn // useImageSessionTracker.commitOnSaveSuccess を渡す想定
+) {
     // CHARA_FIELD_CONFIGS に定義した全項目（テキスト・フラグ・区切り文字配列）を1つのStateで管理
     const [fieldValues, setFieldValues] = useState<CharaFormFieldValues>(() =>
         createInitialCharaFieldValues()
@@ -92,20 +55,21 @@ export function useCharaForm(charaId: string | null, initialImageUrls: string[] 
         {} as Record<string, string>
     );
 
-    // 性別（カテゴリ + 詳細テキストの双方向同期）
-    const [genderCategory, setGenderCategory] = useState<GenderCategory>('');
-    const [genderDetail, setGenderDetail] = useState<string>('');
-    const isInternalGenderUpdateRef = useRef<boolean>(false);
-
-    useEffect(() => {
-        if (isInternalGenderUpdateRef.current) {
-            isInternalGenderUpdateRef.current = false;
-            return;
-        }
-        const parsed = parseGenderValue(fieldValues.gender);
-        setGenderCategory(parsed.category);
-        setGenderDetail(parsed.detail);
-    }, [fieldValues.gender]);
+    // 性別ロジックは useGenderField に委譲
+    const {
+        genderCategory,
+        genderDetail,
+        handleGenderSelect,
+        handleGenderDetailChange,
+    } = useGenderField({
+        genderValue: fieldValues.gender,
+        onGenderValueChange: (nextGender) => {
+            setFieldValues((prev) => ({
+                ...prev,
+                gender: nextGender,
+            }));
+        },
+    });
 
     // =============================
     // 入力ハンドラ群
@@ -196,38 +160,6 @@ export function useCharaForm(charaId: string | null, initialImageUrls: string[] 
         setRelationships(relationships.filter((_, i) => i !== index));
     };
 
-    // 性別
-    const handleGenderSelect = (option: Exclude<GenderCategory, ''>) => {
-        isInternalGenderUpdateRef.current = true;
-        if (genderCategory === option) {
-            setGenderCategory('');
-            setFieldValues((prev) => ({
-                ...prev,
-                gender: '',
-            }));
-            return;
-        }
-        setGenderCategory(option);
-        const nextGender = buildGenderValue(option, genderDetail);
-        setFieldValues((prev) => ({
-            ...prev,
-            gender: nextGender,
-        }));
-    };
-
-    const handleGenderDetailChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        const nextDetail = e.target.value;
-        setGenderDetail(nextDetail);
-        if (genderCategory === 'その他' || genderCategory === '不明') {
-            isInternalGenderUpdateRef.current = true;
-            const nextGender = buildGenderValue(genderCategory, nextDetail);
-            setFieldValues((prev) => ({
-                ...prev,
-                gender: nextGender,
-            }));
-        }
-    };
-
     // =============================
     // Submit処理
     const handleSubmit = async (
@@ -269,21 +201,14 @@ export function useCharaForm(charaId: string | null, initialImageUrls: string[] 
                 throw error;
             }
 
-            const currentImageUrls: string[] = [
+            const currentImageUrls: (string | null | undefined)[] = [
                 ...(Array.isArray(image_urls) ? image_urls : []),
-                ...(typeof convertedFields.image_url_fullbody === 'string' && convertedFields.image_url_fullbody.length > 0
-                    ? [convertedFields.image_url_fullbody]
-                    : []),
+                typeof convertedFields.image_url_fullbody === 'string'
+                    ? convertedFields.image_url_fullbody
+                    : undefined,
             ];
-
-            const removedUrls = getRemovedImageUrls(initialImageUrls, currentImageUrls);
-            if (removedUrls.length > 0) {
-                try {
-                    await deleteImagesFromSupabase(removedUrls);
-                    console.log("不要画像のストレージ削除完了:", removedUrls);
-                } catch (storageError) {
-                    console.error("不要画像のストレージ削除に失敗しました:", storageError);
-                }
+            if (commitImagesOnSaveSuccess) {
+                await commitImagesOnSaveSuccess(currentImageUrls);
             }
 
             console.log('保存成功!');
@@ -330,3 +255,5 @@ export function useCharaForm(charaId: string | null, initialImageUrls: string[] 
         handleGenderDetailChange,
     };
 }
+
+export type { GenderCategory };

@@ -6,6 +6,7 @@ import React, { useState, useEffect, useRef, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useCharaForm } from "@/app/characters/hooks/useCharaForm";
 import { useCharacterWork } from "@/app/characters/hooks/useCharacterWork";
+import { useImageSessionTracker } from "@/app/hooks/useImageSessionTracker";
 import * as characterService from "@/app/services/characterService";
 import { useUnsavedChanges } from "@/app/hooks/useUnsavedChanges";
 import { useShortcutSave } from "@/app/hooks/useShortcutSave";
@@ -17,7 +18,7 @@ import HierarchicalSectionList, {
 import HierarchicalEditModal from '@/app/components/HierarchicalEditModal';
 
 import FullbodyUploader from "@/app/characters/components/FullbodyUploader";
-import ImageUploader from "@/app/components/ImageGallery";
+import ImageGallery from "@/app/components/ImageGallery";
 import WorkTagPicker from "@/app/characters/components/WorkTagPicker";
 import RealNameEditor from "@/app/characters/components/RealNameEditor";
 import { AgeDetailModal } from "../components/AgeDetailModal";
@@ -58,6 +59,7 @@ type WorkOption = {
 
 function CreateCharaForm() {
     const router = useRouter();
+    const imageTracker = useImageSessionTracker(); // 追加削除画像追跡用
 
     const {
         fieldValues,
@@ -82,7 +84,7 @@ function CreateCharaForm() {
         genderDetail,
         handleGenderSelect,
         handleGenderDetailChange,
-    } = useCharaForm(null);
+    } = useCharaForm(null, [], imageTracker.commitOnSaveSuccess);
 
     const [isSaving, setIsSaving] = useState(false);
     const [allWorks, setAllWorks] = useState<WorkOption[]>([]);
@@ -178,6 +180,10 @@ function CreateCharaForm() {
         destinationUrl: createdCharaId ? `/characters/${createdCharaId}` : "/characters",
         onSave: async () => {
             await executeSave();
+        },
+        // 「破棄して戻る」時に未保存で追加した画像を一括削除
+        onDiscard: async () => {
+            await imageTracker.discardOnCancel();
         },
     });
 
@@ -347,8 +353,10 @@ function CreateCharaForm() {
                 <FullbodyUploader
                     imageUrl={fieldValues.image_url_fullbody}
                     onImageChange={(url) => {
+                        const nextUrl = url ?? '';
+                        imageTracker.syncSingleUrl(nextUrl, fieldValues.image_url_fullbody);
                         handleChange({
-                            target: { name: 'image_url_fullbody', value: url }
+                            target: { name: 'image_url_fullbody', value: nextUrl }
                         } as unknown as React.ChangeEvent<HTMLInputElement>);
                     }}
                     className="w-full h-full overflow-hidden"
@@ -763,9 +771,12 @@ function CreateCharaForm() {
                                 backgroundColor: themeActionBgColor
                             })}
                             <div className="mt-4 ml-6">
-                                <ImageUploader
+                                <ImageGallery
                                     initialUrls={image_urls}
-                                    onImagesChange={(newUrls: string[]) => setImage_urls(newUrls)}
+                                    onImagesChange={(newUrls) => {
+                                        imageTracker.syncUrlList(newUrls, image_urls); // 【追加】
+                                        setImage_urls(newUrls);
+                                    }}
                                     itemClassName="w-32 h-32"
                                     cropStyle={{
                                         accentColor: themeActionBgColor,

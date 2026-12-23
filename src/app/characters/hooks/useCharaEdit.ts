@@ -7,13 +7,20 @@ import { useParams } from "next/navigation";
 import { useFetchChara } from "./useFetchChara";
 import { useCharaForm } from "./useCharaForm";
 import { useCharacterWork } from "./useCharacterWork";
+import { useImageSessionTracker } from "@/app/hooks/useImageSessionTracker";
 
 export function useCharaEdit() {
     const params = useParams(); // URL解析用
     const charaId = params?.id as string | undefined; // [id]フォルダの値を取り出す
 
     const fetchChara = useFetchChara(charaId || null);
-    const charaForm = useCharaForm(charaId || null, fetchChara.initialImageUrls);
+    // セッション追跡フックを初期化
+    const imageTracker = useImageSessionTracker();
+    const charaForm = useCharaForm(
+        charaId || null,
+        fetchChara.initialImageUrls,
+        imageTracker.commitOnSaveSuccess
+    );
 
     const charaWork = useCharacterWork({
         allWorks: fetchChara.allWorks,
@@ -34,6 +41,11 @@ export function useCharaEdit() {
             setSelectedWorkIds: charaWork.setSelectedWorkIds,
         });
     }, [charaId]);
+
+    // 初期データ取得で initialImageUrls が確定したら、基準スナップショットを登録
+    useEffect(() => {
+        imageTracker.initSession(fetchChara.initialImageUrls);
+    }, [fetchChara.initialImageUrls, imageTracker.initSession]);
 
     return {
         charaId,
@@ -67,7 +79,7 @@ export function useCharaEdit() {
         handleWorkChange: charaWork.handleWorkChange,
         handleSubmit: (e: React.FormEvent<HTMLFormElement>) =>
             charaForm.handleSubmit(e, charaWork.selectedWorkIds, fetchChara.setIsLoading),
-
+        imageTracker, // page.tsx 側から同期・破棄を呼べるように公開
         GENDER_OPTIONS: charaForm.GENDER_OPTIONS,
         genderCategory: charaForm.genderCategory,
         genderDetail: charaForm.genderDetail,

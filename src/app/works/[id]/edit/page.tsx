@@ -61,6 +61,7 @@ function CreateWorkForm() {
         handleDeleteHierarchicalEntry,
         handleToggleChange,
         handleSubmit,
+        imageTracker,
     } = useWorkEdit();
 
 
@@ -86,6 +87,10 @@ function CreateWorkForm() {
         onSave: async () => {
             const syntheticEvent = { preventDefault: () => { } } as React.FormEvent<HTMLFormElement>;
             await handleSubmit(syntheticEvent);
+        },
+        // 「破棄して戻る」時に未保存で追加した画像を一括削除
+        onDiscard: async () => {
+            await imageTracker.discardOnCancel();
         },
     });
 
@@ -289,8 +294,10 @@ function CreateWorkForm() {
                 <LogoUploader
                     imageUrl={fieldValues.logo}
                     onImageChange={(url) => {
+                        const nextUrl = url ?? '';
+                        imageTracker.syncSingleUrl(nextUrl, fieldValues.logo); // 【追加】
                         handleChange({
-                            target: { name: 'logo', value: url ?? '' }
+                            target: { name: 'logo', value: nextUrl }
                         } as unknown as React.ChangeEvent<HTMLInputElement>);
                     }}
                     className="w-full h-full overflow-hidden"
@@ -472,7 +479,10 @@ function CreateWorkForm() {
                             <div className="mt-4 ml-6">
                                 <ImageGallery
                                     initialUrls={image_urls}
-                                    onImagesChange={(newUrls) => setImage_urls(newUrls)}
+                                    onImagesChange={(newUrls) => {
+                                        imageTracker.syncUrlList(newUrls, image_urls);
+                                        setImage_urls(newUrls);
+                                    }}
                                     itemClassName="w-32 h-32"
                                     cropStyle={{
                                         accentColor: themeColor,

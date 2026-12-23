@@ -6,6 +6,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useFetchWork } from "./useFetchWork";
 import { useWorkForm } from "./useWorkForm";
 import { useCharacterSubmit } from "./useCharacterSubmit";
+import { useImageSessionTracker } from "@/app/hooks/useImageSessionTracker";
 
 export function useWorkEdit() {
     const params = useParams();
@@ -16,7 +17,13 @@ export function useWorkEdit() {
     const workId = paramId ?? searchParams.get('id');
 
     const fetchWork = useFetchWork(workId);
-    const workForm = useWorkForm(workId, fetchWork.initialImageUrls);
+    // セッション追跡フックを初期化
+    const imageTracker = useImageSessionTracker();
+    const workForm = useWorkForm(
+        workId,
+        fetchWork.initialImageUrls,
+        imageTracker.commitOnSaveSuccess
+    );
 
     useEffect(() => {
         fetchWork.fetchWorkData({
@@ -27,6 +34,11 @@ export function useWorkEdit() {
             setHierarchical: workForm.setHierarchical,
         });
     }, [workId]);
+
+    // 初期データ取得で initialImageUrls が確定したら、基準スナップショットを登録
+    useEffect(() => {
+        imageTracker.initSession(fetchWork.initialImageUrls);
+    }, [fetchWork.initialImageUrls, imageTracker.initSession]);
 
     const characterSubmit = useCharacterSubmit({
         initialCharas: fetchWork.charasInWork,
@@ -56,5 +68,6 @@ export function useWorkEdit() {
         handleDeleteHierarchicalEntry: workForm.handleDeleteHierarchicalEntry,
         handleSubmit: (e: React.FormEvent<HTMLFormElement>, charasToSave = characterSubmit.draftCharas) =>
             workForm.handleSubmit(e, charasToSave, fetchWork.setIsLoading),
+        imageTracker, // page.tsx 側から同期・破棄を呼べるように公開
     };
 }

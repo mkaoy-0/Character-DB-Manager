@@ -29,7 +29,7 @@ import {
 } from "@/app/components/StyleDesign"
 import { FormFieldTextarea } from "@/app/components/FormFieldTextarea";
 import WorkTagPicker from "@/app/characters/components/WorkTagPicker";
-import ImageUploader from "@/app/components/ImageGallery";
+import ImageGallery from "@/app/components/ImageGallery";
 import FullbodyUploader from "@/app/characters/components/FullbodyUploader";
 import ColorPicker from "@/app/characters/components/ColorPicker";
 import { getContrastTextColor } from "@/app/characters/components/ColorPicker";
@@ -50,6 +50,7 @@ import { renderDisplaySwitch } from "@/app/components/RenderDisplaySwitch";
 import { useDeleteEntity } from "@/app/hooks/useDeleteEntity";
 import AdminGuard from "@/components/AdminGuard";
 import { imageOptimizer } from "next/dist/server/image-optimizer";
+import { useImageSessionTracker } from "@/app/hooks/useImageSessionTracker";
 
 // キャラ編集ページ
 function CreateCharaForm() {
@@ -79,6 +80,7 @@ function CreateCharaForm() {
         handleWorkChange,
         handleToggleChange,
         handleSubmit,
+        imageTracker,
         GENDER_OPTIONS,
         genderCategory,
         genderDetail,
@@ -118,6 +120,10 @@ function CreateCharaForm() {
         onSave: async () => {
             const syntheticEvent = { preventDefault: () => { } } as React.FormEvent<HTMLFormElement>;
             await handleSubmit(syntheticEvent);
+        },
+        // 「破棄して戻る」時に未保存で追加した画像を一括削除
+        onDiscard: async () => {
+            await imageTracker.discardOnCancel();
         },
     });
 
@@ -319,8 +325,10 @@ function CreateCharaForm() {
                 <FullbodyUploader
                     imageUrl={fieldValues.image_url_fullbody}
                     onImageChange={(url) => {
+                        const nextUrl = url ?? '';
+                        imageTracker.syncSingleUrl(nextUrl, fieldValues.image_url_fullbody);
                         handleChange({
-                            target: { name: 'image_url_fullbody', value: url }
+                            target: { name: 'image_url_fullbody', value: nextUrl },
                         } as unknown as React.ChangeEvent<HTMLInputElement>);
                     }}
                     className="w-full h-full overflow-hidden"
@@ -761,9 +769,12 @@ function CreateCharaForm() {
                                 backgroundColor: themeActionBgColor
                             })}
                             <div className="mt-4 ml-6">
-                                <ImageUploader
+                                <ImageGallery
                                     initialUrls={image_urls}
-                                    onImagesChange={(newUrls) => setImage_urls(newUrls)}
+                                    onImagesChange={(newUrls) => {
+                                        imageTracker.syncUrlList(newUrls, image_urls); // 【追加】
+                                        setImage_urls(newUrls);
+                                    }}
                                     itemClassName="w-32 h-32"
                                     cropStyle={{
                                         accentColor: themeActionBgColor,

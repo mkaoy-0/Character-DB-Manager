@@ -8,9 +8,10 @@ interface UseUnsavedChangesProps {
     isDirty: boolean;
     destinationUrl: string; // 戻り先のURL
     onSave: () => Promise<void> | void; // 保存処理
+    onDiscard?: () => Promise<void> | void; // 破棄時の任意コールバック（未保存画像のストレージ削除など）
 }
 
-export function useUnsavedChanges({ isDirty, destinationUrl, onSave }: UseUnsavedChangesProps) {
+export function useUnsavedChanges({ isDirty, destinationUrl, onSave, onDiscard }: UseUnsavedChangesProps) {
     const router = useRouter();
     const [showLeaveConfirmModal, setShowLeaveConfirmModal] = useState(false);
     const isBypassedRef = useRef(false);
@@ -73,9 +74,18 @@ export function useUnsavedChanges({ isDirty, destinationUrl, onSave }: UseUnsave
     };
 
     // 5. モーダル内の「破棄して戻る」
-    const handleConfirmDiscard = () => {
-        setShowLeaveConfirmModal(false);
-        router.push(destinationUrl);
+    // onDiscard があれば完了を待ってから遷移
+    const handleConfirmDiscard = async () => {
+        try {
+            if (onDiscard) {
+                await onDiscard();
+            }
+        } catch (error) {
+            console.error('破棄処理に失敗しました:', error);
+        } finally {
+            setShowLeaveConfirmModal(false);
+            router.push(destinationUrl);
+        }
     };
 
     // 6. キャンセル（モーダルを閉じる）

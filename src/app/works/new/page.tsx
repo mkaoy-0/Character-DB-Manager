@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useWorkForm } from "../hooks/useWorkForm";
+import { useImageSessionTracker } from "@/app/hooks/useImageSessionTracker";
 import { useCharacterSubmit, type CandidateCharacter } from "@/app/works/hooks/useCharacterSubmit";
 import * as workService from "@/app/services/workService";
 import { useUnsavedChanges } from "@/app/hooks/useUnsavedChanges";
@@ -38,6 +39,7 @@ const themeTextColor = BASE_COLOR.textColor; // 白
 
 function CreateWorkForm() {
     const router = useRouter();
+    const imageTracker = useImageSessionTracker(); // 追加削除画像追跡用
 
     const {
         fieldValues,
@@ -51,7 +53,7 @@ function CreateWorkForm() {
         handleDeleteHierarchicalEntry,
         handleToggleChange,
         handleSubmit,
-    } = useWorkForm(null);
+    } = useWorkForm(null, [], imageTracker.commitOnSaveSuccess);
 
     const {
         draftCharas,
@@ -109,6 +111,10 @@ function CreateWorkForm() {
         destinationUrl: createdWorkId ? `/works/${createdWorkId}` : "/works",
         onSave: async () => {
             await executeSave();
+        },
+        // 「破棄して戻る」時に未保存で追加した画像を一括削除
+        onDiscard: async () => {
+            await imageTracker.discardOnCancel();
         },
     });
 
@@ -279,8 +285,10 @@ function CreateWorkForm() {
                 <LogoUploader
                     imageUrl={fieldValues.logo}
                     onImageChange={(url) => {
+                        const nextUrl = url ?? '';
+                        imageTracker.syncSingleUrl(nextUrl, fieldValues.logo); // 【追加】
                         handleChange({
-                            target: { name: 'logo', value: url ?? '' }
+                            target: { name: 'logo', value: nextUrl }
                         } as unknown as React.ChangeEvent<HTMLInputElement>);
                     }}
                     className="w-full h-full overflow-hidden"
@@ -448,7 +456,10 @@ function CreateWorkForm() {
                             <div className="mt-4 ml-6">
                                 <ImageGallery
                                     initialUrls={image_urls}
-                                    onImagesChange={(newUrls) => setImage_urls(newUrls)}
+                                    onImagesChange={(newUrls) => {
+                                        imageTracker.syncUrlList(newUrls, image_urls); // 【追加】
+                                        setImage_urls(newUrls);
+                                    }}
                                     itemClassName="w-32 h-32"
                                     cropStyle={{
                                         accentColor: themeColor,
