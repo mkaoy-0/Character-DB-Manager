@@ -44,8 +44,8 @@ export type WorkFieldKey = keyof typeof WORK_FIELD_CONFIGS;
 
 export type WorkFormFieldValues = {
     [K in WorkFieldKey]: (typeof WORK_FIELD_CONFIGS)[K]["defaultValue"] extends boolean
-        ? boolean
-        : string;
+    ? boolean
+    : string;
 };
 
 // 階層構造（glossary / details）をまとめて扱うState型
@@ -118,6 +118,35 @@ export function workFormFieldValuesToPayloadFields(
     });
 
     return output;
+}
+
+// カスタム項目キー配列を正規化（trim・空文字除外・重複排除、順序維持）
+export function normalizeCustomKeys(
+    keys: readonly (string | null | undefined)[] | null | undefined
+): string[] {
+    if (!Array.isArray(keys)) return [];
+    const result: string[] = [];
+    const seen = new Set<string>();
+
+    for (const rawKey of keys) {
+        if (typeof rawKey !== "string") continue;
+        const trimmed = rawKey.trim();
+        if (!trimmed || seen.has(trimmed)) continue;
+        seen.add(trimmed);
+        result.push(trimmed);
+    }
+
+    return result;
+}
+
+// 編集開始時（基準）と保存時を比較し、「今回追加されたキー」だけを返す
+export function computeAddedCustomKeys(
+    baselineKeys: readonly (string | null | undefined)[] | null | undefined,
+    currentKeys: readonly (string | null | undefined)[] | null | undefined
+): string[] {
+    const baselineSet = new Set(normalizeCustomKeys(baselineKeys));
+    const normalizedCurrent = normalizeCustomKeys(currentKeys);
+    return normalizedCurrent.filter((key) => !baselineSet.has(key));
 }
 
 // 子要素の配列を安全に正規化

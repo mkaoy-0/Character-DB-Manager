@@ -62,6 +62,9 @@ function CreateWorkForm() {
         handleToggleChange,
         handleSubmit,
         imageTracker,
+        initialCharaIds,               // 編集開始時の紐づけキャラID一覧
+        initialCustomKeys,             // 編集開始時のカスタム項目キー一覧
+        handleCustomBaselineCommitted, // 保存成功後に基準を最新化するコールバック
     } = useWorkEdit();
 
 
@@ -74,6 +77,12 @@ function CreateWorkForm() {
     // ==============================
     // 保存前にページ移動したときに保存か破棄か確認する用
     // ==============================
+    // 編集開始時の基準と保存成功後の更新コールバックをまとめる
+    const customSyncBaseline = {
+        initialCharaIds,
+        initialCustomKeys,
+        onCommitted: handleCustomBaselineCommitted,
+    };
     const {
         showLeaveConfirmModal,
         guardNavigate,
@@ -86,7 +95,7 @@ function CreateWorkForm() {
         destinationUrl: `/works/${workId}`,
         onSave: async () => {
             const syntheticEvent = { preventDefault: () => { } } as React.FormEvent<HTMLFormElement>;
-            await handleSubmit(syntheticEvent);
+            await handleSubmit(syntheticEvent, undefined, customSyncBaseline);
         },
         // 「破棄して戻る」時に未保存で追加した画像を一括削除
         onDiscard: async () => {
@@ -135,7 +144,7 @@ function CreateWorkForm() {
     const handleFormSubmitWithRedirect = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         try {
-            await handleSubmit(e);
+            await handleSubmit(e, undefined, customSyncBaseline);
             bypassUnsavedGuard();
             router.push(`/works/${workId}`);
         } catch (error) {

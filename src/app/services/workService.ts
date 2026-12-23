@@ -122,14 +122,17 @@ export async function checkExistingCharaByName(newCharaName: string) {
     return { success: true, existingChara };
 }
 
-// 作品側の操作によるキャラ追加
+// 作品側の操作によるキャラ追加（作成時点でカスタム項目キーを '' 初期化して登録）
 export async function createNewCharaFromWorkPage(
     newCharaName: string,
     custom_keysArray: string[],
 ) {
     const initialCustomFields: Record<string, string> = {};
     custom_keysArray.forEach(key => {
-        initialCustomFields[key] = '';
+        const trimmed = key.trim();
+        if (trimmed) {
+            initialCustomFields[trimmed] = '';
+        }
     });
 
     const rawData = {
@@ -150,20 +153,29 @@ export async function createNewCharaFromWorkPage(
     return data;
 }
 
-// 作品側の操作の際、キャラのカスタム項目を更新
+// 作品側の操作の際、キャラのカスタム項目を補完する
+// 削除は行わない。既存キーの値も上書きしない。keysToAdd に含まれる未存在キーのみ '' で追加。
 export async function updateCharaCustomFieldByWorkPage(
     charaId: string,
     customFields: Record<string, string>,
-    custom_keysArray: string[]
+    keysToAdd: string[]
 ) {
+    if (!Array.isArray(keysToAdd) || keysToAdd.length === 0) {
+        return;
+    }
+
     let hasChanges = false;
-    const updatedFields = { ...customFields };
-    custom_keysArray.forEach((key: string) => {
+    const updatedFields: Record<string, string> = { ...(customFields ?? {}) };
+
+    for (const rawKey of keysToAdd) {
+        const key = typeof rawKey === "string" ? rawKey.trim() : "";
+        if (!key) continue;
         if (!(key in updatedFields)) {
             updatedFields[key] = '';
             hasChanges = true;
         }
-    });
+    }
+
     if (hasChanges) {
         const { error } = await supabase
             .from('characters')

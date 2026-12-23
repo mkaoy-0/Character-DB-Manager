@@ -9,12 +9,21 @@ import {
     WorkFieldKey,
     WorkFormFieldValues,
     WorkHierarchicalFields,
+    computeAddedCustomKeys,
     createInitialWorkFieldValues,
+    normalizeCustomKeys,
     workFormFieldValuesToPayloadFields,
 } from "@/app/works/config/workFields";
 
 // handleSubmit の引数に、保存成功時の Storage 一括削除を行うコールバックを追加
 type CommitImagesFn = (currentUrls: (string | null | undefined)[]) => Promise<void>;
+
+// カスタム項目同期の基準情報（編集開始時のキャラID一覧・キー一覧と、保存成功後の基準更新コールバック）
+export interface CustomSyncBaseline {
+    initialCharaIds: string[];
+    initialCustomKeys: string[];
+    onCommitted?: (nextCharaIds: string[], nextCustomKeys: string[]) => void;
+}
 
 export function useWorkForm(
     workId: string | null,
@@ -108,21 +117,34 @@ export function useWorkForm(
     const handleSubmit = async (
         e: React.FormEvent<HTMLFormElement>,
         charasInWork: any[],
-        setIsLoading: (loading: boolean) => void
+        setIsLoading: (loading: boolean) => void,
+        customSyncBaseline?: CustomSyncBaseline
     ): Promise<string | undefined> => {
         e.preventDefault();
 
         const convertedFields = workFormFieldValuesToPayloadFields(fieldValues);
-        const custom_keysArray = Array.isArray(convertedFields.default_custom_keys)
-            ? convertedFields.default_custom_keys
-            : [];
+        const custom_keysArray = normalizeCustomKeys(
+            Array.isArray(convertedFields.default_custom_keys)
+                ? convertedFields.default_custom_keys
+                : []
+        );
 
         const payload = {
             ...convertedFields,
+            default_custom_keys: custom_keysArray,
             image_urls: image_urls,
             glossary: hierarchical.glossary,
             details: hierarchical.details,
         } as any;
+
+        // 編集開始時との差分キー（今回追加されたキーのみ）
+        const baselineCharaIdSet = new Set(
+            (customSyncBaseline?.initialCharaIds ?? []).map((id) => String(id))
+        );
+        const addedCustomKeys = computeAddedCustomKeys(
+            customSyncBaseline?.initialCustomKeys ?? [],
+            custom_keysArray
+        );
 
         try {
             setIsLoading(true);
@@ -138,7 +160,7 @@ export function useWorkForm(
                 throw new Error("作品IDが確定できませんでした");
             }
 
-            // 新規キャラをDB作成してID確定
+            // 新規キャラをDB作成してID確定（作成時に custom_keysArray 全体を初期投入済み）
             const resolvedCharas = await Promise.all(
                 (charasInWork || []).map(async (chara: any) => {
                     if (!chara.id && chara.createPage) {
@@ -150,21 +172,35 @@ export function useWorkForm(
                             ...chara,
                             id: created.id,
                             custom_fields: chara.custom_fields ?? {},
+                            isNewlyCreated: true, // 二重更新防止フラグ
                         };
                     }
-                    return chara;
+                    return {
+                        ...chara,
+                        isNewlyCreated: false,
+                    };
                 })
             );
 
-            // IDを持つキャラのカスタム項目を更新（追加のみ）
+            // IDを持つキャラのカスタム項目を補完
+            // - 新規作成キャラ：createNewCharaFromWorkPage で初期投入済みなのでスキップ
+            // - 既存紐づけキャラ：編集開始時からの追加差分（addedCustomKeys）のみ補完
+            // - 新規紐づけキャラ：custom_keysArray 全体を補完
             for (const chara of resolvedCharas) {
                 if (!chara.id) continue;
+                if (chara.isNewlyCreated) continue;
+
+                const isExistingLinked = baselineCharaIdSet.has(String(chara.id));
+                const keysToApply = isExistingLinked ? addedCustomKeys : custom_keysArray;
+
+                if (keysToApply.length === 0) continue;
+
                 const currentFields: Record<string, string> = chara.custom_fields || {};
                 try {
                     await workService.updateCharaCustomFieldByWorkPage(
                         chara.id,
                         currentFields,
-                        custom_keysArray
+                        keysToApply
                     );
                 } catch (error) {
                     alert("キャラのカスタム項目更新エラー");
@@ -189,6 +225,13 @@ export function useWorkForm(
             if (commitImagesOnSaveSuccess) {
                 await commitImagesOnSaveSuccess(currentImageUrls);
             }
+
+            // 保存成功後に基準スナップショットを最新化（同画面での連続保存対策）
+            const savedCharaIds = resolvedCharas
+                .map((c: any) => c?.id)
+                .filter((id: any) => id != null)
+                .map((id: any) => String(id));
+            customSyncBaseline?.onCommitted?.(savedCharaIds, custom_keysArray);
 
             console.log("作品情報・キャラ紐づけの一括保存完了！");
             return targetWorkId;

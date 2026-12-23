@@ -7,6 +7,7 @@ import {
     WorkFormFieldValues,
     WorkHierarchicalFields,
     dbWorkDataToFormFieldValues,
+    normalizeCustomKeys,
     normalizeDetailsList,
     normalizeGlossaryList,
 } from "@/app/works/config/workFields";
@@ -29,12 +30,20 @@ export function useFetchWork(workId: string | null) {
     // ロード時に取得した初期画像URL
     const [initialImageUrls, setInitialImageUrls] = useState<string[]>([]);
 
+    // 編集開始時に紐づいていたキャラID一覧（既存/新規紐づけ判定用）
+    const [initialCharaIds, setInitialCharaIds] = useState<string[]>([]);
+
+    // 編集開始時の default_custom_keys 一覧（追加差分計算用）
+    const [initialCustomKeys, setInitialCustomKeys] = useState<string[]>([]);
+
     // LoadingUI設定用
     const [isLoading, setIsLoading] = useState(false);
 
     const fetchWorkData = async (setters: FetchWorkSetters) => {
         if (!workId) {
             setInitialImageUrls([]);
+            setInitialCharaIds([]);
+            setInitialCustomKeys([]);
             return;
         }
         setIsLoading(true);
@@ -59,6 +68,12 @@ export function useFetchWork(workId: string | null) {
                 }
                 setInitialImageUrls(snapshotUrls);
 
+                // DB上の default_custom_keys を初期基準キーとして保存
+                const rawCustomKeys = Array.isArray(data.default_custom_keys)
+                    ? data.default_custom_keys
+                    : [];
+                setInitialCustomKeys(normalizeCustomKeys(rawCustomKeys));
+
                 setters.setCreatedAt(data.created_at);
                 setters.setUpdatedAt(data.updated_at);
 
@@ -76,6 +91,17 @@ export function useFetchWork(workId: string | null) {
                     .filter(Boolean) || [];
 
                 setCharasInWork(extractedCharacters);
+
+                // 初期紐づけキャラIDを重複排除して保存
+                const idSet = new Set<string>();
+                for (const chara of extractedCharacters) {
+                    if (chara?.id != null) {
+                        idSet.add(String(chara.id));
+                    }
+                }
+                setInitialCharaIds(Array.from(idSet));
+            } else {
+                setInitialCharaIds([]);
             }
 
             // 全キャラ取得
@@ -95,6 +121,8 @@ export function useFetchWork(workId: string | null) {
         charasInWork,
         allCharasIdName,
         initialImageUrls,
+        initialCharaIds,
+        initialCustomKeys,
         isLoading,
         setIsLoading,
         fetchWorkData,
