@@ -22,6 +22,8 @@ const CHARACTER_SORT_OPTIONS: SortOption<SortField>[] = [
     { value: "real_name", label: "本名順" },
     { value: "age", label: "年齢順" },
     { value: "real_age", label: "実年齢順" },
+    { value: "apparent_age", label: "見た目年齢順" },
+    { value: "death_age", label: "享年順" },
     { value: "height", label: "身長順" },
     { value: "birthday", label: "誕生日順" },
     { value: "created_at", label: "作成日時順" },

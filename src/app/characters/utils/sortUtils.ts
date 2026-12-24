@@ -2,15 +2,17 @@
 import { Character } from "@/app/types/dataTypes";
 import { extractNumber } from "../utils/ageUtils";
 
-export type SortField = 
-    | "name" 
-    | "real_name" 
-    | "age" 
-    | "real_age" 
-    | "height" 
-    | "birthday" 
-    | "created_at" 
-    | "updated_at" 
+export type SortField =
+    | "name"
+    | "real_name"
+    | "age"
+    | "real_age"
+    | "apparent_age"
+    | "death_age"
+    | "height"
+    | "birthday"
+    | "created_at"
+    | "updated_at"
     | "random";
 
 export type SortOrder = "asc" | "desc";
@@ -39,11 +41,11 @@ export function sortCharacters(
     return [...charas].sort((a, b) => {
         // 1. 名前・本名のソート（kana / real_name_kana があれば優先、空欄・記号始まりは最後尾）
         if (field === "name" || field === "real_name") {
-            const valA = field === "name" 
-                ? (a.kana || a.name || "") 
+            const valA = field === "name"
+                ? (a.kana || a.name || "")
                 : (a.real_name_kana || a.real_name || "");
-            const valB = field === "name" 
-                ? (b.kana || b.name || "") 
+            const valB = field === "name"
+                ? (b.kana || b.name || "")
                 : (b.real_name_kana || b.real_name || "");
 
             const isTailA = isSymbolOrEmpty(valA);
@@ -61,21 +63,41 @@ export function sortCharacters(
             return valA.localeCompare(valB, "ja") * multiplier;
         }
 
-        // 2. 年齢・実年齢のソート（数値化・未入力や0は最後尾）
-        if (field === "age" || field === "real_age") {
-            const rawA = field === "age" ? a.age : a.real_age;
-            const rawB = field === "age" ? b.age : b.real_age;
-            
+        // 2. 年齢・実年齢・見た目年齢・享年のソート（数値化・空欄/数値なし/0は昇順・降順問わず最後尾）
+        if (
+            field === "age" ||
+            field === "real_age" ||
+            field === "apparent_age" ||
+            field === "death_age"
+        ) {
+            // 対象フィールドに応じた生値を取得
+            const rawA =
+                field === "age" ? a.age :
+                    field === "real_age" ? a.real_age :
+                        field === "apparent_age" ? a.apparent_age :
+                            a.death_age;
+
+            const rawB =
+                field === "age" ? b.age :
+                    field === "real_age" ? b.real_age :
+                        field === "apparent_age" ? b.apparent_age :
+                            b.death_age;
+
+            // 文字列から数値を抽出（空欄や数値が含まれない文字列は null）
             const numA = extractNumber(rawA);
             const numB = extractNumber(rawB);
 
-            const isValidA = numA !== null && numA !== 0;
-            const isValidB = numB !== null && numB !== 0;
+            // 有効な数値（null 以外かつ 0 以外）かどうかを判定
+            const isValidA = numA !== null;
+            const isValidB = numB !== null;
 
+            // 片方だけ無効なら、無効側を必ず最後尾（+1 / -1）へ送る
             if (!isValidA && isValidB) return 1;
             if (isValidA && !isValidB) return -1;
+            // 両方無効なら順序を維持
             if (!isValidA && !isValidB) return 0;
 
+            // 両方有効なら数値比較（multiplier で昇順/降順を切り替え）
             return (numA! - numB!) * multiplier;
         }
 

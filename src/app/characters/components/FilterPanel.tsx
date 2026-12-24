@@ -14,6 +14,7 @@ import {
     VisibilityOption,
 } from "../utils/filterUtils";
 
+// 一覧テーブルの各列の表示・非表示状態
 export type ColumnVisibility = {
     works: boolean;
     gender: boolean;
@@ -56,11 +57,12 @@ type FilterRowConfig = {
     adminOnly?: boolean;
 };
 
+// パネル内の各行設定（列の表示トグル有無・詳細フィルター有無）
 const FILTER_ROW_CONFIGS: FilterRowConfig[] = [
     { key: "visibility", label: "公開状態", hasFilter: true, hasColumnToggle: false, adminOnly: true },
     { key: "works", label: "登場作品", hasFilter: true, hasColumnToggle: true },
     { key: "gender", label: "性別", hasFilter: true, hasColumnToggle: true },
-    { key: "age", label: "年齢 / 実年齢", hasFilter: true, hasColumnToggle: true },
+    { key: "age", label: "年齢", hasFilter: true, hasColumnToggle: true },
     { key: "height", label: "身長", hasFilter: true, hasColumnToggle: true },
     { key: "birthday", label: "誕生日", hasFilter: true, hasColumnToggle: true },
     { key: "firstPerson", label: "一人称", hasFilter: false, hasColumnToggle: true },
@@ -96,6 +98,7 @@ type RangeFilterFieldProps = {
     onChange: (next: RangeFilterValue) => void;
 };
 
+// 数値範囲（下限〜上限）の絞り込み入力コンポーネント
 function RangeFilterField({
     label,
     unit,
@@ -151,6 +154,7 @@ type FilterChipProps = {
     className?: string;
 };
 
+// 複数選択チップボタン
 function FilterChip({ label, checked, onClick, style, className }: FilterChipProps) {
     const checkedStateClass = `bg-blue-500 text-white border-blue-500 font-medium ${UI.accentRing}`;
     const uncheckedStateClass = `${UI.surfaceWhite} ${UI.textSecondary} ${UI.borderSubtle} ${UI.hoverLight}`;
@@ -175,7 +179,13 @@ type ArrayFilterKey =
     | "selectedBirthMonths"
     | "selectedVisibility";
 
-type RangeFilterKey = "ageRange" | "realAgeRange" | "heightRange";
+// 範囲指定フィルターのキー一覧に見た目年齢(apparentAgeRange)と享年(deathAgeRange)を追加
+type RangeFilterKey =
+    | "ageRange"
+    | "realAgeRange"
+    | "apparentAgeRange"
+    | "deathAgeRange"
+    | "heightRange";
 
 export function hasSelectedFilterChips(filters: DetailFilterState): boolean {
     return (
@@ -202,6 +212,7 @@ export default function FilterPanel({
     const [mounted, setMounted] = useState(false);
     const [openAccordions, setOpenAccordions] = useState<{ [key: string]: boolean }>({});
 
+    // 誕生月（1〜12月）の選択肢を生成
     const monthOptions = useMemo(
         () => Array.from({ length: 12 }, (_, i) => (i + 1).toString()),
         []
@@ -211,6 +222,7 @@ export default function FilterPanel({
         setMounted(true);
     }, []);
 
+    // モーダル表示中は背景のスクロールを固定
     useEffect(() => {
         if (isOpen) {
             document.body.style.overflow = "hidden";
@@ -226,6 +238,7 @@ export default function FilterPanel({
         setOpenAccordions((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
+    // 配列系フィルターの選択トグル
     const toggleArrayItem = (key: ArrayFilterKey, item: string) => {
         setDetailFilters((prev) => {
             const currentList = (prev[key] ?? []) as string[];
@@ -236,10 +249,12 @@ export default function FilterPanel({
         });
     };
 
+    // 範囲系フィルター（年齢・実年齢・見た目年齢・享年・身長）の更新
     const updateRange = (key: RangeFilterKey, next: RangeFilterValue) => {
         setDetailFilters((prev) => ({ ...prev, [key]: next }));
     };
 
+    // 一覧テーブル列の表示切り替え
     const toggleColumn = (key: keyof ColumnVisibility) => {
         setVisibleColumns((prev) => ({
             ...prev,
@@ -261,6 +276,7 @@ export default function FilterPanel({
                 className={`${UI.surfaceWhite} w-full max-w-2xl max-h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-black animate-in fade-in zoom-in-95 duration-150`}
                 onClick={(e) => e.stopPropagation()}
             >
+                {/* ヘッダー */}
                 <div className={`flex items-center justify-between px-6 py-4 border-b ${UI.borderLine} ${UI.surfaceSubtle} shrink-0`}>
                     <div className="flex items-center gap-2">
                         <h2 className={`font-bold text-lg ${UI.textPrimary}`}>表示設定・絞り込みフィルター</h2>
@@ -279,6 +295,7 @@ export default function FilterPanel({
                     </button>
                 </div>
 
+                {/* フィルター項目一覧 */}
                 <div className="p-6 overflow-y-auto text-sm flex-1">
                     <div className={FILTER_LAYOUT.listContainer}>
                         {FILTER_ROW_CONFIGS.filter((row) => !row.adminOnly || isAdmin).map(
@@ -286,6 +303,7 @@ export default function FilterPanel({
                                 const isVisible = hasColumnToggle ? Boolean(visibleColumns[key as keyof ColumnVisibility]) : true;
                                 const isOpen = Boolean(openAccordions[key]);
 
+                                // 各行の「設定中」バッジ表示判定
                                 let hasActiveSubFilter = false;
                                 if (key === "visibility") {
                                     hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedVisibility");
@@ -299,10 +317,13 @@ export default function FilterPanel({
                                 if (key === "themeCategory") {
                                     hasActiveSubFilter = isDetailFilterActive(detailFilters, "selectedCategories");
                                 }
+                                // 年齢・実年齢・見た目年齢・享年のいずれかが有効なら「設定中」にする
                                 if (key === "age") {
                                     hasActiveSubFilter =
                                         isDetailFilterActive(detailFilters, "ageRange") ||
-                                        isDetailFilterActive(detailFilters, "realAgeRange");
+                                        isDetailFilterActive(detailFilters, "realAgeRange") ||
+                                        isDetailFilterActive(detailFilters, "apparentAgeRange") ||
+                                        isDetailFilterActive(detailFilters, "deathAgeRange");
                                 }
                                 if (key === "height") {
                                     hasActiveSubFilter = isDetailFilterActive(detailFilters, "heightRange");
@@ -423,6 +444,7 @@ export default function FilterPanel({
                                                     </div>
                                                 )}
 
+                                                {/* 年齢・実年齢・見た目年齢・享年の4項目で範囲指定 */}
                                                 {key === "age" && (
                                                     <div className="space-y-3">
                                                         <RangeFilterField
@@ -436,6 +458,18 @@ export default function FilterPanel({
                                                             unit="歳"
                                                             value={detailFilters.realAgeRange}
                                                             onChange={(next) => updateRange("realAgeRange", next)}
+                                                        />
+                                                        <RangeFilterField
+                                                            label="見た目年齢で絞り込む"
+                                                            unit="歳"
+                                                            value={detailFilters.apparentAgeRange}
+                                                            onChange={(next) => updateRange("apparentAgeRange", next)}
+                                                        />
+                                                        <RangeFilterField
+                                                            label="享年で絞り込む"
+                                                            unit="歳"
+                                                            value={detailFilters.deathAgeRange}
+                                                            onChange={(next) => updateRange("deathAgeRange", next)}
                                                         />
                                                     </div>
                                                 )}
@@ -472,6 +506,7 @@ export default function FilterPanel({
                     </div>
                 </div>
 
+                {/* フッター */}
                 <div className={`flex items-center justify-between px-6 py-3 border-t ${UI.borderLine} ${UI.surfaceSubtle} shrink-0`}>
                     {showResetButton ? (
                         <button

@@ -3,31 +3,52 @@ import { Character } from "@/app/types/dataTypes";
 import { normalizeDetailsList } from "@/app/characters/config/charaFields";
 import { normalizeText } from "@/app/utils/normalizeTextUtils";
 
-export type FieldSearchTarget =
-    | "name"
-    | "real_name"
-    | "gender"
-    | "first_person"
-    | "second_person"
-    | "likes"
-    | "dislikes"
-    | "skills"
-    | "theme_color"
-    | "work";
+// 検索ターゲット定義の共通型（ここをマスターにして型・選択肢・ラベルを自動派生させる）
+type TargetDef<K extends string> = {
+    value: K;
+    label: string;
+};
 
-export type RelationshipSearchTarget =
-    | "relationship_target"
-    | "relationship_name";
+// 基本フィールド定義（年齢4項目＋誕生日を追加した全15項目）
+const FIELD_TARGET_DEFS = [
+    { value: "name", label: "名前" },
+    { value: "real_name", label: "本名" },
+    { value: "age", label: "年齢" },
+    { value: "real_age", label: "実年齢" },
+    { value: "apparent_age", label: "見た目年齢" },
+    { value: "death_age", label: "享年" },
+    { value: "birthday", label: "誕生日" },
+    { value: "gender", label: "性別" },
+    { value: "first_person", label: "一人称" },
+    { value: "second_person", label: "二人称" },
+    { value: "likes", label: "好きなもの" },
+    { value: "dislikes", label: "嫌いなもの" },
+    { value: "skills", label: "特技" },
+    { value: "theme_color", label: "テーマカラー" },
+    { value: "work", label: "作品名" },
+] as const satisfies readonly TargetDef<string>[];
 
-export type OptionalSearchTarget =
-    | "introduction"
-    | "details"
-    | "sample_voices"
-    | "custom_field_term"
-    | "custom_field_description"
-    | "relationship_description"
-    | "relationship_thoughts";
+// 関係性フィールド定義
+const RELATIONSHIP_TARGET_DEFS = [
+    { value: "relationship_target", label: "相手名" },
+    { value: "relationship_name", label: "関係性名" },
+] as const satisfies readonly TargetDef<string>[];
 
+// オプションフィールド定義
+const OPTIONAL_TARGET_DEFS = [
+    { value: "introduction", label: "紹介文" },
+    { value: "details", label: "詳細" },
+    { value: "sample_voices", label: "サンプルボイス" },
+    { value: "custom_field_term", label: "キャラ固有項目（項目名）" },
+    { value: "custom_field_description", label: "キャラ固有項目（説明）" },
+    { value: "relationship_description", label: "関係性（説明）" },
+    { value: "relationship_thoughts", label: "関係性（心情）" },
+] as const satisfies readonly TargetDef<string>[];
+
+// マスター配列から各ターゲット型を自動導出
+export type FieldSearchTarget = (typeof FIELD_TARGET_DEFS)[number]["value"];
+export type RelationshipSearchTarget = (typeof RELATIONSHIP_TARGET_DEFS)[number]["value"];
+export type OptionalSearchTarget = (typeof OPTIONAL_TARGET_DEFS)[number]["value"];
 export type SearchTarget =
     | FieldSearchTarget
     | RelationshipSearchTarget
@@ -38,82 +59,42 @@ export type SearchTargetOption<T extends SearchTarget = SearchTarget> = {
     label: string;
 };
 
-/** 「すべて」行選択時に検索対象となる既存10項目 */
-export const ALL_FIELD_SEARCH_TARGETS: FieldSearchTarget[] = [
-    "name",
-    "real_name",
-    "gender",
-    "first_person",
-    "second_person",
-    "likes",
-    "dislikes",
-    "skills",
-    "theme_color",
-    "work",
-];
+// 既存互換のためキー配列とオプション配列をマスターから生成
+export const ALL_FIELD_SEARCH_TARGETS: FieldSearchTarget[] =
+    FIELD_TARGET_DEFS.map((d) => d.value);
 
-export const FIELD_SEARCH_TARGET_OPTIONS: SearchTargetOption<FieldSearchTarget>[] = [
-    { value: "name", label: "名前" },
-    { value: "real_name", label: "本名" },
-    { value: "gender", label: "性別" },
-    { value: "first_person", label: "一人称" },
-    { value: "second_person", label: "二人称" },
-    { value: "likes", label: "好きなもの" },
-    { value: "dislikes", label: "嫌いなもの" },
-    { value: "skills", label: "特技" },
-    { value: "theme_color", label: "テーマカラー" },
-    { value: "work", label: "作品名" },
-];
+export const FIELD_SEARCH_TARGET_OPTIONS: SearchTargetOption<FieldSearchTarget>[] =
+    FIELD_TARGET_DEFS.map((d) => ({ value: d.value, label: d.label }));
 
-export const RELATIONSHIP_SEARCH_TARGET_OPTIONS: SearchTargetOption<RelationshipSearchTarget>[] = [
-    { value: "relationship_target", label: "相手名" },
-    { value: "relationship_name", label: "関係性名" },
-];
+export const RELATIONSHIP_SEARCH_TARGET_OPTIONS: SearchTargetOption<RelationshipSearchTarget>[] =
+    RELATIONSHIP_TARGET_DEFS.map((d) => ({ value: d.value, label: d.label }));
 
-export const OPTIONAL_SEARCH_TARGET_OPTIONS: SearchTargetOption<OptionalSearchTarget>[] = [
-    { value: "introduction", label: "紹介文" },
-    { value: "details", label: "詳細" },
-    { value: "sample_voices", label: "サンプルボイス" },
-    { value: "custom_field_term", label: "固有項目（項目名）" },
-    { value: "custom_field_description", label: "固有項目（説明）" },
-    { value: "relationship_description", label: "関係性（説明）" },
-    { value: "relationship_thoughts", label: "関係性（心情）" },
-];
+export const OPTIONAL_SEARCH_TARGET_OPTIONS: SearchTargetOption<OptionalSearchTarget>[] =
+    OPTIONAL_TARGET_DEFS.map((d) => ({ value: d.value, label: d.label }));
 
 export const RELATIONSHIP_SEARCH_TARGETS: RelationshipSearchTarget[] =
-    RELATIONSHIP_SEARCH_TARGET_OPTIONS.map((opt) => opt.value);
+    RELATIONSHIP_TARGET_DEFS.map((d) => d.value);
 
 export const OPTIONAL_SEARCH_TARGETS: OptionalSearchTarget[] =
-    OPTIONAL_SEARCH_TARGET_OPTIONS.map((opt) => opt.value);
+    OPTIONAL_TARGET_DEFS.map((d) => d.value);
 
-/** 「全選択」ボタンで選択される文字通りの全19項目 */
+/** 「全選択」ボタンで選択される文字通りの全項目 */
 export const EVERY_SEARCH_TARGETS: SearchTarget[] = [
     ...ALL_FIELD_SEARCH_TARGETS,
     ...RELATIONSHIP_SEARCH_TARGETS,
     ...OPTIONAL_SEARCH_TARGETS,
 ];
 
-const SEARCH_TARGET_LABEL_MAP: Record<SearchTarget, string> = {
-    name: "名前",
-    real_name: "本名",
-    gender: "性別",
-    first_person: "一人称",
-    second_person: "二人称",
-    likes: "好きなもの",
-    dislikes: "嫌いなもの",
-    skills: "特技",
-    theme_color: "テーマカラー",
-    work: "作品名",
-    relationship_target: "関係性(相手名)",
-    relationship_name: "関係性(関係性名)",
-    relationship_description: "関係性(説明)",
-    relationship_thoughts: "関係性(どう思ってるか)",
-    introduction: "紹介文",
-    details: "詳細",
-    sample_voices: "サンプルボイス",
-    custom_field_term: "カスタム項目名",
-    custom_field_description: "カスタム内容",
-};
+// ラベル表記は一旦 OPTIONS 側に統一してマスターから自動生成
+const ALL_TARGET_DEFS: readonly TargetDef<SearchTarget>[] = [
+    ...FIELD_TARGET_DEFS,
+    ...RELATIONSHIP_TARGET_DEFS,
+    ...OPTIONAL_TARGET_DEFS,
+];
+
+const SEARCH_TARGET_LABEL_MAP = Object.fromEntries(
+    ALL_TARGET_DEFS.map((d) => [d.value, d.label])
+) as Record<SearchTarget, string>;
 
 export function getSearchTargetLabel(target: SearchTarget): string {
     return SEARCH_TARGET_LABEL_MAP[target] ?? target;
@@ -175,6 +156,55 @@ function includesNormalized(source: unknown, normalizedQuery: string): boolean {
     return typeof source === "string" && normalizeText(source).includes(normalizedQuery);
 }
 
+// 年齢検索用に「歳 / 才」の有無を吸収した比較候補を生成する
+function buildAgeSearchCandidates(value: string): string[] {
+    const normalized = normalizeText(value).trim();
+    if (!normalized) return [];
+
+    const stripped = normalized.replace(/(歳|才)$/g, "").trim();
+    const candidates = new Set<string>([normalized]);
+    if (stripped) {
+        candidates.add(stripped);
+        candidates.add(`${stripped}歳`);
+        candidates.add(`${stripped}才`);
+    }
+    return Array.from(candidates);
+}
+
+// 年齢4項目（年齢・実年齢・見た目年齢・享年）の相互ヒット判定
+function matchesAgeField(source: unknown, normalizedQuery: string): boolean {
+    if (typeof source !== "string" || !source.trim()) return false;
+
+    const sourceCandidates = buildAgeSearchCandidates(source);
+    const queryCandidates = buildAgeSearchCandidates(normalizedQuery);
+
+    return sourceCandidates.some((src) =>
+        queryCandidates.some((q) => src.includes(q) || q.includes(src))
+    );
+}
+
+// mmdd の連結文字列は桁またぎ誤爆の原因になるため candidates から外す
+function buildBirthdaySearchCandidates(birthday: unknown): { mmdd: string; labels: string[] } | null {
+    if (typeof birthday !== "string") return null;
+    const digits = birthday.replace(/\D/g, "");
+    if (digits.length < 4) return null;
+
+    const mmdd = digits.slice(0, 4);
+    const monthNum = parseInt(mmdd.slice(0, 2), 10);
+    const dayNum = parseInt(mmdd.slice(2, 4), 10);
+    if (Number.isNaN(monthNum) || Number.isNaN(dayNum)) return null;
+
+    const labels = [
+        `${monthNum}月${dayNum}日`,
+        `${mmdd.slice(0, 2)}月${mmdd.slice(2, 4)}日`,
+        `${monthNum}/${dayNum}`,
+        `${mmdd.slice(0, 2)}/${mmdd.slice(2, 4)}`,
+    ].map((c) => normalizeText(c));
+
+    return { mmdd, labels };
+}
+
+
 function matchesSingleTarget(
     chara: Character,
     normalizedQuery: string,
@@ -192,6 +222,29 @@ function matchesSingleTarget(
                 includesNormalized(chara.real_name, normalizedQuery) ||
                 includesNormalized(chara.real_name_kana, normalizedQuery)
             );
+        // 年齢4項目の検索（DBが "20" でも検索語が "20歳" でもヒット）
+        case "age":
+            return matchesAgeField(chara.age, normalizedQuery);
+        case "real_age":
+            return matchesAgeField(chara.real_age, normalizedQuery);
+        case "apparent_age":
+            return matchesAgeField(chara.apparent_age, normalizedQuery);
+        case "death_age":
+            return matchesAgeField(chara.death_age, normalizedQuery);
+        // 誕生日の検索（MMDD と 〇月〇日 / 〇/〇 の両方に対応）
+        case "birthday": {
+            const parsed = buildBirthdaySearchCandidates(chara.birthday);
+            if (!parsed) {
+                return includesNormalized(chara.birthday, normalizedQuery);
+            }
+            // 4桁の数字クエリ（例: "1105"）は MMDD 完全一致で判定して桁またぎ誤爆を防ぐ
+            const queryDigits = normalizedQuery.replace(/\D/g, "");
+            if (/^\d{4}$/.test(normalizedQuery) && queryDigits === parsed.mmdd) {
+                return true;
+            }
+            // それ以外（例: "05", "11/05", "11月5日"）は表記候補に対して部分一致
+            return parsed.labels.some((label) => label.includes(normalizedQuery));
+        }
         case "likes":
             return (
                 Array.isArray(chara.likes) &&
@@ -316,6 +369,7 @@ export function filterCharactersBySearch(
         )
     );
 }
+
 
 /**
  * 検索クエリにヒットした関係性アイテムのリストを抽出するヘルパー

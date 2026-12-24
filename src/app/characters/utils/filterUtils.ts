@@ -123,6 +123,24 @@ export const DETAIL_FILTER_DEFS = [
         matches: (chara, range) => matchesRangeFilter(extractNumber(chara.real_age), range),
     }),
     defineFilterField({
+        key: "realAgeRange",
+        defaultValue: EMPTY_RANGE,
+        isActive: (v) => Boolean(v?.enabled),
+        matches: (chara, range) => matchesRangeFilter(extractNumber(chara.real_age), range),
+    }),
+    defineFilterField({
+        key: "apparentAgeRange",
+        defaultValue: EMPTY_RANGE,
+        isActive: (v) => Boolean(v?.enabled),
+        matches: (chara, range) => matchesRangeFilter(extractNumber(chara.apparent_age), range),
+    }),
+    defineFilterField({
+        key: "deathAgeRange",
+        defaultValue: EMPTY_RANGE,
+        isActive: (v) => Boolean(v?.enabled),
+        matches: (chara, range) => matchesRangeFilter(extractNumber(chara.death_age), range),
+    }),
+    defineFilterField({
         key: "heightRange",
         defaultValue: EMPTY_RANGE,
         isActive: (v) => Boolean(v?.enabled),
