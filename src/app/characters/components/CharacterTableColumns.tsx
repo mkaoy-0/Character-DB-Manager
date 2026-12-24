@@ -27,6 +27,34 @@ type CreateCharacterTableColumnsParams = {
     sortField: SortField;
 };
 
+// 年齢カラム下部に表示する補足年齢（実・見・享）を組み立てる
+function buildSubAgeItems(chara: Character): string[] {
+    const baseFormatted = formatAgeSuffix(chara.age)?.trim() || "";
+    const baseRaw = chara.age?.trim() || "";
+
+    const defs: { label: string; value?: string | null }[] = [
+        { label: "実", value: chara.real_age },
+        { label: "見", value: chara.apparent_age },
+        { label: "享", value: chara.death_age },
+    ];
+
+    const items: string[] = [];
+
+    for (const { label, value } of defs) {
+        const raw = value?.trim();
+        if (!raw) continue;
+
+        const formatted = formatAgeSuffix(raw)?.trim() || raw;
+        // 年齢と同一（生値または接尾辞整形後が一致）なら非表示
+        if (raw === baseRaw || (baseFormatted && formatted === baseFormatted)) {
+            continue;
+        }
+        items.push(`${label}:${formatted}`);
+    }
+
+    return items;
+}
+
 export function createCharacterTableColumns({
     visibleColumns,
     isRelationshipSearch,
@@ -122,15 +150,27 @@ export function createCharacterTableColumns({
             key: "age",
             label: "年齢",
             show: visibleColumns.age,
-            tdClassName: TD_CENTER,
-            render: (chara: Character) => (
-                <>
-                    <div>{formatAgeSuffix(chara.age) || "-"}</div>
-                    {chara.real_age && chara.real_age !== chara.age && (
-                        <div className={ELEMENT_TEXT(500)}>（{formatAgeSuffix(chara.real_age)}）</div>
-                    )}
-                </>
-            ),
+            tdClassName: `${TD_CENTER} !whitespace-normal max-w-[200px] min-w-[96px]`,
+            render: (chara: Character) => {
+                // 空欄・年齢と同一の項目を除外して補足リストを生成
+                const subAgeItems = buildSubAgeItems(chara);
+
+                return (
+                    <>
+                        <div>{formatAgeSuffix(chara.age) || "-"}</div>
+                        {/* 複数ある場合は1行ずつ改行して表示 */}
+                        {subAgeItems.length > 0 && (
+                            <div className={`${ELEMENT_TEXT(500)} leading-snug mt-0.5 space-y-0.5`}>
+                                {subAgeItems.map((item) => (
+                                    <div key={item} className="break-words">
+                                        {item}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </>
+                );
+            },
         },
         {
             key: "height",
