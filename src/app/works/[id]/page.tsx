@@ -193,9 +193,33 @@ function ShowWorkDetailMethod() {
                     )}
                 </div>
             </div>
-            <div className="mt-3 ml-1">
-                <p className={`${profilePStyle} text-sm text-gray-500 italic`}>
-                    🏳 発足日：{formatReleaseDate(fieldValues.release_date)}
+
+            <div className="mt-3 ml-1 flex items-center justify-between gap-4">
+                {/* 左端：略称バッジ */}
+                <div className="min-w-0 shrink-0">
+                    {fieldValues.abbreviation && (
+                        <span className="inline-flex items-center rounded-xl bg-slate-200 px-3 py-1 text-xs font-medium text-slate-600 whitespace-nowrap">
+                            {fieldValues.abbreviation!.trim()}
+                        </span>
+                    )}
+                </div>
+
+                {/* 右寄り固定開始：発足日（一番長い表記が入る幅を w-[...] で確保） */}
+                <p className="w-[210px] shrink-0 text-left text-sm text-gray-500 italic inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-3.5 h-3.5 shrink-0 not-italic text-gray-400 origin-bottom -skew-x-12"
+                        aria-hidden="true"
+                    >
+                        <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                        <line x1="4" y1="22" x2="4" y2="15" />
+                    </svg>
+                    <span>発足日：{formatReleaseDate(fieldValues.release_date)}</span>
                 </p>
             </div>
         </div>

@@ -329,6 +329,7 @@ function CreateWorkForm() {
                 <div className={`${profileBlockStyle} max-w-none w-full md:col-span-2`}>
                     {renderTextArea({ label: 'タイトル', name: 'title', placeholder: 'タイトルを入力' })}
                     {renderTextArea({ label: 'ふりがな', name: 'kana', placeholder: 'ふりがなを入力' })}
+                    {renderTextArea({ label: '略称', name: 'abbreviation', placeholder: '略称を入力' })}
                     {renderTextArea({ label: '発足日', name: 'release_date', placeholder: '発足日を入力（yyyy-mm-dd）' })}
                     {renderTextArea({ label: 'カスタム項目', value: fieldValues.default_custom_keys, onChange: (e) => handleFieldValueChange('default_custom_keys', e.target.value), placeholder: 'カスタム項目を入力（"、"区切り）' })}
                 </div>

@@ -127,6 +127,7 @@ export type Work = {
     image_urls?: string[] | null;
     default_custom_keys?: string[] | null;
     glossary?: WorkGlossaryValue | null;
+    abbreviation?: string | null;
     show_details?: boolean | null;
     show_synopsis?: boolean | null;
     show_overview?: boolean | null;
@@ -146,7 +147,8 @@ export type WorkWritePayload = {
     image_urls?: string[];
     default_custom_keys: string[];
     glossary: HierarchicalEntry[]; // jsonb配列で保存
-
+    abbreviation: string | null;
+    
     show_details: boolean;
     show_synopsis: boolean;
     show_overview: boolean;

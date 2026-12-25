@@ -31,6 +31,7 @@ export const WORK_FIELD_CONFIGS = {
     synopsis: { kind: "text", defaultValue: "" },
     overview: { kind: "text", defaultValue: "" },
     logo: { kind: "text", defaultValue: "" },
+    abbreviation: { kind: "text", defaultValue: ""},
 
     show_details: { kind: "boolean", defaultValue: false },
     show_synopsis: { kind: "boolean", defaultValue: true },
