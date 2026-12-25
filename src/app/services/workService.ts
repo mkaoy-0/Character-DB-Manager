@@ -86,6 +86,7 @@ export async function deleteWork(workId: string) {
 
     invalidateWorksCache();
     invalidateWorkCharactersCache();
+    invalidateCharactersCache();
 }
 
 // ========================

@@ -34,8 +34,21 @@ export async function fetchAllWorksOfDefaultCustomFields() {
         .select('id, title, kana, default_custom_keys');
 
     if (error) {
-        console.error("作品取得エラー:", error.message);
+        console.error("全作品タイトル・カスタム項目取得エラー:", error.message);
         return null;
+    }
+    return data;
+}
+
+// 全作品のIDとタイトルとかなと略称を取得
+export async function fetchAllWorksOfAbbreviation() {
+    const { data, error } = await supabase
+        .from('works')
+        .select('id, title, kana, abbreviation');
+
+    if (error) {
+        console.error("全作品タイトル・略称取得エラー:", error.message);
+        throw error;
     }
     return data;
 }

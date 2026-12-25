@@ -3,7 +3,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import * as characterService from "@/app/services/characterService";
-import * as workService from "@/app/services/workService";
 import { getCharaAllCache, setCharaAllCache } from "@/app/hooks/dataCache";
 
 export function useFetchAllChara() {
@@ -32,7 +31,7 @@ export function useFetchAllChara() {
             const [charaData, charaWorksData, workData] = await Promise.all([
                 characterService.fetchAllChara(),
                 characterService.fetchAllCharaWorks(),
-                workService.fetchAllWorks(),
+                characterService.fetchAllWorksOfAbbreviation(),
             ]);
 
             const nextCharas = charaData ?? [];
