@@ -71,6 +71,8 @@ function matchesVisibilityFilter(
 
 export type FilterMatchContext = {
     charaWorksMap: Map<string, string[]>;
+    charaWorkIdsMap?: Map<string, Set<string>>;
+    workTitleToIdsMap?: Map<string, Set<string>>;
 };
 
 export type FilterFieldDef<K extends string, V> = {
@@ -89,8 +91,23 @@ export const DETAIL_FILTER_DEFS = [
         key: "selectedWorks",
         defaultValue: [] as string[],
         isActive: (v) => v.length > 0,
-        matches: (chara, selectedWorks, { charaWorksMap }) => {
+        matches: (chara, selectedWorks, { charaWorksMap, charaWorkIdsMap, workTitleToIdsMap }) => {
             if (selectedWorks.length === 0) return true;
+
+            if (charaWorkIdsMap && workTitleToIdsMap) {
+                const charaWorkIds = charaWorkIdsMap.get(chara.id);
+                if (!charaWorkIds || charaWorkIds.size === 0) return false;
+
+                return selectedWorks.some((selectedTitle) => {
+                    const matchedIds = workTitleToIdsMap.get(selectedTitle);
+                    if (!matchedIds) return false;
+                    for (const workId of matchedIds) {
+                        if (charaWorkIds.has(workId)) return true;
+                    }
+                    return false;
+                });
+            }
+
             const charaTitles = charaWorksMap.get(chara.id) || [];
             return selectedWorks.some((w) => charaTitles.includes(w));
         },
@@ -115,12 +132,6 @@ export const DETAIL_FILTER_DEFS = [
         defaultValue: EMPTY_RANGE,
         isActive: (v) => Boolean(v?.enabled),
         matches: (chara, range) => matchesRangeFilter(extractNumber(chara.age), range),
-    }),
-    defineFilterField({
-        key: "realAgeRange",
-        defaultValue: EMPTY_RANGE,
-        isActive: (v) => Boolean(v?.enabled),
-        matches: (chara, range) => matchesRangeFilter(extractNumber(chara.real_age), range),
     }),
     defineFilterField({
         key: "realAgeRange",
@@ -207,9 +218,14 @@ export function countActiveDetailFilters(filters: DetailFilterState): number {
 export function applyDetailFilters(
     characters: Character[],
     filters: DetailFilterState,
-    charaWorksMap: Map<string, string[]>
+    charaWorksMap: Map<string, string[]>,
+    extraContext?: Omit<FilterMatchContext, "charaWorksMap">
 ): Character[] {
-    const ctx: FilterMatchContext = { charaWorksMap };
+    const ctx: FilterMatchContext = {
+        charaWorksMap,
+        charaWorkIdsMap: extraContext?.charaWorkIdsMap,
+        workTitleToIdsMap: extraContext?.workTitleToIdsMap,
+    };
 
     return characters.filter((chara) => {
         for (const def of DETAIL_FILTER_DEFS) {

@@ -29,6 +29,21 @@ import ExportModal from "../components/ExportModal";
 
 const GENDER_OPTIONS = ["男", "女", "不明", "その他"];
 
+type WorkSummary = {
+    id: string;
+    title: string;
+    kana?: string | null;
+    abbreviation?: string | null;
+};
+
+function getWorkDisplayLabel(work: WorkSummary): string {
+    const abbr = work.abbreviation?.trim();
+    if (abbr) return abbr;
+    const title = work.title?.trim();
+    if (title) return title;
+    return String(work.id);
+}
+
 export default function CharactersPage() {
     const router = useRouter();
     const { isAdmin } = useAuth();
@@ -36,7 +51,7 @@ export default function CharactersPage() {
     const { allCharas, allCharaWorks, allWorks, isLoading } = useFetchAllChara() as {
         allCharas: Character[],
         allCharaWorks: CharacterWorks[],
-        allWorks: Work[],
+        allWorks: WorkSummary[],
         isLoading: boolean
     };
 
@@ -56,11 +71,43 @@ export default function CharactersPage() {
     const isRelationshipSearch =
         searchQuery.trim().length > 0 && hasRelationshipSearchTarget(searchSelection);
 
-    const workOptions = useMemo(() => allWorks?.map(w => w.title) || [], [allWorks]);
+    // フィルター選択肢は正式タイトル（title）で統一
+    const workOptions = useMemo(() => {
+        if (!allWorks) return [];
+        const titles = allWorks
+            .map((w) => w.title?.trim())
+            .filter((title): title is string => Boolean(title));
+        return Array.from(new Set(titles));
+    }, [allWorks]);
 
+    // 表示用 Map（テーブル列・紐づけ表示：略称優先）
     const workMap = useMemo(() => {
         if (!allWorks) return new Map<string, string>();
-        return new Map(allWorks.map(w => [w.id, w.title]));
+        return new Map(allWorks.map((w) => [String(w.id), getWorkDisplayLabel(w)]));
+    }, [allWorks]);
+
+    // 正式タイトル -> 作品ID集合（フィルター逆引き用）
+    const workTitleToIdsMap = useMemo(() => {
+        const map = new Map<string, Set<string>>();
+        for (const w of allWorks ?? []) {
+            const title = w.title?.trim();
+            if (!title) continue;
+            const set = map.get(title) ?? new Set<string>();
+            set.add(String(w.id));
+            map.set(title, set);
+        }
+        return map;
+    }, [allWorks]);
+
+    // 作品ID -> 検索対象文字列（正式タイトル・かな・略称）
+    const workSearchCandidatesMap = useMemo(() => {
+        const map = new Map<string, string[]>();
+        for (const w of allWorks ?? []) {
+            const candidates = [w.title, w.kana, w.abbreviation]
+                .filter((v): v is string => typeof v === "string" && v.trim().length > 0);
+            map.set(String(w.id), candidates);
+        }
+        return map;
     }, [allWorks]);
 
     const charaWorksMap = useMemo(() => {
@@ -68,15 +115,39 @@ export default function CharactersPage() {
         const map = new Map<string, string[]>();
 
         allCharaWorks.forEach(cw => {
-            const workTitle = workMap.get(cw.work_id);
-            if (workTitle) {
+            const workLabel = workMap.get(String(cw.work_id));
+            if (workLabel) {
                 const existing = map.get(cw.character_id) || [];
-                existing.push(workTitle);
+                existing.push(workLabel);
                 map.set(cw.character_id, existing);
             }
         });
         return map;
     }, [allCharaWorks, workMap]);
+
+    // キャラID -> 紐づく作品ID集合（フィルター照合用）
+    const charaWorkIdsMap = useMemo(() => {
+        const map = new Map<string, Set<string>>();
+        for (const cw of allCharaWorks ?? []) {
+            const set = map.get(cw.character_id) ?? new Set<string>();
+            set.add(String(cw.work_id));
+            map.set(cw.character_id, set);
+        }
+        return map;
+    }, [allCharaWorks]);
+
+    // キャラID -> 検索用作品候補（正式タイトル・かな・略称）
+    const charaWorkSearchMap = useMemo(() => {
+        const map = new Map<string, string[]>();
+        for (const cw of allCharaWorks ?? []) {
+            const candidates = workSearchCandidatesMap.get(String(cw.work_id));
+            if (!candidates || candidates.length === 0) continue;
+            const existing = map.get(cw.character_id) ?? [];
+            existing.push(...candidates);
+            map.set(cw.character_id, existing);
+        }
+        return map;
+    }, [allCharaWorks, workSearchCandidatesMap]);
 
     const effectiveDetailFilters = useMemo<DetailFilterState>(
         () =>
@@ -100,11 +171,15 @@ export default function CharactersPage() {
             visibleCharas,
             searchQuery,
             searchSelection,
-            charaWorksMap
+            charaWorksMap,
+            charaWorkSearchMap
         );
 
         // 2. 各種詳細フィルターの適用（filterUtils）
-        const filtered = applyDetailFilters(searched, effectiveDetailFilters, charaWorksMap);
+        const filtered = applyDetailFilters(searched, effectiveDetailFilters, charaWorksMap, {
+            charaWorkIdsMap,
+            workTitleToIdsMap,
+        });
 
         // 3. 並べ替えの適用（sortUtils）
         return sortCharacters(filtered, sortField, sortOrder, randomKey);
@@ -118,6 +193,9 @@ export default function CharactersPage() {
         sortOrder,
         randomKey,
         charaWorksMap,
+        charaWorkSearchMap,
+        charaWorkIdsMap,
+        workTitleToIdsMap,
     ]);
 
     const visibleTableColumns = createCharacterTableColumns({
@@ -144,7 +222,7 @@ export default function CharactersPage() {
             target: filteredCharas,
             charactersPool: allCharas,
             charaWorks: allCharaWorks,
-            works: allWorks,
+            works: allWorks as unknown as Work[],
         });
     };
     // ========================

@@ -204,12 +204,12 @@ function buildBirthdaySearchCandidates(birthday: unknown): { mmdd: string; label
     return { mmdd, labels };
 }
 
-
 function matchesSingleTarget(
     chara: Character,
     normalizedQuery: string,
     target: SearchTarget,
-    charaWorksMap: Map<string, string[]>
+    charaWorksMap: Map<string, string[]>,
+    charaWorkSearchMap?: Map<string, string[]>
 ): boolean {
     switch (target) {
         case "name":
@@ -265,8 +265,9 @@ function matchesSingleTarget(
         case "second_person":
             return includesNormalized(chara.second_person, normalizedQuery);
         case "work": {
-            const titles = charaWorksMap.get(chara.id) || [];
-            return titles.some((title) => includesNormalized(title, normalizedQuery));
+            const candidates =
+                charaWorkSearchMap?.get(chara.id) ?? charaWorksMap.get(chara.id) ?? [];
+            return candidates.some((title) => includesNormalized(title, normalizedQuery));
         }
         case "theme_color":
             return includesNormalized(chara.theme_color, normalizedQuery);
@@ -357,7 +358,8 @@ export function filterCharactersBySearch(
     charas: Character[],
     query: string,
     selection: SearchSelectionState,
-    charaWorksMap: Map<string, string[]>
+    charaWorksMap: Map<string, string[]>,
+    charaWorkSearchMap?: Map<string, string[]>
 ): Character[] {
     if (!query.trim()) return charas;
     const normalizedQuery = normalizeText(query.trim());
@@ -365,11 +367,16 @@ export function filterCharactersBySearch(
 
     return charas.filter((chara) =>
         effectiveTargets.some((target) =>
-            matchesSingleTarget(chara, normalizedQuery, target, charaWorksMap)
+            matchesSingleTarget(
+                chara,
+                normalizedQuery,
+                target,
+                charaWorksMap,
+                charaWorkSearchMap
+            )
         )
     );
 }
-
 
 /**
  * 検索クエリにヒットした関係性アイテムのリストを抽出するヘルパー
