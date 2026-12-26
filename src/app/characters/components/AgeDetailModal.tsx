@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AutoResizeTextarea } from '@/app/components/StyleDesign'; // 実際のパスに合わせて調整
+import { AutoResizeTextarea, BUTTON_STYLE } from '@/app/components/StyleDesign'; // 実際のパスに合わせて調整
 
 export type AgeDetailValues = {
     real_age: string;
@@ -50,9 +50,9 @@ export function AgeDetailModal({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded px-2 py-1 text-xs border hover:bg-gray-50"
+                        className={BUTTON_STYLE.cancel}
                     >
-                        閉じる
+                        ✕
                     </button>
                 </div>
 
