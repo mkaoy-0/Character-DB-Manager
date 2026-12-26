@@ -100,7 +100,7 @@ export default function ColorPicker({
                     color: textColor,              // 文字色を自動調整
                 }}
             >
-                <span className="text-sm font-mono font-medium">
+                <span className="text-[11px] font-mono font-medium">
                     {initialColor}
                 </span>
             </div>
@@ -117,7 +117,7 @@ export default function ColorPicker({
             {/* 色分類（readonly時は固定幅、編集時は flex-1 でバランスよく配置） */}
             {readonly ? (
                 <div
-                    className="px-3 py-2.5 rounded-lg text-xs font-medium shadow-sm border border-gray-300/40 text-center min-w-[90px]"
+                    className="px-3 py-2.5 rounded-lg text-[11px] font-medium shadow-sm border border-gray-300/40 text-center min-w-[90px]"
                     style={{
                         backgroundColor: representativeColor,
                         color: getContrastTextColor(representativeColor),

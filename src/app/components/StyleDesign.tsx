@@ -29,29 +29,19 @@ type HeadingStyleOptions = {
 
 // 見出し（既存のまま 3 引数で呼べばバッジなし、必要時だけ第 4 引数で非公開バッジを同列配置）
 export const headingStyle = (
-    text: string,
-    color?: string,
-    style?: React.CSSProperties,
+    text: ReactNode,
+    _color?: string,
+    _style?: React.CSSProperties,
     options?: HeadingStyleOptions
 ) => {
     const showHiddenBadge = Boolean(options?.isHiddenForPublic);
 
     return (
-        <div
-            className={`flex gap-3 m-4 ml-2 ${showHiddenBadge ? 'items-center flex-wrap' : 'items-stretch'
-                }`}
-        >
-            {squareDecoration(
-                `self-stretch w-1.5 ${style ? '' : (color || 'bg-slate-800')}`,
-                style
-            )}
-            <h2
-                className={`text-lg font-bold ${color ? `text-${color.replace('bg-', '')}` : 'text-slate-800'
-                    }`}
-            >
+        <div className={`flex items-center gap-2 my-1 ${showHiddenBadge ? 'flex-wrap' : ''}`}>
+            <h2 className="text-base font-bold text-slate-800">
                 {text}
             </h2>
-            {showHiddenBadge && hiddenBadge(options?.badgeText)}
+            {showHiddenBadge && <HiddenIcon title={options?.badgeText} />}
         </div>
     );
 };
@@ -60,9 +50,9 @@ export const headingStyle = (
 // 基本情報の表のスタイル
 export const mainImageStyle = "w-full h-full overflow-hidden";
 export const profileBlockStyle = "max-w-md p-4 flex flex-col gap-6 mx-4";
-export const profileRowStyle = "flex items-center gap-5 md:gap-14";
-export const profileLabelStyle = "w-24 font-semibold text-gray-500 text-sm shrink-0";
-export const profilePStyle = "w-full px-1 text-gray-600";
+export const profileRowStyle = "flex items-center gap-5 md:gap-14 text-sm";
+export const profileLabelStyle = "w-24 font-semibold text-gray-500 text-xs shrink-0";
+export const profilePStyle = "w-full px-1 text-gray-600 text-sm";
 
 // テキストエリア
 export const profileInputStyle = "w-full bg-transparent resize-none overflow-hidden focus:outline-none px-2.5 py-1.5 rounded-lg border border-gray-300 focus:border-[var(--theme-color)] focus:ring-2 focus:ring-[var(--theme-color)]/20 leading-tight text-gray-600 [word-break:break-word]";
@@ -196,7 +186,7 @@ export function AutoResizeTextarea({
     return textareaElement;
 }
 
-export const tagStyle = "px-3 py-1 text-slate-700 text-sm rounded-md border-2 border-slate-200";
+export const tagStyle = "px-3 py-1 text-slate-700 text-[13px] rounded-md border-2 border-slate-200";
 
 
 // 項目空欄の場合は「-」を表示
@@ -239,82 +229,6 @@ export const hiddenBadge = (
     );
 };
 
-
-// 長文のアコーディオンセクション
-type AccordionSectionProps = {
-    title: string;
-    children: ReactNode;
-    headingColor?: string;
-    defaultOpen?: boolean;
-    openOnDesktop?: boolean;
-    isHiddenForPublic?: boolean;
-    iconType?: 'arrow' | 'plus';
-    className?: string;
-    contentClassName?: string;
-};
-export function AccordionSection({
-    title,
-    children,
-    headingColor = BASE_COLOR.bgColor,
-    defaultOpen = false,
-    openOnDesktop = false,
-    isHiddenForPublic = false,
-    iconType = 'arrow',
-    className = 'mt-8',
-    contentClassName = 'mt-4 ml-6',
-}: AccordionSectionProps) {
-    const [isOpen, setIsOpen] = useState(defaultOpen);
-
-    useEffect(() => {
-        if (!openOnDesktop || typeof window === 'undefined') return;
-        if (window.matchMedia('(min-width: 768px)').matches) {
-            setIsOpen(true);
-        }
-    }, [openOnDesktop]);
-    return (
-        <div className={className}>
-            <button
-                type="button"
-                onClick={() => setIsOpen((prev) => !prev)}
-                aria-expanded={isOpen}
-                className="w-full flex items-center justify-between gap-3 text-left cursor-pointer select-none"
-            >
-                <div className="min-w-0">
-                    {headingStyle(
-                        title,
-                        undefined,
-                        { backgroundColor: headingColor },
-                        { isHiddenForPublic }
-                    )}
-                </div>
-
-                {iconType === 'arrow' ? (
-                    <span
-                        aria-hidden="true"
-                        className={`shrink-0 text-sm text-slate-600 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''
-                            }`}
-                    >
-                        ▼
-                    </span>
-                ) : (
-                    <span
-                        aria-hidden="true"
-                        className="shrink-0 text-base font-bold text-slate-600"
-                    >
-                        {isOpen ? '−' : '＋'}
-                    </span>
-                )}
-            </button>
-
-
-            {isOpen && (
-                <div className={contentClassName}>
-                    {children}
-                </div>
-            )}
-        </div>
-    );
-}
 
 // 画像トリミングボタン
 interface CropTriggerButtonProps {

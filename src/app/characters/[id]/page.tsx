@@ -20,8 +20,8 @@ import {
     textStyle,
     renderTagList,
     tagStyle,
-    AccordionSection
 } from "@/app/components/StyleDesign"
+import { AccordionSection } from "@/app/components/AccordionSection";
 import { formatBirthday } from "../utils/birthdayUtils";
 import WorkTagPicker from "@/app/characters/components/WorkTagPicker";
 import ImageGallery from "@/app/components/ImageGallery";
@@ -215,22 +215,20 @@ function ShowCharaFormMethod() {
     // スマホとPCでのレイアウト変更する用に共通部分を外に出す
     // 名前パーツ
     const namePart = (
-        <div className="flex items-stretch gap-3 ml-2">
-            {squareDecoration('w-3.5', {
-                backgroundColor: themeActionBgColor
-            })}
-            <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
-                <p className={`${profilePStyle} font-medium text-2xl`}>
-                    {fieldValues.name}
-                </p>
+        <div className="border-b border-slate-200 pb-3">
+            <div className="flex flex-col gap-1">
                 {fieldValues.kana && fieldValues.kana !== fieldValues.name && (
-                    <p className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
+                    <p className={`${profilePStyle} text-[11px] text-gray-400`}>
                         {fieldValues.kana}
                     </p>
                 )}
+                <p className={`${profilePStyle} text-xl font-bold tracking-tight`}>
+                    {fieldValues.name}
+                </p>
             </div>
         </div>
     );
+
     // 作品タグ
     const workTagPart = (
         <div className="ml-2">
@@ -283,6 +281,7 @@ function ShowCharaFormMethod() {
             headingColor={themeActionBgColor}
             openOnDesktop={true}
             isHiddenForPublic={introVis.isHiddenForPublic}
+            contentClassName="mt-2 ml-6"
         >
             <p className={`${profilePStyle} whitespace-pre-wrap`}>
                 {fieldValues.introduction}
@@ -290,25 +289,45 @@ function ShowCharaFormMethod() {
         </AccordionSection>
     ) : null;
 
-    // サンプルボイス（セリフが1行以上あれば表示。非表示設定でも isAdmin なら表示）
+    // sampleVoicePart 側（背景・パディング・余白は削ぎ落とした形）
+    const speechBubbleIcon = (
+        <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="inline-block h-4 w-4 shrink-0 align-middle"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        >
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+    );
+
     const sampleVoicePart = voicesVis.isVisible ? (
-        <div className="mx-auto mt-2 w-[95%] max-w-md rounded-xl bg-neutral-100/90 px-4 py-3">
-            {voicesVis.isHiddenForPublic && (
-                <p className="mb-1.5 text-[11px] text-amber-800">
-                    ※ 非公開設定（管理者のみ表示）
-                </p>
-            )}
-            <div className="mx-auto w-fit max-w-full space-y-1.5 text-left">
+        <AccordionSection
+            title={
+                <span className="inline-flex items-center gap-1.5">
+                    {speechBubbleIcon}
+                </span>
+            }
+            openOnDesktop={true}
+            isHiddenForPublic={voicesVis.isHiddenForPublic}
+            className="mt-0"
+            contentClassName="mt-2 ml-4"
+        >
+            <div className="space-y-2">
                 {voiceLines.map((voice, index) => (
                     <p
                         key={`${index}-${voice}`}
-                        className="text-left text-xs italic leading-relaxed text-slate-500"
+                        className={`${profilePStyle} text-xs whitespace-pre-wrap`}
                     >
                         {voice}
                     </p>
                 ))}
             </div>
-        </div>
+        </AccordionSection>
     ) : null;
 
     // ===============================
@@ -347,9 +366,9 @@ function ShowCharaFormMethod() {
                     {/* ============================== */}
                     {/* 第一セット：PC用レイアウト（左：名前・作品タグ・紹介文の塊 / 右：メイン画像） */}
                     {/* ============================== */}
-                    <div className="hidden md:grid grid-cols-2 gap-8 items-center mb-8">
-                        {/* 左側：1つのボックスにまとめて縦真ん中にぎゅっと配置 */}
-                        <div className="flex flex-col justify-center gap-6">
+                    <div className="hidden md:grid grid-cols-2 gap-8 items-start mb-8">
+                        {/* 左側：上揃えで固定し、全体の開始位置だけ pt-* で下げる */}
+                        <div className="flex flex-col justify-start gap-6 pt-8">
                             {namePart}
                             {workTagPart}
                             {introPart}
@@ -364,12 +383,12 @@ function ShowCharaFormMethod() {
                     {/* ============================== */}
                     {/* 第二セット：基本情報 */}
                     {/* ============================== */}
-                    <div className="mt-8">
-                        {/* 全体の大きな見出し */}
-                        {headingStyle('プロフィール', undefined, {
-                            backgroundColor: themeActionBgColor
-                        })}
-                        <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-10 mt-4">
+                    <AccordionSection
+                        title="プロフィール"
+                        headingColor={themeActionBgColor}
+                        defaultOpen={true}
+                    >
+                        <div className="w-full grid grid-cols-1 md:grid-cols-2 md:gap-x-10">
 
                             {/* --- 左列：基本情報 --- */}
                             <div className="flex flex-col gap-6">
@@ -383,7 +402,7 @@ function ShowCharaFormMethod() {
                                                 {textStyle(fieldValues.real_name)}
                                             </p>
                                             {fieldValues.real_name_kana && fieldValues.real_name_kana !== fieldValues.real_name && (
-                                                <p className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
+                                                <p className={`${profilePStyle} text-[10px] text-gray-500`}>
                                                     {textStyle(fieldValues.real_name_kana)}
                                                 </p>
                                             )}
@@ -480,7 +499,7 @@ function ShowCharaFormMethod() {
                             </div>
 
                         </div>
-                    </div>
+                    </AccordionSection>
 
                     {/* ============================== */}
                     {/* 下部エリア（横幅いっぱい） */}
@@ -488,23 +507,22 @@ function ShowCharaFormMethod() {
 
                     {/* 詳細（中身が空のときは見出しごと非表示。非表示設定でも isAdmin なら表示） */}
                     {detailsVis.isVisible && (
-                        <div className="mt-8">
-                            {headingStyle(
-                                '詳細',
-                                undefined,
-                                { backgroundColor: themeActionBgColor },
-                                { isHiddenForPublic: detailsVis.isHiddenForPublic }
-                            )}
+                        <AccordionSection
+                            title="詳細"
+                            headingColor={themeActionBgColor}
+                            defaultOpen={true}
+                        >
                             <HierarchicalAccordion hierarchicalList={detailsList} />
-                        </div>
+                        </AccordionSection>
                     )}
 
                     {/* 人間関係 */}
-                    <div className="mt-8">
-                        {headingStyle('関係性', undefined, {
-                            backgroundColor: themeActionBgColor
-                        })}
-                        <div className="mt-4 w-full">
+                    <AccordionSection
+                        title="関係性"
+                        headingColor={themeActionBgColor}
+                        defaultOpen={true}
+                    >
+                        <div className="w-full">
                             <RelationshipList
                                 relationships={relationships}
                                 charactersList={allCharasIdNameImg}
@@ -512,7 +530,7 @@ function ShowCharaFormMethod() {
                                 themeColor={themeActionBgColor}
                             />
                         </div>
-                    </div>
+                    </AccordionSection>
 
                     {/* サブ画像 */}
                     {image_urls.length > 1 && (

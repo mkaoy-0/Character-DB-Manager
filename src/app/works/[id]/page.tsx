@@ -9,7 +9,13 @@ import { useWorkEdit } from "@/app/works/hooks/useWorkEdit";
 
 import LoadingScreen from "@/app/components/LoadingScreen";
 
-import { squareDecoration, profilePStyle, headingStyle, AccordionSection, BASE_COLOR, hiddenBadge } from "@/app/components/StyleDesign";
+import {
+    squareDecoration,
+    profilePStyle,
+    headingStyle,
+    BASE_COLOR,
+} from "@/app/components/StyleDesign";
+import { AccordionSection } from "@/app/components/AccordionSection";
 import WorkCharacterSection from "@/app/works/components/WorkCharacterSection";
 import ImageGallery from "@/app/components/ImageGallery";
 import LogoUploader from "@/app/works/components/LogoUploader";
@@ -177,24 +183,21 @@ function ShowWorkDetailMethod() {
     // ==============================
     // タイトル・ふりがな・発足日
     const titlePart = (
-        <div className="flex flex-col gap-2.5 ml-2">
-            <div className="flex items-stretch gap-3">
-                {squareDecoration('w-3.5', {
-                    backgroundColor: themeColor
-                })}
-                <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
-                    <p className={`${profilePStyle} font-medium text-2xl text-slate-800`}>
-                        {fieldValues.title || "無題の作品"}
-                    </p>
+        <div className="flex flex-col gap-3">
+            <div className="border-b border-slate-200 pb-3">
+                <div className="flex flex-col gap-1">
                     {fieldValues.kana && fieldValues.kana !== fieldValues.title && (
-                        <p className={`${profilePStyle} text-xs text-gray-700 ml-1`}>
+                        <p className={`${profilePStyle} text-[11px] text-gray-400`}>
                             {fieldValues.kana}
                         </p>
                     )}
+                    <p className={`${profilePStyle} text-xl font-bold tracking-tight`}>
+                        {fieldValues.title || "無題の作品"}
+                    </p>
                 </div>
             </div>
 
-            <div className="mt-3 ml-1 flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-4">
                 {/* 左端：略称バッジ */}
                 <div className="min-w-0 shrink-0">
                     {fieldValues.abbreviation && (
@@ -303,8 +306,8 @@ function ShowWorkDetailMethod() {
                     {/* ============================== */}
                     {/* 第一セット：PC用レイアウト（左：タイトル・発足日・あらすじ / 右：メイン画像・ロゴ） */}
                     {/* ============================== */}
-                    <div className="hidden md:grid grid-cols-2 gap-8 items-center mb-8">
-                        <div className="flex flex-col justify-center gap-6">
+                    <div className="hidden md:grid grid-cols-2 gap-8 items-start mb-8">
+                        <div className="flex flex-col justify-start gap-6 pt-8">
                             {titlePart}
                             {synopsisPart}
                         </div>
@@ -321,7 +324,6 @@ function ShowWorkDetailMethod() {
                             title="概要"
                             headingColor={themeColor}
                             isHiddenForPublic={overviewVis.isHiddenForPublic}
-                            iconType="arrow"
                         >
                             <p className={`${profilePStyle} whitespace-pre-wrap`}>
                                 {fieldValues.overview}
@@ -333,37 +335,36 @@ function ShowWorkDetailMethod() {
                     {/* 詳細（空なら見出しごと非表示。非表示設定でも isAdmin なら表示） */}
                     {/* ============================== */}
                     {detailsVis.isVisible && (
-                        <div className="mt-8">
-                            {headingStyle(
-                                '詳細',
-                                undefined,
-                                { backgroundColor: themeColor },
-                                { isHiddenForPublic: detailsVis.isHiddenForPublic }
-                            )}
+                        <AccordionSection
+                            title="詳細"
+                            headingColor={themeColor}
+                            isHiddenForPublic={detailsVis.isHiddenForPublic}
+                        >
                             <HierarchicalAccordion hierarchicalList={detailsList} />
-                        </div>
+                        </AccordionSection>
                     )}
 
                     {/* ============================== */}
                     {/* 第四セット：Glossary（用語集）（空なら見出しごと非表示） */}
                     {/* ============================== */}
                     {hasValidGlossary && (
-                        <div className="mt-8">
-                            {headingStyle('用語・設定', undefined, {
-                                backgroundColor: themeColor
-                            })}
+                        <AccordionSection
+                            title="用語・設定"
+                            headingColor={themeColor}
+                        >
                             <HierarchicalAccordion hierarchicalList={glossaryList} />
-                        </div>
+                        </AccordionSection>
                     )}
 
 
                     {/* ============================== */}
                     {/* 第五セット：登場キャラクター */}
                     {/* ============================== */}
-                    <div className="mt-8">
-                        {headingStyle('登場キャラクター', undefined, {
-                            backgroundColor: themeColor
-                        })}
+                    <AccordionSection
+                        title="登場キャラクター"
+                        headingColor={themeColor}
+                        defaultOpen={true}
+                    >
                         <div className="mt-4 ml-4">
                             <WorkCharacterSection
                                 readonly={true}
@@ -375,7 +376,7 @@ function ShowWorkDetailMethod() {
                                 goToCharaEditPage={GoToCharaDetailPage}
                             />
                         </div>
-                    </div>
+                    </AccordionSection>
 
                     {/* ============================== */}
                     {/* サブ画像（空なら見出しごと非表示） */}

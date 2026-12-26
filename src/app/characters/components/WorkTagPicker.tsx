@@ -68,7 +68,7 @@ export default function WorkTagPicker({
             style={{ '--theme-color': themeColor } as React.CSSProperties}
         >
             {/* 選択済みタグ一覧 */}
-            <div className="flex flex-wrap gap-1.5 mb-2">
+            <div className="flex flex-wrap gap-1.5">
                 {selectedWorkIds.map((id) => {
                     const work = allWorks.find((w) => w.id === id);
                     if (!work) return null;
