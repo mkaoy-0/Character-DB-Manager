@@ -1,4 +1,4 @@
-// components/RelationshipList.tsx
+// src/app/chracters/components/RelationshipList.tsx
 'use client';
 
 import React, { useState } from 'react';
