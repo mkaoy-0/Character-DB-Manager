@@ -29,10 +29,10 @@ export default function HierarchicalAccordion({ hierarchicalList }: Hierarchical
             items={items}
             emptyTitleFallback="-"
             classNames={{
-                title: `${profileLabelStyle} flex-1 min-w-0`,
-                description: `${profilePStyle} whitespace-pre-wrap leading-relaxed`,
-                childTitle: `${profileLabelStyle} flex-1 min-w-0`,
-                childDescription: `${profilePStyle} whitespace-pre-wrap leading-relaxed`,
+                title: `${profileLabelStyle} flex-1 min-w-0 !text-md !font-bold !text-slate-700 tracking-tight`,
+                description: `${profilePStyle} text-xs whitespace-pre-wrap leading-relaxed`,
+                childTitle: `${profileLabelStyle} flex-1 min-w-0 !text-md !font-bold !text-slate-700`,
+                childDescription: `${profilePStyle} text-xs whitespace-pre-wrap leading-relaxed`,
             }}
         />
     );

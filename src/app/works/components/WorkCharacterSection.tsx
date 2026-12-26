@@ -69,7 +69,7 @@ export default function WorkCharacterSection({
         }
     };
 
-    
+
     return (
         <div className="w-full">
             {!readonly && (
@@ -132,7 +132,7 @@ export default function WorkCharacterSection({
             {charasInWork.length === 0 ? (
                 <p className="text-sm text-slate-400">登録されているキャラクターはいません</p>
             ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1.5 sm:gap-2 w-full">
+                <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2 w-full">
                     {charasInWork.map((char, index) => {
                         const thumbUrl =
                             Array.isArray(char.image_urls) && char.image_urls.length > 0 && char.image_urls[0]
@@ -141,7 +141,6 @@ export default function WorkCharacterSection({
 
                         const canNavigate = readonly && Boolean(char.id);
                         const rawKana = char.kana ?? '';
-                        const shouldShowKana = rawKana !== '' && rawKana !== char.name;
 
                         return (
                             <div

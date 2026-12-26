@@ -112,7 +112,7 @@ export default function NestedAccordion({
     return (
         <div
             className={
-                classNames.container ?? "mt-5 flex flex-col max-w-4xl"
+                classNames.container ?? "flex flex-col gap-3.5 max-w-4xl"
             }
         >
             {validItems.map((item, parentIndex) => {
@@ -133,8 +133,7 @@ export default function NestedAccordion({
                     <div
                         key={parentKey}
                         className={
-                            classNames.item ??
-                            "border-b border-slate-300 transition-all"
+                            classNames.item ?? "transition-colors"
                         }
                     >
                         {canOpenParent ? (
@@ -146,20 +145,25 @@ export default function NestedAccordion({
                                 aria-expanded={isParentOpen}
                                 className={
                                     classNames.trigger ??
-                                    "w-full py-5 px-2 flex items-center gap-3 text-left bg-transparent cursor-pointer"
+                                    "w-full py-1 px-1 flex items-center gap-1.5 text-left bg-transparent hover:text-slate-700 transition-colors cursor-pointer"
                                 }
                             >
                                 <span
+                                    aria-hidden="true"
                                     className={
                                         classNames.icon ??
-                                        "text-sm font-bold text-slate-500 w-4 shrink-0 text-center"
+                                        `inline-flex items-center justify-center w-4 h-4 shrink-0 text-lg font-bold transition-transform duration-200 ${isParentOpen
+                                            ? "rotate-45 text-slate-600"
+                                            : "text-slate-600"
+                                        }`
                                     }
                                 >
-                                    {isParentOpen ? "−" : "+"}
+                                    +
                                 </span>
                                 <span
                                     className={
-                                        classNames.title ?? "flex-1 min-w-0"
+                                        classNames.title ??
+                                        "flex-1 min-w-0 tracking-tight"
                                     }
                                 >
                                     {displayTitle}
@@ -169,16 +173,22 @@ export default function NestedAccordion({
                             <div
                                 className={
                                     classNames.staticRow ??
-                                    "w-full py-4 px-2 flex items-center gap-3 text-left bg-transparent"
+                                    "w-full py-1 px-1 flex items-center gap-1.5 text-left bg-transparent"
                                 }
                             >
                                 <span
-                                    className="w-4 shrink-0"
+                                    className={
+                                        classNames.icon ??
+                                        "inline-flex items-center justify-center w-4 h-4 shrink-0 text-lg font-bold text-slate-600"
+                                    }
                                     aria-hidden="true"
-                                />
+                                >
+                                    ・
+                                </span>
                                 <span
                                     className={
-                                        classNames.title ?? "flex-1 min-w-0"
+                                        classNames.title ??
+                                        "flex-1 min-w-0 text-lg font-extrabold tracking-tight text-slate-900"
                                     }
                                 >
                                     {displayTitle}
@@ -189,14 +199,14 @@ export default function NestedAccordion({
                         {isParentOpen && (
                             <div
                                 className={
-                                    classNames.panel ?? "pt-2 pb-6 px-3"
+                                    classNames.panel ?? "pt-1.5 pb-3 pl-5.5 pr-2 flex flex-col gap-2"
                                 }
                             >
                                 {hasDescription && (
                                     <p
                                         className={
                                             classNames.description ??
-                                            "whitespace-pre-wrap leading-relaxed"
+                                            "leading-relaxed"
                                         }
                                     >
                                         {item.description}
@@ -207,9 +217,7 @@ export default function NestedAccordion({
                                     <div
                                         className={
                                             classNames.childrenContainer ??
-                                            (hasDescription
-                                                ? "mt-4 border-t border-slate-200"
-                                                : "border-t border-slate-200")
+                                            "flex flex-col gap-1.5 pt-1"
                                         }
                                     >
                                         {validChildren.map((child, childIndex) => {
@@ -229,8 +237,7 @@ export default function NestedAccordion({
                                                 <div
                                                     key={childKey}
                                                     className={
-                                                        classNames.childItem ??
-                                                        "border-b border-slate-200 last:border-b-0"
+                                                        classNames.childItem ?? ""
                                                     }
                                                 >
                                                     {childHasDescription ? (
@@ -246,16 +253,20 @@ export default function NestedAccordion({
                                                             aria-expanded={isChildOpen}
                                                             className={
                                                                 classNames.childTrigger ??
-                                                                "w-full py-3.5 pl-6 pr-2 flex items-center gap-3 text-left bg-transparent cursor-pointer"
+                                                                "w-full flex items-center gap-1.5 text-left bg-transparent hover:text-slate-700 transition-colors cursor-pointer"
                                                             }
                                                         >
                                                             <span
+                                                                aria-hidden="true"
                                                                 className={
                                                                     classNames.childIcon ??
-                                                                    "text-sm font-bold text-slate-500 w-4 shrink-0 text-center"
+                                                                    `inline-flex items-center justify-center w-4 h-4 shrink-0 text-base font-bold transition-transform duration-200 ${isChildOpen
+                                                                        ? "rotate-45 text-slate-600"
+                                                                        : "text-slate-600"
+                                                                    }`
                                                                 }
                                                             >
-                                                                {isChildOpen ? "−" : "+"}
+                                                                +
                                                             </span>
                                                             <span
                                                                 className={
@@ -270,17 +281,22 @@ export default function NestedAccordion({
                                                         <div
                                                             className={
                                                                 classNames.childStaticRow ??
-                                                                "w-full py-3.5 pl-6 pr-2 flex items-center gap-3 text-left bg-transparent"
+                                                                "w-full py-1 px-1 flex items-center gap-1.5 text-left bg-transparent"
                                                             }
                                                         >
                                                             <span
-                                                                className="w-4 shrink-0"
+                                                                className={
+                                                                    classNames.childIcon ??
+                                                                    "inline-flex items-center justify-center w-4 h-4 shrink-0 text-base font-bold text-slate-500"
+                                                                }
                                                                 aria-hidden="true"
-                                                            />
+                                                            >
+                                                                ・
+                                                            </span>
                                                             <span
                                                                 className={
                                                                     classNames.childTitle ??
-                                                                    "flex-1 min-w-0"
+                                                                    "flex-1 min-w-0 text-[15px] font-bold text-slate-800"
                                                                 }
                                                             >
                                                                 {childTitle}
@@ -292,13 +308,13 @@ export default function NestedAccordion({
                                                         <div
                                                             className={
                                                                 classNames.childPanel ??
-                                                                "pt-1 pb-4 pl-13 pr-3"
+                                                                "pt-1.5 pb-2 pl-5.5 pr-2"
                                                             }
                                                         >
                                                             <p
                                                                 className={
                                                                     classNames.childDescription ??
-                                                                    "whitespace-pre-wrap leading-relaxed"
+                                                                    "leading-relaxed"
                                                                 }
                                                             >
                                                                 {child.description}
