@@ -283,28 +283,27 @@ function CreateCharaForm() {
     const themeActionTextColor = getContrastTextColor(themeActionBgColor);
 
     const namePart = (
-        <div className="flex items-stretch gap-3 ml-2">
-            {squareDecoration('w-3.5', {
-                backgroundColor: themeActionBgColor
-            })}
-            <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
-                <p className={`${profilePStyle} font-medium text-2xl`}>
-                    {fieldValues.name}
-                </p>
+        <div className="flex items-center justify-between gap-3 ml-2 border-b border-slate-200 pb-3">
+            <div className="flex flex-col gap-1 min-w-0">
                 {fieldValues.kana && fieldValues.kana !== fieldValues.name && (
-                    <p className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
+                    <p className={`${profilePStyle} text-[11px] text-gray-400`}>
                         {fieldValues.kana}
                     </p>
                 )}
+                <p className={`${profilePStyle} text-xl font-bold tracking-tight`}>
+                    {fieldValues.name}
+                </p>
             </div>
-            {renderDisplaySwitch({
-                mode: "switch",
-                name: "show_character",
-                checked: fieldValues.show_character,
-                onChange: handleToggleChange,
-                activeBgColor: themeActionBgColor,
-                activeTextColor: themeActionTextColor,
-            })}
+            <div className="shrink-0">
+                {renderDisplaySwitch({
+                    mode: "switch",
+                    name: "show_character",
+                    checked: fieldValues.show_character,
+                    onChange: handleToggleChange,
+                    activeBgColor: themeActionBgColor,
+                    activeTextColor: themeActionTextColor,
+                })}
+            </div>
         </div>
     );
 
@@ -411,7 +410,7 @@ function CreateCharaForm() {
             >
                 {/* 全体を包む1つのカードブロック。idを付与して外のボタンから紐付けできるようにする */}
                 <form id="chara-form" onSubmit={handleFormSubmitWithRedirect}>
-                    <div className="max-w-5xl mx-auto bg-white backdrop-blur-md rounded-3xl p-6 md:p-12 pb-24">
+                    <div className="max-w-7xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-5 md:p-9 pb-6">
 
                         {/* ============================== */}
                         {/* 第一セット：スマホ用レイアウト */}
@@ -427,8 +426,8 @@ function CreateCharaForm() {
                         {/* ============================== */}
                         {/* 第一セット：PC用レイアウト */}
                         {/* ============================== */}
-                        <div className="hidden md:grid grid-cols-2 gap-8 items-center mb-8">
-                            <div className="flex flex-col justify-center gap-6 min-w-0">
+                        <div className="hidden md:grid grid-cols-2 gap-8 items-start mb-8">
+                            <div className="flex flex-col justify-start gap-6 pt-8">
                                 {namePart}
                                 {workTagPart}
                                 {introPart}

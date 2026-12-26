@@ -28,7 +28,6 @@ import RelationshipAddModal from "@/app/characters/components/RelationshipAddMod
 import { getContrastTextColor } from "@/app/characters/components/ColorPicker";
 import LoadingScreen from "@/app/components/LoadingScreen";
 import {
-    squareDecoration,
     profilePStyle,
     headingStyle,
     profileBlockStyle,
@@ -311,28 +310,27 @@ function CreateCharaForm() {
 
 
     const namePart = (
-        <div className="flex items-stretch gap-3 ml-2">
-            {squareDecoration('w-3.5', {
-                backgroundColor: themeActionBgColor
-            })}
-            <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
-                <p className={`${profilePStyle} font-medium text-2xl`}>
-                    {fieldValues.name || "新規キャラクター"}
-                </p>
+        <div className="flex items-center justify-between gap-3 ml-2 border-b border-slate-200 pb-3">
+            <div className="flex flex-col gap-1 min-w-0">
                 {fieldValues.kana && fieldValues.kana !== fieldValues.name && (
-                    <p className={`${profilePStyle} text-xs text-gray-500 ml-1`}>
+                    <p className={`${profilePStyle} text-[11px] text-gray-400`}>
                         {fieldValues.kana}
                     </p>
                 )}
+                <p className={`${profilePStyle} text-xl font-bold tracking-tight`}>
+                    {fieldValues.name}
+                </p>
             </div>
-            {renderDisplaySwitch({
-                mode: "switch",
-                name: "show_character",
-                checked: fieldValues.show_character,
-                onChange: handleToggleChange,
-                activeBgColor: themeActionBgColor,
-                activeTextColor: themeActionTextColor,
-            })}
+            <div className="shrink-0">
+                {renderDisplaySwitch({
+                    mode: "switch",
+                    name: "show_character",
+                    checked: fieldValues.show_character,
+                    onChange: handleToggleChange,
+                    activeBgColor: themeActionBgColor,
+                    activeTextColor: themeActionTextColor,
+                })}
+            </div>
         </div>
     );
 
@@ -438,7 +436,7 @@ function CreateCharaForm() {
                 className="min-h-screen py-8 px-4 md:px-8 transition-colors duration-300 relative"
             >
                 <form id="chara-create-form" onSubmit={handleFormSubmitWithRedirect}>
-                    <div className="max-w-5xl mx-auto bg-white backdrop-blur-md rounded-3xl p-6 md:p-12 pb-24">
+                    <div className="max-w-7xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-5 md:p-9 pb-6">
 
                         {/* スマホ用 */}
                         <div className="flex flex-col gap-6 md:hidden mb-8">
@@ -450,8 +448,8 @@ function CreateCharaForm() {
                         </div>
 
                         {/* PC用 */}
-                        <div className="hidden md:grid grid-cols-2 gap-8 items-center mb-8">
-                            <div className="flex flex-col justify-center gap-6 min-w-0">
+                        <div className="hidden md:grid grid-cols-2 gap-8 items-start mb-8">
+                            <div className="flex flex-col justify-start gap-6 pt-8">
                                 {namePart}
                                 {workTagPart}
                                 {introPart}
@@ -547,19 +545,32 @@ function CreateCharaForm() {
                                             </div>
                                         </div>
 
-                                        {renderTextArea({ label: '年齢', name: 'age', placeholder: '年齢を入力' })}
-                                        {/* 動作確認用：まずは大きめボタンで開閉＆保存を確認 */}
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsAgeDetailModalOpen(true)}
-                                            className="w-full mt-2 py-2 px-4 rounded-lg text-xs font-bold shadow-sm transition-all hover:opacity-90 flex items-center justify-center gap-1"
-                                            style={{
-                                                backgroundColor: themeActionBgColor,
-                                                color: getContrastTextColor(themeActionBgColor),
-                                            }}
-                                        >
-                                            実年齢・見た目年齢・享年を設定
-                                        </button>
+                                        {renderTextArea({
+                                            label: '年齢',
+                                            name: 'age',
+                                            placeholder: '年齢を入力（「歳」不要）',
+                                            labelAction: (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setIsAgeDetailModalOpen(true)}
+                                                    aria-label="年齢の詳細設定を開く"
+                                                    title="実年齢・見た目年齢・享年を設定"
+                                                    className="inline-flex h-5 w-5 items-center justify-center rounded text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors"
+                                                >
+                                                    <svg
+                                                        viewBox="0 0 16 16"
+                                                        fill="currentColor"
+                                                        className="h-3.5 w-3.5"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <circle cx="8" cy="3" r="1.4" />
+                                                        <circle cx="8" cy="8" r="1.4" />
+                                                        <circle cx="8" cy="13" r="1.4" />
+                                                    </svg>
+                                                </button>
+                                            ),
+                                        })}
+
                                         <AgeDetailModal
                                             isOpen={isAgeDetailModalOpen}
                                             onClose={() => setIsAgeDetailModalOpen(false)}

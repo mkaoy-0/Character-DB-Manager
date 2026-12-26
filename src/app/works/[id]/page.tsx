@@ -264,7 +264,7 @@ function ShowWorkDetailMethod() {
         <div className="min-h-screen w-full bg-white text-black">
             <main className="bg-white py-8 px-4 md:px-8 transition-colors duration-300">
                 {/* 全体を包む1つのカードブロック */}
-                <div className="max-w-5xl mx-auto bg-slate-50/90 backdrop-blur-md rounded-3xl p-6 md:p-12 pb-6">
+                <div className="max-w-7xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-5 md:p-9 pb-6">
                     {/* 非公開作品にのみ表示 */}
                     {pageVis.isHiddenForPublic && (
                         <PrivateBanner />

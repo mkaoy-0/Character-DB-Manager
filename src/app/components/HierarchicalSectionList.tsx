@@ -3,7 +3,10 @@
 
 import React from 'react';
 import ConfirmModal from '@/app/components/ConfirmModal';
-import { BASE_COLOR } from '@/app/components/StyleDesign';
+import {
+    BASE_COLOR,
+    BUTTON_STYLE,
+} from '@/app/components/StyleDesign';
 import type { HierarchicalEntry } from '@/app/types/dataTypes';
 import type { useHierarchicalSectionModal } from '@/app/hooks/useHierarchicalSectionModal';
 
@@ -68,12 +71,12 @@ export default function HierarchicalSectionList({
                     items.map((item, index) => (
                         <div
                             key={`${index}-${item.term}`}
-                            className="flex items-center justify-between gap-2 rounded-xl bg-slate-50/80 border border-slate-200 hover:bg-slate-100 transition-colors pr-2"
+                            className="flex items-center justify-between gap-1 rounded-sm bg-slate-50/80 border border-slate-200 hover:bg-slate-100 transition-colors pr-2"
                         >
                             <button
                                 type="button"
                                 onClick={() => sectionController.openEdit(index)}
-                                className="flex-1 min-w-0 text-left px-4 py-3 font-bold text-slate-800 cursor-pointer"
+                                className="flex-1 min-w-0 text-left px-4 py-3 text-xs font-semibold text-slate-800 cursor-pointer"
                             >
                                 {item.term || untitledLabel}
                             </button>
@@ -82,9 +85,9 @@ export default function HierarchicalSectionList({
                                 onClick={() => sectionController.setDeletingIndex(index)}
                                 aria-label={deleteAriaLabel}
                                 title="削除する"
-                                className="shrink-0 w-8 h-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 font-bold flex items-center justify-center transition-colors cursor-pointer"
+                                className={BUTTON_STYLE.textDelete}
                             >
-                                ✕
+                                ×
                             </button>
                         </div>
                     ))

@@ -322,7 +322,7 @@ function ShowCharaFormMethod() {
                 className="py-8 px-4 md:px-8 transition-colors duration-300"
             >
                 {/* 全体を包む1つのカードブロック（白の半透明 ＋ 角丸 ＋ 影） */}
-                <div className="max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-12 pb-6">
+                <div className="max-w-7xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-5 md:p-9 pb-6">
                     {/* 非公開のときのみ表示 */}
                     {pageVis.isHiddenForPublic && (
                         <PrivateBanner />

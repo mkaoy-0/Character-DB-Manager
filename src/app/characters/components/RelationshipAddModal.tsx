@@ -226,14 +226,14 @@ export default function RelationshipAddModal({
                             <div className="relative">
                                 <label className="block text-xs font-bold text-slate-600 mb-1">
                                     {isActiveLinkedCharaEditing
-                                        ? 'キャラクター名'
+                                        ? ''
                                         : isEditing
                                             ? 'キャラクター名'
                                             : 'キャラクター名検索'}
                                 </label>
 
                                 {isActiveLinkedCharaEditing ? (
-                                    <p className="text-sm font-bold text-slate-800 break-words py-1 pl-3">
+                                    <p className="text-[13px] font-medium text-slate-700 break-words py-1 pl-1">
                                         {modalInput.charaName || searchTerm}
                                     </p>
                                 ) : (
@@ -244,7 +244,7 @@ export default function RelationshipAddModal({
                                             onFocus={() => setIsFocused(true)}
                                             onBlur={() => setTimeout(() => setIsFocused(false), 200)}
                                             placeholder="キャラクター名を検索..."
-                                            className="w-full h-16 p-2.5 text-sm border border-slate-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] bg-slate-50 text-slate-800"
+                                            className="w-full h-10 p-2.5 text-xs border border-slate-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] bg-slate-50 text-slate-800"
                                         />
 
                                         {/* 候補ドロップダウン（新規追加時のみ表示） */}
@@ -279,7 +279,7 @@ export default function RelationshipAddModal({
                                     value={relationTypeName}
                                     onChange={(e) => setRelationTypeName(e.target.value)}
                                     placeholder='例：幼馴染、ライバルなど（"、"区切り）'
-                                    className="w-full h-16 p-2.5 text-sm border border-slate-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] bg-slate-50 text-slate-800"
+                                    className="w-full h-12 p-2.5 text-xs border border-slate-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] bg-slate-50 text-slate-800"
                                 />
                             </div>
                         </div>
@@ -306,7 +306,7 @@ export default function RelationshipAddModal({
                                     setModalInput((prev) => ({ ...prev, description: e.target.value }))
                                 }
                                 placeholder="関係性の詳細な説明..."
-                                className="w-full h-44 md:h-full min-h-[140px] p-2.5 text-sm border border-slate-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] bg-slate-50 text-slate-800"
+                                className="w-full h-20 md:h-full min-h-[100px] p-2.5 text-xs border border-slate-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] bg-slate-50 text-slate-800"
                             />
                         </div>
 
@@ -320,7 +320,7 @@ export default function RelationshipAddModal({
                                     setModalInput((prev) => ({ ...prev, thoughts: e.target.value }))
                                 }
                                 placeholder="相手に対してどう思っているか..."
-                                className="w-full h-28 md:h-32 p-2.5 text-sm border border-slate-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] bg-slate-50 text-slate-800"
+                                className="w-full h-18 md:h-35 p-2.5 text-xs border border-slate-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 focus:border-[var(--theme-color)] bg-slate-50 text-slate-800"
                             />
                         </div>
 

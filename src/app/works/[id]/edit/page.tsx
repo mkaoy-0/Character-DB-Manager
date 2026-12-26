@@ -256,26 +256,25 @@ function CreateWorkForm() {
     // ヘッダーパーツ（タイトル・ふりがな・概要）
     // ==============================
     const titlePart = (
-        <div className="flex items-stretch gap-3 ml-2">
-            {squareDecoration('w-3.5', {
-                backgroundColor: themeColor
-            })}
-            <div className="flex flex-col justify-center flex-1 min-w-0 gap-1 min-h-[3.5rem]">
-                <p className={`${profilePStyle} font-medium text-2xl text-slate-800`}>
-                    {fieldValues.title || "無題の作品"}
-                </p>
+        <div className="flex items-center justify-between gap-3 ml-2 border-b border-slate-200 pb-3">
+            <div className="flex flex-col gap-1 min-w-0">
                 {fieldValues.kana && fieldValues.kana !== fieldValues.title && (
-                    <p className={`${profilePStyle} text-xs text-gray-700 ml-1`}>
+                    <p className={`${profilePStyle} text-[11px] text-gray-400`}>
                         {fieldValues.kana}
                     </p>
                 )}
+                <p className={`${profilePStyle} text-xl font-bold tracking-tight`}>
+                    {fieldValues.title || "無題の作品"}
+                </p>
             </div>
-            {renderDisplaySwitch({
-                mode: "switch",
-                name: "show_work",
-                checked: fieldValues.show_work,
-                onChange: handleToggleChange,
-            })}
+            <div className="shrink-0">
+                {renderDisplaySwitch({
+                    mode: "switch",
+                    name: "show_work",
+                    checked: fieldValues.show_work,
+                    onChange: handleToggleChange,
+                })}
+            </div>
         </div>
     );
 
@@ -348,7 +347,7 @@ function CreateWorkForm() {
         >
             <main className="min-h-screen bg-slate-50 py-8 px-4 md:px-8 transition-colors duration-300 relative">
                 <form id="work-form" onSubmit={handleFormSubmitWithRedirect}>
-                    <div className="max-w-5xl mx-auto bg-white backdrop-blur-md rounded-3xl p-6 md:p-12 pb-24">
+                    <div className="max-w-7xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-5 md:p-9 pb-6">
 
                         {/* ============================== */}
                         {/* スマホ用：タイトル → ロゴ → 作品情報 → 概要 */}
@@ -363,8 +362,8 @@ function CreateWorkForm() {
                         {/* ============================== */}
                         {/* PC用 第一セット（今のまま：左タイトル・概要 / 右ロゴ） */}
                         {/* ============================== */}
-                        <div className="hidden md:grid grid-cols-2 gap-8 items-center mb-8">
-                            <div className="flex flex-col justify-center gap-6">
+                        <div className="hidden md:grid grid-cols-2 gap-8 items-start mb-8">
+                            <div className="flex flex-col justify-start gap-6 pt-8">
                                 {titlePart}
                                 {synopsisPart}
                             </div>
