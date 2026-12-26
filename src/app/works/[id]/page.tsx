@@ -10,15 +10,13 @@ import { useWorkEdit } from "@/app/works/hooks/useWorkEdit";
 import LoadingScreen from "@/app/components/LoadingScreen";
 
 import {
-    squareDecoration,
     profilePStyle,
-    headingStyle,
     BASE_COLOR,
+    mainImageStyle,
 } from "@/app/components/StyleDesign";
 import { AccordionSection } from "@/app/components/AccordionSection";
 import WorkCharacterSection from "@/app/works/components/WorkCharacterSection";
-import ImageGallery from "@/app/components/ImageGallery";
-import LogoUploader from "@/app/works/components/LogoUploader";
+import WorkImageShowcase from "../components/WorkImageShowcase";
 import HierarchicalAccordion, { hasValidHierarchicalList } from "@/app/components/HierarchicalAccordion";
 import { formatReleaseDate } from '@/app/works/utils/releaseDateUtils';
 import { formatDateTime } from "@/app/utils/dateUtils";
@@ -56,8 +54,6 @@ function ShowWorkDetailMethod() {
         draftCharas,
         isLoading,
     } = useWorkEdit();
-
-    const [showLogo, setShowLogo] = useState(true);
 
     // ==============================
     // 画面遷移
@@ -242,34 +238,13 @@ function ShowWorkDetailMethod() {
         </AccordionSection>
     ) : null;
 
-    // ロゴ・メイン画像（常時表示＋切り替えボタン）
+    // ロゴ・メイン画像（ショーケース内で切り替え＆サムネイル帯を制御）
     const imagePart = (
-        <div className="flex flex-col items-center justify-center w-full">
-            <div className="relative w-120 h-120 max-w-full">
-                <button
-                    type="button"
-                    onClick={() => setShowLogo(!showLogo)}
-                    className="absolute bottom-3 right-3 z-10 px-3 py-1.5 text-xs font-bold bg-white/80 hover:bg-white text-slate-600 backdrop-blur-sm rounded-lg shadow-md transition-colors cursor-pointer"
-                >
-                    {showLogo ? '⇄ メイン画像' : '⇄ ロゴ'}
-                </button>
-
-                {showLogo ? (
-                    <LogoUploader
-                        imageUrl={fieldValues.logo}
-                        readonly={true}
-                        className="w-full h-full overflow-hidden"
-                    />
-                ) : (
-                    <ImageGallery
-                        mode="main"
-                        initialUrls={image_urls}
-                        readonly={true}
-                        itemClassName="w-full h-full overflow-hidden"
-                    />
-                )}
-            </div>
-        </div>
+        <WorkImageShowcase
+            logoUrl={fieldValues.logo}
+            imageUrls={image_urls}
+            mainImageStyle={mainImageStyle}
+        />
     );
 
     // 用語アコーディオン用
@@ -377,25 +352,6 @@ function ShowWorkDetailMethod() {
                             />
                         </div>
                     </AccordionSection>
-
-                    {/* ============================== */}
-                    {/* サブ画像（空なら見出しごと非表示） */}
-                    {/* ============================== */}
-                    {image_urls.length > 1 && (
-                        <div className="mt-8">
-                            {headingStyle('ギャラリー', undefined, {
-                                backgroundColor: themeColor
-                            })}
-                            <div className="mt-4 ml-6">
-                                <ImageGallery
-                                    mode="sub"
-                                    initialUrls={image_urls}
-                                    readonly={true}
-                                    itemClassName="w-32 h-32"
-                                />
-                            </div>
-                        </div>
-                    )}
 
                     {/* 更新作成日時 */}
                     <div className="mt-8 pt-3 border-t border-gray-100 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400">

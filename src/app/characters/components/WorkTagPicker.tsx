@@ -107,7 +107,7 @@ export default function WorkTagPicker({
 
             {/* 検索入力欄 & ドロップダウン */}
             {!readonly && handleWorkChange && (
-                <div className="relative max-w-[350px]">
+                <div className="relative mt-2 max-w-[350px]">
                     <input
                         type="text"
                         placeholder="作品名を検索して追加..."

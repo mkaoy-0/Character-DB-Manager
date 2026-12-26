@@ -10,10 +10,8 @@ import { useCharaEdit } from "@/app/characters/hooks/useCharaEdit";
 import LoadingScreen from "@/app/components/LoadingScreen";
 
 import {
-    squareDecoration,
     profilePStyle,
     mainImageStyle,
-    headingStyle,
     profileBlockStyle,
     profileRowStyle,
     profileLabelStyle,
@@ -24,6 +22,7 @@ import {
 import { AccordionSection } from "@/app/components/AccordionSection";
 import { formatBirthday } from "../utils/birthdayUtils";
 import WorkTagPicker from "@/app/characters/components/WorkTagPicker";
+import CharacterImageShowcase from "../components/CharacterImageShowcase";
 import ImageGallery from "@/app/components/ImageGallery";
 import FullbodyUploader from "@/app/characters/components/FullbodyUploader";
 import RelationshipList from "@/app/characters/components/RelationshipList";
@@ -243,35 +242,11 @@ function ShowCharaFormMethod() {
 
     // メイン画像・立ち絵
     const imagePart = (
-        <div className="flex flex-col items-center justify-center w-full">
-            {/* 画像エリアの親に relative をつけて、ボタンの基準にする */}
-            <div className="relative w-120 h-120 max-w-full">
-                {/* 切り替えボタン（absoluteで右下に重ねる） */}
-                <button
-                    type="button"
-                    onClick={() => setShowFullbody(!showFullbody)}
-                    className="absolute bottom-3 right-3 z-10 px-3 py-1.5 text-xs font-bold bg-white/80 hover:bg-white text-slate-600 backdrop-blur-sm rounded-lg shadow-md transition-colors"
-                >
-                    {showFullbody ? '⇄ メイン画像' : '⇄ 立ち絵'}
-                </button>
-
-                {/* 画像部分 */}
-                {showFullbody ? (
-                    <FullbodyUploader
-                        imageUrl={fieldValues.image_url_fullbody}
-                        readonly={true}
-                        className={mainImageStyle}
-                    />
-                ) : (
-                    <ImageGallery
-                        mode="main"
-                        initialUrls={image_urls}
-                        readonly={true}
-                        itemClassName={mainImageStyle}
-                    />
-                )}
-            </div>
-        </div>
+        <CharacterImageShowcase
+            fullbodyUrl={fieldValues.image_url_fullbody}
+            imageUrls={image_urls}
+            mainImageStyle={mainImageStyle}
+        />
     );
 
     // 紹介文パーツ（中身があれば表示。非表示設定でも isAdmin なら表示）
@@ -531,23 +506,6 @@ function ShowCharaFormMethod() {
                             />
                         </div>
                     </AccordionSection>
-
-                    {/* サブ画像 */}
-                    {image_urls.length > 1 && (
-                        <div className="mt-8">
-                            {headingStyle('ギャラリー', undefined, {
-                                backgroundColor: themeActionBgColor
-                            })}
-                            <div className="mt-4 ml-6">
-                                <ImageGallery
-                                    mode="sub"
-                                    initialUrls={image_urls}
-                                    readonly={true}
-                                    itemClassName="w-32 h-32 overflow-hidden"
-                                />
-                            </div>
-                        </div>
-                    )}
 
                     {/* 更新作成日時 */}
                     <div className="mt-8 pt-3 border-t border-gray-100 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400">
