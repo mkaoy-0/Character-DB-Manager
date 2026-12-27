@@ -660,65 +660,6 @@ function CreateCharaForm() {
                         {/* ============================== */}
                         {/* 下部エリア（詳細・人間関係・サブ画像） */}
                         {/* ============================== */}
-
-                        {/* 人間関係 */}
-                        <div className="mt-8">
-                            <div className="flex items-center gap-10 mb-2">
-                                {headingStyle('関係性', undefined, {
-                                    backgroundColor: themeActionBgColor
-                                })}
-                                <button
-                                    type="button"
-                                    className="px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:opacity-90 shadow-sm"
-                                    style={{
-                                        backgroundColor: themeActionBgColor,
-                                        color: themeActionTextColor,
-                                    }}
-                                    onClick={() => {
-                                        setRelEditingData({ rel: null, index: null });
-                                        setIsModalOpen(true);
-                                    }}
-                                >
-                                    + 追加
-                                </button>
-                            </div>
-                            <div className="mt-4 w-full max-w-4xl mx-auto">
-                                <RelationshipList
-                                    relationships={relationships}
-                                    charactersList={allCharasIdNameImg}
-                                    onDelete={(index) => {
-                                        setRelationships(prev => prev.filter((_, i) => i !== index));
-                                    }}
-                                    onEdit={(rel, index) => {
-                                        setRelEditingData({ rel, index });
-                                        setIsModalOpen(true);
-                                    }}
-                                    themeColor={themeActionBgColor}
-                                />
-
-                                {isModalOpen && (
-                                    <RelationshipAddModal
-                                        charactersList={allCharasIdNameImg}
-                                        initialData={relEditingData.rel}
-                                        themeColor={themeActionBgColor}
-                                        onClose={() => {
-                                            setIsModalOpen(false);
-                                            setRelEditingData({ rel: null, index: null });
-                                        }}
-                                        onSave={(newRelation) => {
-                                            if (relEditingData?.index !== null && relEditingData?.index !== undefined) {
-                                                setRelationships(prev => prev.map((item, i) => i === relEditingData.index ? newRelation : item));
-                                            } else {
-                                                setRelationships(prev => [...prev, newRelation]);
-                                            }
-                                            setIsModalOpen(false);
-                                            setRelEditingData({ rel: null, index: null });
-                                        }}
-                                    />
-                                )}
-                            </div>
-                        </div>
-
                         {/* 詳細 */}
                         <div className="mt-8">
                             <div className="flex flex-wrap items-center gap-6 mb-2">
@@ -760,6 +701,64 @@ function CreateCharaForm() {
                                     color: themeActionTextColor,
                                 }}
                             />
+                        </div>
+
+                        {/* 人間関係 */}
+                        <div className="mt-8">
+                            <div className="flex items-center gap-10 mb-2">
+                                {headingStyle('関係性', undefined, {
+                                    backgroundColor: themeActionBgColor
+                                })}
+                                <button
+                                    type="button"
+                                    className="px-4 py-1.5 rounded-lg text-xs transition-colors hover:opacity-90 shadow-sm"
+                                    style={{
+                                        backgroundColor: themeActionBgColor,
+                                        color: themeActionTextColor,
+                                    }}
+                                    onClick={() => {
+                                        setRelEditingData({ rel: null, index: null });
+                                        setIsModalOpen(true);
+                                    }}
+                                >
+                                    + 追加
+                                </button>
+                            </div>
+                            <div className="mt-4 w-full mx-auto">
+                                <RelationshipList
+                                    relationships={relationships}
+                                    charactersList={allCharasIdNameImg}
+                                    onDelete={(index) => {
+                                        setRelationships(prev => prev.filter((_, i) => i !== index));
+                                    }}
+                                    onEdit={(rel, index) => {
+                                        setRelEditingData({ rel, index });
+                                        setIsModalOpen(true);
+                                    }}
+                                    themeColor={themeActionBgColor}
+                                />
+
+                                {isModalOpen && (
+                                    <RelationshipAddModal
+                                        charactersList={allCharasIdNameImg}
+                                        initialData={relEditingData.rel}
+                                        themeColor={themeActionBgColor}
+                                        onClose={() => {
+                                            setIsModalOpen(false);
+                                            setRelEditingData({ rel: null, index: null });
+                                        }}
+                                        onSave={(newRelation) => {
+                                            if (relEditingData?.index !== null && relEditingData?.index !== undefined) {
+                                                setRelationships(prev => prev.map((item, i) => i === relEditingData.index ? newRelation : item));
+                                            } else {
+                                                setRelationships(prev => [...prev, newRelation]);
+                                            }
+                                            setIsModalOpen(false);
+                                            setRelEditingData({ rel: null, index: null });
+                                        }}
+                                    />
+                                )}
+                            </div>
                         </div>
 
                         {/* サブ画像 */}

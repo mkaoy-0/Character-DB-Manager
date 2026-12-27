@@ -179,7 +179,7 @@ function ShowWorkDetailMethod() {
     // ==============================
     // タイトル・ふりがな・発足日
     const titlePart = (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 mt-2">
             <div className="border-b border-slate-200 pb-3">
                 <div className="flex flex-col gap-1">
                     {fieldValues.kana && fieldValues.kana !== fieldValues.title && (
@@ -239,13 +239,22 @@ function ShowWorkDetailMethod() {
     ) : null;
 
     // ロゴ・メイン画像（ショーケース内で切り替え＆サムネイル帯を制御）
-    const imagePart = (
-        <WorkImageShowcase
-            logoUrl={fieldValues.logo}
-            imageUrls={image_urls}
-            mainImageStyle={mainImageStyle}
-        />
-    );
+    const hasLogo =
+        typeof fieldValues.logo === 'string' &&
+        fieldValues.logo.trim().length > 0;
+
+    const validImageUrls = Array.isArray(image_urls)
+        ? image_urls.filter((url): url is string => typeof url === 'string' && url.trim().length > 0)
+        : [];
+
+    const imagePart =
+        hasLogo || validImageUrls.length > 0 ? (
+            <WorkImageShowcase
+                logoUrl={hasLogo ? fieldValues.logo : null}
+                imageUrls={validImageUrls}
+                mainImageStyle={mainImageStyle}
+            />
+        ) : null;
 
     // 用語アコーディオン用
     const hasValidGlossary = hasValidHierarchicalList(glossaryList);
@@ -273,8 +282,8 @@ function ShowWorkDetailMethod() {
                     {/* 第一セット：スマホ用レイアウト（縦並び） */}
                     {/* ============================== */}
                     <div className="flex flex-col gap-6 md:hidden mb-8">
-                        {titlePart}
                         {imagePart}
+                        {titlePart}
                         {synopsisPart}
                     </div>
 

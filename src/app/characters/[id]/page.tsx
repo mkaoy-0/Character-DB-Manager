@@ -214,16 +214,18 @@ function ShowCharaFormMethod() {
     // スマホとPCでのレイアウト変更する用に共通部分を外に出す
     // 名前パーツ
     const namePart = (
-        <div className="border-b border-slate-200 pb-3">
-            <div className="flex flex-col gap-1">
-                {fieldValues.kana && fieldValues.kana !== fieldValues.name && (
-                    <p className={`${profilePStyle} text-[11px] text-gray-400`}>
-                        {fieldValues.kana}
+        <div className="mt-2">
+            <div className="border-b border-slate-200 pb-3">
+                <div className="flex flex-col gap-1">
+                    {fieldValues.kana && fieldValues.kana !== fieldValues.name && (
+                        <p className={`${profilePStyle} text-[11px] text-gray-400`}>
+                            {fieldValues.kana}
+                        </p>
+                    )}
+                    <p className={`${profilePStyle} text-xl font-bold tracking-tight`}>
+                        {fieldValues.name}
                     </p>
-                )}
-                <p className={`${profilePStyle} text-xl font-bold tracking-tight`}>
-                    {fieldValues.name}
-                </p>
+                </div>
             </div>
         </div>
     );
@@ -241,13 +243,22 @@ function ShowCharaFormMethod() {
     );
 
     // メイン画像・立ち絵
-    const imagePart = (
-        <CharacterImageShowcase
-            fullbodyUrl={fieldValues.image_url_fullbody}
-            imageUrls={image_urls}
-            mainImageStyle={mainImageStyle}
-        />
-    );
+    const hasFullbody =
+        typeof fieldValues.image_url_fullbody === 'string' &&
+        fieldValues.image_url_fullbody.trim().length > 0;
+
+    const validImageUrls = Array.isArray(image_urls)
+        ? image_urls.filter((url): url is string => typeof url === 'string' && url.trim().length > 0)
+        : [];
+
+    const imagePart =
+        hasFullbody || validImageUrls.length > 0 ? (
+            <CharacterImageShowcase
+                fullbodyUrl={hasFullbody ? fieldValues.image_url_fullbody : null}
+                imageUrls={validImageUrls}
+                mainImageStyle={mainImageStyle}
+            />
+        ) : null;
 
     // 紹介文パーツ（中身があれば表示。非表示設定でも isAdmin なら表示）
     const introPart = introVis.isVisible ? (
@@ -331,9 +342,9 @@ function ShowCharaFormMethod() {
                     {/* 第一セット：スマホ用レイアウト（縦並び：名前 ➔ 作品タグ ➔ メイン画像 ➔ 紹介文） */}
                     {/* ============================== */}
                     <div className="flex flex-col gap-6 md:hidden mb-8">
+                        {imagePart}
                         {namePart}
                         {workTagPart}
-                        {imagePart}
                         {introPart}
                         {sampleVoicePart}
                     </div>

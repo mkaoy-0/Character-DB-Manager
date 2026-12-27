@@ -34,7 +34,7 @@ export function HierarchicalAddButton({
             type="button"
             onClick={onClick}
             style={resolvedStyle}
-            className="px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:opacity-90 shadow-sm cursor-pointer"
+            className="px-4 py-1.5 rounded-lg text-xs transition-colors hover:opacity-90 shadow-sm cursor-pointer"
         >
             {label}
         </button>

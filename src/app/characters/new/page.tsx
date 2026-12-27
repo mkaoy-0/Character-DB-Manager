@@ -726,7 +726,7 @@ function CreateCharaForm() {
                                 })}
                                 <button
                                     type="button"
-                                    className="px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:opacity-90 shadow-sm"
+                                    className="px-4 py-1.5 rounded-lg text-xs transition-colors hover:opacity-90 shadow-sm"
                                     style={{
                                         backgroundColor: themeActionBgColor,
                                         color: themeActionTextColor,
