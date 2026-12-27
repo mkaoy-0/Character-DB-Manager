@@ -247,6 +247,8 @@ function ShowWorkDetailMethod() {
         ? image_urls.filter((url): url is string => typeof url === 'string' && url.trim().length > 0)
         : [];
 
+    const hasImage = hasLogo || validImageUrls.length > 0;
+
     const imagePart =
         hasLogo || validImageUrls.length > 0 ? (
             <WorkImageShowcase
@@ -290,7 +292,8 @@ function ShowWorkDetailMethod() {
                     {/* ============================== */}
                     {/* 第一セット：PC用レイアウト（左：タイトル・発足日・あらすじ / 右：メイン画像・ロゴ） */}
                     {/* ============================== */}
-                    <div className="hidden md:grid grid-cols-2 gap-8 items-start mb-8">
+                    <div className={`hidden md:grid gap-8 items-start ${hasImage ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                        {/* 左側：上揃えで固定し、全体の開始位置だけ pt-* で下げる */}
                         <div className="flex flex-col justify-start gap-6 pt-8">
                             {titlePart}
                             {synopsisPart}

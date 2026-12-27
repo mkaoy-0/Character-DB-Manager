@@ -251,14 +251,15 @@ function ShowCharaFormMethod() {
         ? image_urls.filter((url): url is string => typeof url === 'string' && url.trim().length > 0)
         : [];
 
-    const imagePart =
-        hasFullbody || validImageUrls.length > 0 ? (
-            <CharacterImageShowcase
-                fullbodyUrl={hasFullbody ? fieldValues.image_url_fullbody : null}
-                imageUrls={validImageUrls}
-                mainImageStyle={mainImageStyle}
-            />
-        ) : null;
+    const hasImage = hasFullbody || validImageUrls.length > 0;
+
+    const imagePart = hasImage ? (
+        <CharacterImageShowcase
+            fullbodyUrl={hasFullbody ? fieldValues.image_url_fullbody : null}
+            imageUrls={validImageUrls}
+            mainImageStyle={mainImageStyle}
+        />
+    ) : null;
 
     // 紹介文パーツ（中身があれば表示。非表示設定でも isAdmin なら表示）
     const introPart = introVis.isVisible ? (
@@ -352,7 +353,7 @@ function ShowCharaFormMethod() {
                     {/* ============================== */}
                     {/* 第一セット：PC用レイアウト（左：名前・作品タグ・紹介文の塊 / 右：メイン画像） */}
                     {/* ============================== */}
-                    <div className="hidden md:grid grid-cols-2 gap-8 items-start mb-8">
+                    <div className={`hidden md:grid gap-8 items-start mb-8 ${hasImage ? 'grid-cols-2' : 'grid-cols-1'}`}>
                         {/* 左側：上揃えで固定し、全体の開始位置だけ pt-* で下げる */}
                         <div className="flex flex-col justify-start gap-6 pt-8">
                             {namePart}
@@ -361,9 +362,11 @@ function ShowCharaFormMethod() {
                             {sampleVoicePart}
                         </div>
                         {/* 右側：メイン画像 */}
-                        <div>
-                            {imagePart}
-                        </div>
+                        {hasImage && (
+                            <div>
+                                {imagePart}
+                            </div>
+                        )}
                     </div>
 
                     {/* ============================== */}
